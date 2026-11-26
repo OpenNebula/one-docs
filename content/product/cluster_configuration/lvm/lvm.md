@@ -145,6 +145,29 @@ When live-migrating a KVM VM with disks managed by `TM_MAD=lvm`, OpenNebula paus
 The pause interrupts guest execution and application availability for the duration of the migration. VMs with large memory allocations or slow migration links may remain paused for longer. Plan migrations accordingly when workloads require continuous availability.
 {{< /alert >}}
 
+## System Datastore Migration
+
+Migrating a KVM VM between LVM System Datastores moves its working directory.
+Its logical volumes remain in their current volume groups.
+
+After upgrading, check the `TM_MAD_CONF` entry for `lvm` in `oned.conf`. If
+it still sets `DS_MIGRATE` or `DS_LIVE_MIGRATE` to `NO`, set both to `YES`
+and restart the OpenNebula service to load the configuration.
+
+Existing LVM System Datastores store their own copy of these settings. To
+refresh them without replacing the datastore template, run the following
+for each existing LVM System Datastore you intend to use for migration:
+
+```bash
+onedatastore update --append <SYSTEM_DS_ID> <<'EOF'
+TM_MAD = "lvm"
+EOF
+onedatastore show <SYSTEM_DS_ID>
+```
+
+Check that the datastore template reports `DS_MIGRATE=YES` and
+`DS_LIVE_MIGRATE=YES`.
+
 ## Changing Persistency Mode
 
 Persistent and non-persistent images use different Logical Volume layouts in the LVM SAN datastore. Changing the `PERSISTENT` attribute directly does not convert the underlying LVM layout.
