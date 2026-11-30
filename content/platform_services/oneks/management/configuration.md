@@ -274,7 +274,7 @@ OneKS relies on several OpenNebula services and network endpoints:
 
 ## Public Virtual Network for LoadBalancer Services
 
-Before deploying an application that uses a Kubernetes `LoadBalancer` Service managed by the OpenNebula Cloud Controller Manager, configure the following address ranges on the public Virtual Network selected for the K8s Cluster. This configuration is required for OneLLM, which uses a `LoadBalancer` Service to expose its gateway.
+Before deploying an application that uses a Kubernetes `LoadBalancer` Service managed by the [Kubernetes Cloud Provider]({{% relref "product/integration_references/kubernetes/kubernetes_cloud_provider/" %}}), configure the following address ranges on the public Virtual Network selected for the K8s Cluster. This configuration is required for OneLLM, which uses a `LoadBalancer` Service to expose its gateway.
 
 * An IPv4 address range (`TYPE = "IP4"`) at `AR_ID = 0`, with one free IP address per `LoadBalancer` Service.
 * An Ethernet address range (`TYPE = "ETHER"`) at `AR_ID = 1`, with a free MAC lease for the load balancer's Virtual Router.
