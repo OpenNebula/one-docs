@@ -81,7 +81,7 @@ The view selects the Sunstone interface. The permissions determine which operati
 5. Add an IPv4 address range. Set the first address and size to an available range in your infrastructure.
 6. Set the subnet mask, gateway and DNS for that network, then save it.
 
-Use the following network settings for this PoC:
+The public IPv4 pool for this PoC contains 100 addresses, from `10.16.6.100` to `10.16.6.199`. Use the following network settings:
 
 | **Setting** | **Value** |
 | --- | --- |
@@ -236,7 +236,7 @@ Use the public-network driver, bridge, mask, gateway and DNS from the VM network
 
 | **Service** | **Public network** | **First IPv4 address** | **Size** |
 | --- | --- | --- | --- |
-| Kubernetes as a Service | `k8s-public` | `10.16.6.40` | `20` |
+| Kubernetes as a Service | `k8s-public` | `10.16.6.140` | `20` |
 | Token Factory | `llm-public` | `10.16.6.100` | `20` |
 
 Create the IPv4 range first, then add the ETHER range below.
