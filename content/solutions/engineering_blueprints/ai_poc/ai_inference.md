@@ -308,7 +308,7 @@ Open the inference Cluster's **Applications** tab. Select **OneLLM Ready v0.1.0*
 | LiteLLM API URL (`litellmApiUrl`) | Reachable LiteLLM base URL from Step 2 |
 | LiteLLM master key (`litellmMasterKey`) | Master key retrieved in Step 2 |
 
-Use the LiteLLM API URL obtained in Step 2, without `/ui/` or `/v1`. For example, `http://10.16.6.117:4000`. Enter the master key retrieved in Step 2 in the masked field.
+Use the LiteLLM API URL obtained in Step 2, without `/ui/` or `/v1`. Enter the master key retrieved in Step 2 in the masked field.
 
 {{< image
   path="/images/poc/ai_poc/token_factory/onellm-application-select.png"
