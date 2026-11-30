@@ -227,61 +227,61 @@ For more details about the inner workings of LVM Thin Provisioning, please refer
 ## Recover an Interrupted Image Persistency Change
 
 Changing an LVM Image between persistent and non-persistent layouts is asynchronous. If OpenNebula
-or its Datastore driver stops before processing the operation callback, the Image can remain in the
-`LOCKED` state even after the LVM operation has stopped.
+or its datastore driver stops before processing the operation callback, the image can remain in the
+`LOCKED` state even after the LVM operation has concluded.
 
-{{< alert title="Warning" type="danger" >}}
-Only use this procedure after confirming that the original Datastore operation is no longer running.
-Unlocking the Image while the original operation is active can run two conversions concurrently and
-damage the Image. Make a database backup before changing the Image body. If you cannot confirm that
-the operation has stopped, contact OpenNebula support.
+{{< alert title="Warning" type="warning" >}}
+Only use this procedure after confirming that the original datastore operation is no longer running.
+Unlocking the image while the original operation is active could run two conversions concurrently and
+damage the image. Create a database backup before modifying the image body. If you cannot confirm that
+the operation has finished, contact OpenNebula support.
 {{< /alert >}}
 
-First, inspect the Image and note the value of `TARGET_PERSISTENT`. It must be `0` or `1`:
+First, inspect the image and note the value of `TARGET_PERSISTENT`. It must be `0` or `1`:
 
-```default
-$ oneimage show -x <image_id>
+```shell
+oneimage show -x <IMAGE_ID>
 ```
 
 Create a database backup:
 
-```default
-$ onedb backup /tmp/opennebula-backup.db
+```shell
+onedb backup /tmp/opennebula-backup.db
 ```
 
-Preview the removal of the pending target from the Image body:
+Preview the removal of the pending target from the image body:
 
-```default
-$ onedb change-body image --id <image_id> \
+```shell
+onedb change-body image --id <IMAGE_ID> \
     '/IMAGE/TARGET_PERSISTENT' --delete --dry
 ```
 
-Check that the output contains the expected Image, then repeat the command without `--dry`:
+Check that the output contains the expected image, then repeat the command without `--dry`:
 
-```default
-$ onedb change-body image --id <image_id> \
+```shell
+onedb change-body image --id <IMAGE_ID> \
     '/IMAGE/TARGET_PERSISTENT' --delete
 ```
 
 Preview and apply the transition back to the `READY` state (`1`):
 
-```default
-$ onedb change-body image --id <image_id> '/IMAGE/STATE' 1 --dry
-$ onedb change-body image --id <image_id> '/IMAGE/STATE' 1
+```shell
+onedb change-body image --id <IMAGE_ID> '/IMAGE/STATE' 1 --dry
+onedb change-body image --id <IMAGE_ID> '/IMAGE/STATE' 1
 ```
 
 Do not modify `PERSISTENT`; it represents the last conversion completed and acknowledged by
 OpenNebula. Repeat the interrupted operation using the value previously found in
 `TARGET_PERSISTENT`:
 
-```default
+```shell
 # TARGET_PERSISTENT was 1
-$ oneimage persistent <image_id>
+oneimage persistent <IMAGE_ID>
 
 # TARGET_PERSISTENT was 0
-$ oneimage nonpersistent <image_id>
+oneimage nonpersistent <IMAGE_ID>
 ```
 
-The Datastore driver inspects the existing LVs and resumes the conversion from the last completed
+The datastore driver inspects the existing LVs and resumes the conversion from the last completed
 step. After it finishes, verify that the Image is `READY` and has the requested `PERSISTENT` value.
 Do not rename or remove the temporary `-new` or `-old` LVs manually.
