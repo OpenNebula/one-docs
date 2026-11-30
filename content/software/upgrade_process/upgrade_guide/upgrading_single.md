@@ -141,6 +141,15 @@ apt-get install --only-upgrade opennebula opennebula-gate opennebula-flow openne
 
 RHEL
 
+On AlmaLinux 9 and RHEL 9 the OpenNebula packages require Ruby 3.3, which replaces the default Ruby 3.0 of the distribution. When upgrading from OpenNebula 7.4.2 or older, enable the `ruby:3.3` module stream first. Ruby is then upgraded together with the OpenNebula packages:
+
+```bash
+dnf -y module enable ruby:3.3
+```
+
+{{< alert title="Important" type="warning" >}}
+Without the `ruby:3.3` module stream enabled, the upgrade fails on unresolved dependencies with a message similar to `package ruby-libs-3.3... is filtered out by modular filtering`. No package is changed in that case: enable the stream and run the upgrade again. Do not use the `--nobest` or `--skip-broken` options suggested by the package manager, the OpenNebula packages would only be skipped and left in the old version.{{< /alert >}}
+
 ```bash
 yum upgrade opennebula opennebula-gate opennebula-flow opennebula-fireedge opennebula-form opennebula-ks opennebula-guacd opennebula-migration python3-pyone
 ```
@@ -296,6 +305,12 @@ apt-get install --only-upgrade opennebula-node-<hypervisor>
 
 RHEL
 
+On AlmaLinux 9 and RHEL 9 enable the `ruby:3.3` module stream first, the same way as on the Front-end:
+
+```bash
+dnf -y module enable ruby:3.3
+```
+
 ```bash
 yum upgrade opennebula-node-<hypervisor>
 ```
@@ -311,7 +326,7 @@ zypper update opennebula-node-<hypervisor>
 Note that the `<hypervisor>` tag should be replaced by the name of the corresponding hypervisor (i.e., `kvm` or `lxc`).{{< /alert >}}
 
 {{< alert title="Important" type="info" >}}
-For KVM hypervisor it’s also necessary to restart the libvirt service{{< /alert >}}
+For KVM hypervisor it’s also necessary to restart the libvirt service: `systemctl restart virtqemud` on AlmaLinux/RHEL and SLES/openSUSE, or `systemctl restart libvirtd` on Debian/Ubuntu. On AlmaLinux/RHEL, upgrading from 7.2.x switches the node from the monolithic `libvirtd` to the modular libvirt daemons; see the [Compatibility Guide]({{% relref "compatibility#modular-libvirt" %}}).{{< /alert >}}
 
 Then update the virtualization, storage, and networking drivers. As the `oneadmin` user, execute:
 

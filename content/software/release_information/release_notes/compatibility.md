@@ -52,6 +52,27 @@ ExecStartPre=-/usr/sbin/logrotate -f /etc/logrotate.d/opennebula -s /var/lib/one
 
 Then run `systemctl daemon-reload`.
 
+<a id="modular-libvirt"></a>
+
+## Modular libvirt Daemons on AlmaLinux/RHEL
+
+Starting with OpenNebula 7.4, the `opennebula-node-kvm` package on AlmaLinux/RHEL 9 and 10 uses the modular libvirt daemons (`virtqemud`, `virtnetworkd`, `virtnodedevd`, `virtsecretd`, `virtstoraged`) with systemd socket activation instead of the monolithic `libvirtd`. Upgrading the package on a KVM node disables the `libvirtd` service and all its sockets, including `libvirtd-tcp.socket` and `libvirtd-tls.socket`, and enables the modular daemon sockets. The OpenNebula settings previously written to `/etc/libvirt/libvirtd.conf` are now written to `/etc/libvirt/virtqemud.conf`. Settings in `/etc/libvirt/qemu.conf` are unchanged. The package no longer adds `oneadmin` to the `libvirt` group on AlmaLinux/RHEL 10.
+
+If you customized `/etc/libvirt/libvirtd.conf` on your KVM nodes, move the daemon settings, such as the authentication options `auth_unix_ro` and `auth_unix_rw`, to `/etc/libvirt/virtqemud.conf` (or to the configuration file of the corresponding modular daemon) and restart the daemon with `systemctl restart virtqemud`. Use `virtqemud` instead of `libvirtd` when restarting libvirt or checking its logs, e.g. `journalctl -u virtqemud`.
+
+With socket activation, the socket options `unix_sock_group`, `unix_sock_ro_perms` and `unix_sock_rw_perms` have no effect in `virtqemud.conf` (nor did they in `libvirtd.conf`). The ownership and permissions of the sockets are set by the `SocketGroup` and `SocketMode` options of the socket units: `virtqemud.socket` for the read-write socket and `virtqemud-ro.socket` for the read-only one. If you restricted the `libvirtd.socket` or `libvirtd-ro.socket` units, apply the same overrides to the `virtqemud` units, for example:
+
+```shell
+systemctl edit virtqemud.socket      # e.g. [Socket] SocketGroup=oneadmin, SocketMode=0770
+systemctl restart virtqemud.socket virtqemud-ro.socket virtqemud.service
+```
+
+Starting with OpenNebula 7.4.3, the package limits read-write access to `virtqemud` to the `oneadmin` group with the systemd drop-in `/usr/lib/systemd/system/virtqemud.socket.d/50-opennebula.conf` (`SocketGroup=oneadmin`, `SocketMode=0770`) and re-creates the socket on upgrade. Read-only access stays open to all local users, as in the libvirt defaults.
+
+If the node accepted remote libvirt connections over TCP or TLS (`qemu+tcp://` or `qemu+tls://`), note that the upgrade stops these listeners and does not enable replacements. With the modular daemons, remote connections are handled by `virtproxyd`. Move the related settings (e.g., `auth_tcp`, `auth_tls`, `key_file`, `cert_file`, `ca_file`, `crl_file`, `tls_allowed_dn_list`, `sasl_allowed_username_list`) from `libvirtd.conf` to `/etc/libvirt/virtproxyd.conf`, apply any `ListenStream` overrides of `libvirtd-tcp.socket` or `libvirtd-tls.socket` to `virtproxyd-tcp.socket` or `virtproxyd-tls.socket`, and enable the required listener, e.g. `systemctl enable --now virtproxyd-tls.socket`. The OpenNebula drivers connect over SSH (`qemu+ssh://`) by default and are not affected.
+
+SLES/openSUSE nodes already used the modular daemons. Debian/Ubuntu nodes still use the monolithic `libvirtd`.
+
 ## Template Instantiation Permissions
 
 A bug was identified in Template instantiation where `CREATE` permissions on the Template object were erroneously required. This requirement has been dropped, now it requires only `USE` permissions on the Template. Users with default ACL rules are unaffected.
@@ -111,3 +132,26 @@ In OpenNebula 7.4.2, `onezone serversync` also synchronizes `/etc/one/oneform-se
 ## Veeam Incremental Checkpoints
 
 OpenNebula 7.4.2 marks deleted oVirtAPI checkpoints invalid and rejects incremental backups based on invalid or outdated checkpoints. Custom integrations must use the latest OpenNebula checkpoint. If that checkpoint has been invalidated or is unavailable, request a new full backup instead.
+
+## Ruby 3.3 on AlmaLinux 9 and RHEL 9
+
+Starting with OpenNebula 7.4.3, the packages for AlmaLinux 9 and RHEL 9 are built for Ruby 3.3 instead of the distribution default Ruby 3.0. Ruby 3.3 comes from the `ruby:3.3` module stream of the AppStream repository, which has to be enabled before the installation or upgrade of the Front-end and the hypervisor Nodes:
+
+```shell
+dnf -y module enable ruby:3.3
+```
+
+Take into account the following:
+
+* The module stream replaces the system Ruby, i.e., `/usr/bin/ruby` is Ruby 3.3 after the upgrade. Review any other Ruby software running on the Front-end and the hypervisor Nodes.
+* The upgrade fails on unresolved dependencies if the stream is not enabled, see the [upgrade guide]({{% relref "upgrading_single#upgrade-single" %}}).
+* Custom drivers, hooks and other integrations running on the Front-end need to be compatible with Ruby 3.3.
+* The hypervisor Nodes need Ruby 3.3 as well, the Node packages depend on the bundled Ruby gems built for it.
+
+<a id="sles15-ruby34"></a>
+
+## Ruby 3.4 on SUSE Linux Enterprise Server 15
+
+Starting with OpenNebula 7.4.3, the packages for SUSE Linux Enterprise Server 15 run on Ruby 3.4 (`ruby3.4` package from the Basesystem module, available since SP7) instead of the distribution default Ruby 2.5. The new Ruby is installed automatically as a package dependency and all OpenNebula services, commands, and drivers use it, so no action is required.
+
+The system default `/usr/bin/ruby` remains Ruby 2.5. Custom Ruby scripts, hooks, or drivers that load the OpenNebula Ruby libraries must be run with `/usr/bin/ruby.ruby3.4`.
