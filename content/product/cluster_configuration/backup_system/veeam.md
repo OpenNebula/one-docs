@@ -129,19 +129,13 @@ On the Front-end, edit:
 /var/lib/one/remotes/etc/im/kvm-probes.d/guestagent.conf
 ```
 
-Set `:enabled` to `true` and add `:vm_guest_interfaces_b64` under the existing `:commands` section:
+Set `:enabled` to `true`:
 
 ```yaml
 :enabled: true
-:commands:
-  :vm_qemu_ping: one-$vm_id '{"execute":"guest-ping"}' --timeout 5
-  :vm_guest_interfaces_b64: >-
-    one-$vm_id '{"execute":"guest-network-get-interfaces"}' --timeout 10 |
-    ruby -rjson -rbase64 -e 'puts JSON.generate("return" =>
-    Base64.strict_encode64(JSON.parse(STDIN.read).fetch("return").to_json))'
 ```
 
-Keep any other commands already configured. This command stores the guest interface list as Base64-encoded JSON in `MONITORING/VM_GUEST_INTERFACES_B64`. The list includes each interface's MAC address and IP addresses, allowing oVirtAPI to associate guest IPv4 addresses with the right VM NIC. The default `GUEST_IP_ADDRESSES` value does not include that association.
+The monitoring probe collects the guest operating system and interface information. The oVirt API uses the interface MAC addresses to associate guest IP addresses with the corresponding VM NICs. See [QEMU Guest Agent Monitoring]({{% relref "product/operation_references/hypervisor_configuration/kvm_driver#qemu-guest-agent-monitoring" %}}) for the reported attributes.
 
 Then synchronize the configuration to the KVM hosts from the Front-end:
 
@@ -149,7 +143,7 @@ Then synchronize the configuration to the KVM hosts from the Front-end:
 onehost sync --force
 ```
 
-After the next VM monitoring cycle, check `onevm show <vm-id> --json` for `MONITORING/VM_GUEST_INTERFACES_B64` on a running VM with a working guest agent.
+After the next VM monitoring cycle, check `onevm show <vm-id> --json` for `MONITORING/GUEST_INTERFACES` on a running VM with a working guest agent.
 
 {{< alert title="High Availability" type="info" >}}
 If using High Availability, make the same change to `/var/lib/one/remotes/etc/im/kvm-probes.d/guestagent.conf` on all Front-ends.
