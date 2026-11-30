@@ -272,6 +272,15 @@ OneKS relies on several OpenNebula services and network endpoints:
 | OpenNebula events    | `:subscriber_endpoint` must match the event endpoint configured in `oned.conf`. |
 | Service logs         | Use service logs for daemon issues and per-cluster logs for provisioning, scaling, upgrade, and deletion workflows. |
 
+## Public Virtual Network for LoadBalancer Services
+
+Before deploying an application that uses a Kubernetes `LoadBalancer` Service managed by the OpenNebula Cloud Controller Manager, configure the following address ranges on the public Virtual Network selected for the K8s Cluster. This configuration is required for OneLLM, which uses a `LoadBalancer` Service to expose its gateway.
+
+* An IPv4 address range (`TYPE = "IP4"`) at `AR_ID = 0`, with one free IP address per `LoadBalancer` Service.
+* An Ethernet address range (`TYPE = "ETHER"`) at `AR_ID = 1`, with a free MAC lease for the load balancer's Virtual Router.
+
+For instructions, see [Managing Address Ranges]({{% relref "product/cluster_configuration/networking_system/manage_vnets#managing-address-ranges" %}}).
+
 ## Example Configuration
 
 ```yaml
