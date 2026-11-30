@@ -44,7 +44,7 @@ One browser session performs the whole document flow:
 1. Create `private-k8s` through Sunstone with cluster `#0 default`, bridged private
    host networking, and `192.168.200.2` / 100 addresses.
 2. Change the public `vnet` DNS to `1.1.1.1` through Sunstone.
-3. Create `docs-screenshot-oneks`, selecting the first available supported
+3. Create `oneks`, selecting the first available supported
    Kubernetes version, `vnet`, `private-k8s` and `Single-Node Control Plane`.
 4. Capture the provisioning logs, wait for the real cluster to reach `RUNNING`,
    then capture its VMs. Cluster provisioning has a 30-minute deadline.
@@ -93,10 +93,12 @@ tools/sunstone-screenshots/bin/sunstone-screenshots run-group \
 ```
 
 The browser stays open at a failed recipe until Enter is pressed in the terminal.
-Guest teardown runs afterwards; a failed run keeps the outer lab. Do not rerun a
-partially completed workflow with its existing marker. Inspect/recover it first,
-or choose a fresh lab directory. After manual cleanup, you can instead abandon
-the previous markers and rerun setup on the same VM:
+Guest teardown runs afterwards; a failed run keeps the outer lab. Setup replaces
+old markers and permits existing resource names. Manually clean up the failed
+cluster/network and restore DNS/user settings, or start a fresh lab from the
+preinstalled image. `run-group --reuse` can retry the group on a ready retained
+lab after a failed workflow. To archive old markers before standalone setup,
+the optional `--force-workflow` command remains available:
 
 ```bash
 sudo -v
@@ -130,8 +132,8 @@ VM. The current group config applies the capacity overrides at instantiation.
 The diagnostic also reports the memory and vCPUs visible inside the guest.
 
 Choose a new run directory and rerun the group command above. The new settings
-do not resize a retained VM, and `--reuse` cannot apply them to a previously
-failed group. The old VM remains available for inspection; remove it explicitly
+do not resize a retained VM; `--reuse` also requires matching provisioning
+settings. The old VM remains available for inspection; remove it explicitly
 with the existing `destroy --run-dir <old-run-directory>` command when no longer
 needed. No old run metadata or workflow markers need to be deleted manually.
 

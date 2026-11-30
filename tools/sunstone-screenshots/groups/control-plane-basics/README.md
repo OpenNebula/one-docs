@@ -12,9 +12,10 @@ labels; no resource cleanup is required. Theme changes settle for one second.
 The menu may initially contain no labels on a clean installation; populated
 label examples can be added after the initial UI path has been validated.
 
-Federation, Cloud View, Group Admin and Configuration remain pending. They are
-not covered by this initial batch; role-specific and multi-zone prerequisites
-need dedicated workflows. Diagrams in Overview are not browser captures.
+Cloud View, Group Admin and Configuration have dedicated draft workflows in
+[GUI Views](../gui-views/README.md), including role-specific fixture setup and
+cleanup. Federation remains pending because it needs a multi-zone workflow.
+Diagrams in Overview are not browser captures.
 
 ```bash
 RUN=".sunstone-screenshots/labs/control-plane-$(date +%Y%m%d-%H%M%S)"

@@ -4,6 +4,8 @@ import json
 from pathlib import Path
 from typing import Any, Iterable
 
+from .highlights import validate_highlights
+
 
 class ManifestError(ValueError):
     """Raised when the screenshot manifest is malformed."""
@@ -103,6 +105,10 @@ def validate_manifest(manifest: dict[str, Any], repo_root: Path, manifest_path: 
                 steps = list(data.get('setup', [])) + list(data.get('teardown', []))
                 for capture in captures:
                     steps.extend(capture.get('steps', []))
+                    try:
+                        validate_highlights(capture.get('screenshot', {}).get('highlights', []))
+                    except ValueError as exc:
+                        errors.append(f'{prefix}: capture {capture.get("id")}: {exc}')
                 validate_commands([s for s in steps if s.get('action') == 'guestCommand'])
                 if any('script' in s for s in steps if s.get('action') == 'guestCommand'):
                     errors.append(f'{prefix}: guestCommand recipe steps require inline command; script hooks belong in the manifest')

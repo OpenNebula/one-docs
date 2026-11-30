@@ -101,7 +101,7 @@
       "id": "instantiate-configuration",
       "steps": [
         {"action": "click", "dataCy": "action-instantiate_dialog"},
-        {"action": "fill", "dataCy": "information-name", "value": "docs-screenshot-wordpress"},
+        {"action": "fill", "dataCy": "information-name", "value": "wordpress"},
         {"action": "defocus"}
       ],
       "screenshot": {"selector": "body"}
@@ -184,10 +184,10 @@
         {"action": "waitForSelector", "selector": "[data-cy='modal-attach-nic']", "state": "hidden"},
         {"action": "click", "selector": "button[data-cy='stepper-next-button']:has-text('Finish')"},
         {"action": "waitForURL", "url": "**/vm", "timeout": 60000},
-        {"action": "guestCommand", "command": "python3 - <<'PY'\nimport json, os, subprocess\nfrom pathlib import Path\nstate = json.loads(Path('/root/screenshot-lab/alpine-workflow.json').read_text())\nassert state['workflow_id'] == os.environ['SUNSTONE_WORKFLOW_ID'], 'Alpine workflow ownership changed'\ntemplate_id = str(int(state['template_id']))\nsubprocess.run(['su', '-', 'oneadmin', '-c', 'onetemplate instantiate ' + template_id + ' --name docs-screenshot-alpine'], check=True)\nPY", "timeout": 60},
+        {"action": "guestCommand", "command": "python3 - <<'PY'\nimport json, os, subprocess\nfrom pathlib import Path\nstate = json.loads(Path('/root/screenshot-lab/alpine-workflow.json').read_text())\nassert state['workflow_id'] == os.environ['SUNSTONE_WORKFLOW_ID'], 'Alpine workflow ownership changed'\ntemplate_id = str(int(state['template_id']))\nsubprocess.run(['su', '-', 'oneadmin', '-c', 'onetemplate instantiate ' + template_id + ' --name alpine'], check=True)\nPY", "timeout": 60},
         {"action": "defocus"},
-        {"action": "waitForSelector", "selector": "[data-cy^='vms-']:has-text('docs-screenshot-wordpress'):has-text('RUNNING')", "timeout": 600000, "refreshSelector": "button[data-cy='refresh']"},
-        {"action": "waitForSelector", "selector": "[data-cy^='vms-']:has-text('docs-screenshot-alpine'):has-text('RUNNING')", "timeout": 300000, "refreshSelector": "button[data-cy='refresh']"}
+        {"action": "waitForSelector", "selector": "[data-cy^='vms-']:has-text('wordpress'):has-text('RUNNING')", "timeout": 600000, "refreshSelector": "button[data-cy='refresh']"},
+        {"action": "waitForSelector", "selector": "[data-cy^='vms-']:has-text('alpine'):has-text('RUNNING')", "timeout": 300000, "refreshSelector": "button[data-cy='refresh']"}
       ],
       "screenshot": {"selector": "body"}
     }

@@ -16,7 +16,7 @@
         {"action": "click", "role": "button", "name": "Create Virtual Network", "exact": true},
         {"action": "click", "role": "button", "selector": "[data-cy='vnet-create-scratch']", "exact": true},
         {"action": "click", "role": "button", "selector": "[data-cy='vnet-create-confirm']", "exact": true},
-        {"action": "fill", "dataCy": "general-information-NAME", "value": "docs-screenshot-vxlan"},
+        {"action": "fill", "dataCy": "general-information-NAME", "value": "vxlan"},
         {"action": "click", "dataCy": "stepper-next-button"},
         {"action": "click", "selector": "[data-cy='configuration-VN_MAD'] button[value='vxlan']"},
         {"action": "fill", "dataCy": "configuration-PHYDEV", "value": "enp0s3"},

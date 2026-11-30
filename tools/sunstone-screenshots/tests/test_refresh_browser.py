@@ -20,7 +20,7 @@ class RefreshBrowserTests(unittest.TestCase):
         wait = next(step for step in steps if step['action'] == 'waitForSelector')
         html = """<!doctype html>
             <button data-cy="refresh" disabled>Refresh</button>
-            <div data-cy="vms-0" hidden>docs-screenshot-alpine RUNNING</div>
+            <div data-cy="vms-0" hidden>alpine RUNNING</div>
             <script>
               setTimeout(() => { document.querySelector('div').hidden = false; }, 11000);
             </script>"""

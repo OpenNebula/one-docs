@@ -9,8 +9,49 @@ the OpenNebula documentation. It is intentionally split into small layers:
 - a static visual QA report for current-vs-replacement review
 
 The provisioning backend creates a single VM on a local OpenNebula installation,
-installs miniONE over SSH, and supplies the resulting Sunstone connection to the
-capture runner. See VM Provisioning below.
+using a preinstalled miniONE template or installing miniONE over SSH, and supplies
+the resulting Sunstone connection to the capture runner. See VM Provisioning below.
+
+## Quick Group Launcher
+
+Run a group by its folder name and choose an output subfolder:
+
+```bash
+python3 tools/sunstone-screenshots/run-group.py service-and-hosts labs --check
+python3 tools/sunstone-screenshots/run-group.py service-and-hosts labs --debug
+python3 tools/sunstone-screenshots/run-group.py control-plane-basics labs --debug --keep-open-on-failure
+```
+
+The launcher resolves paths from the repository, so it also works when invoked
+by its absolute path from another working directory. Each new run creates
+`.sunstone-screenshots/<subfolder>/<group>-YYYYMMDD-HHMMSS/`, using Madrid time.
+Nested subfolders such as `labs/enterprise` are supported. A numeric suffix
+avoids reusing an existing directory when two runs have the same timestamp.
+Change the `OUTPUT_ROOT` constant in `run-group.py` to move the output root.
+The existing provisioner creates the run directory and its parent folders.
+
+For live miniONE installation runs, the launcher loads single-line `NAME=value` assignments from the
+repository's `.env` file, including `OPENNEBULA_EE_TOKEN`. Quotes, comments and
+an optional `export` prefix are supported; values already exported in the
+terminal take precedence. Values are read as data without shell expansion or
+execution. Preinstalled runs do not read `.env` or require the repository token.
+The token is never printed. When the group's provisioning settings
+use `ssh_local_user`, the launcher prompts with `sudo -v` and automatically
+enables `--keep-sudo-alive` in the same process. `--check` validates the group
+offline without loading `.env`, prompting for sudo or creating directories.
+
+The launcher accepts `--check`, `--debug`, `--keep-open-on-failure`, `--reuse`
+and `--keep-sudo-alive`. With `--reuse`, the second positional argument names
+an existing run below `OUTPUT_ROOT`; no timestamp is appended:
+
+```bash
+python3 tools/sunstone-screenshots/run-group.py service-and-hosts \
+  labs/service-and-hosts-20261125-100000 --reuse --debug
+```
+
+The group's usual cleanup policy still applies, including VM destruction after
+a successful run when `destroyOnSuccess` is enabled. Use the underlying
+`bin/sunstone-screenshots` CLI for suites and other operations.
 
 ## Directory Layout
 
@@ -19,7 +60,7 @@ tools/sunstone-screenshots/
 ├── bin/sunstone-screenshots          # CLI entry point
 ├── manifest.example.json             # Example screenshot database
 ├── recipes/                          # Playwright recipe JSON files
-├── requirements.txt                  # Optional Playwright dependency
+├── requirements.txt                  # Playwright and Pillow capture dependencies
 ├── schemas/manifest.schema.json      # Manifest shape
 └── sunstone_screenshots/             # Python implementation
 ```
@@ -261,7 +302,7 @@ tools/sunstone-screenshots/bin/sunstone-screenshots validate \
 
 ### 3. Run recipes against Sunstone
 
-Install Playwright when you are ready to run captures:
+Install Playwright and Pillow when you are ready to run captures:
 
 ```bash
 python3 -m pip install -r tools/sunstone-screenshots/requirements.txt
@@ -696,6 +737,70 @@ fails the capture rather than saving an unredacted screenshot. Masks work with
 element, full-page, cropped and buffered screenshots. `maskColor` is optional
 and defaults to the grey shown above.
 
+### Highlight Boxes
+
+Add a `highlights` list to a capture's `screenshot` options. Multiple boxes can
+use any combination of pixel corners, percentage corners and element locators:
+
+```json
+"screenshot": {
+  "selector": "body",
+  "highlights": [
+    {
+      "x1": 120, "y1": 80,
+      "x2": 360, "y2": 160
+    },
+    {
+      "x1Percent": 65, "y1Percent": 10,
+      "x2Percent": 90, "y2Percent": 20,
+      "color": "#0088ff",
+      "width": 5
+    },
+    {
+      "selector": "[data-cy='label-panel-create']:visible",
+      "buffer": 6
+    }
+  ]
+}
+```
+
+Every box defaults to a **red, 3-pixel outline** with no fill. Set `color` to a
+color name such as `red` or `orange`, or a hex value such as `#ff0000`. Set
+`width` to a positive integer to change the outline thickness for that box.
+
+`x1`/`y1` identify the top-left corner; `x2`/`y2` identify the bottom-right outer
+edge. Pixel and percentage coordinates refer to the **final captured image**,
+after cropping. Percentage values range from 0 to 100, so a box from 0/0 to
+100/100 outlines the whole image. Bottom-right must be below and to the right
+of top-left. Image dimensions and existing transparency are preserved.
+
+For element boxes, `buffer` adds space around the element and defaults to `0`.
+Both this buffer and `width` are measured in output-image pixels, including on
+high-DPI captures. The runner translates the element's position through the
+capture's crop, scroll position and device scale automatically. Element boxes
+also accept the existing locator forms:
+
+```json
+{ "dataCy": "label-panel-create", "buffer": 6 }
+{ "role": "button", "name": "Save", "exact": true, "color": "orange", "width": 4 }
+{ "label": "Name", "exact": true, "buffer": 4 }
+{ "text": "Create New", "exact": true }
+```
+
+Use exactly one locator per box. It must match exactly one visible element with
+a nonempty bounding box; use `:visible` or a more specific selector when needed.
+Locator strings support the same `${VARIABLE}` substitution as recipe steps.
+Outlines are drawn inside their specified bounds and clipped at image edges.
+A box completely outside the captured image fails the capture.
+
+Highlights are applied to the image after Playwright captures it, using Pillow.
+They do not insert page elements, alter layout or persist into later captures.
+They work with `selector`, screenshot `buffer`, `clip`, `fullPage`, light/dark
+variants and credential masks. Masks are applied before highlighting. Invalid
+definitions fail offline validation; missing or ambiguous runtime targets fail
+without publishing an unannotated replacement. An empty `highlights` list, or
+omitting it, keeps the existing capture behavior.
+
 ### New Tabs
 
 Some Sunstone actions open a new browser tab, such as a VNC console. Mark the
@@ -735,8 +840,16 @@ python3 -m pip install -r tools/sunstone-screenshots/requirements-provision.txt
 
 Configure `provision.example.json` for the outer (local) OpenNebula installation:
 
+- `provision_mode`: `preinstalled` boots an existing miniONE baseline;
+  `minione` installs into a clean OS template. Omitting this setting retains
+  the original `minione` behavior. The supplied configurations now use
+  `"provision_mode": "preinstalled"` and `"template_id": 175`, the
+  `docs-742-baseline` template containing OpenNebula EE 7.4.2. Each run still
+  creates a separate VM, with the usual capture and cleanup policy.
 - `endpoint` and `auth_file`: outer XML-RPC endpoint and credential file.
-- `template_id`: replace `null` with a clean supported OS template ID. Its network
+- `template_id`: select a preinstalled baseline or a clean OS template according
+  to `provision_mode`. Baseline disk Images must be non-persistent so test VMs
+  use independent copies. Template 175 uses non-persistent Image 15. Its network
   and disk configuration are used unchanged. CPU and memory are inherited unless
   `vm_resources` overrides are provided. Start with 4 vCPUs, 8 GiB RAM and 40 GiB
   disk for a small lab, adjusting for workloads.
@@ -784,12 +897,13 @@ Configure `provision.example.json` for the outer (local) OpenNebula installation
 - `disable_automatic_updates`: optional boolean, default `false`. The supplied
   Ubuntu lab configurations enable it to prevent unattended upgrades from
   restarting OpenNebula, MariaDB, SSH or networking during capture. After
-  cloud-init completes and before miniONE installation, the guard sets
+  cloud-init completes and before installation or baseline preparation, the guard sets
   `APT::Periodic::Enable "0"`, stops APT scheduling timers, masks those timers
   and their services, and waits for any running scheduled APT job to finish.
   It does not stop the package services, kill package processes, remove locks,
   or change the laptop's update policy. Waiting uses the existing
-  `install_timeout` budget and is recorded in `install.log`.
+  `install_timeout` budget and is recorded in `install.log` for installation,
+  or the `boot_timeout` budget and `prepare.log` for preinstalled runs.
   This currently covers APT guests only; other distributions are logged as
   skipped. The configuration and masks persist in the guest, including across
   reboots. Use this only for disposable screenshot labs, not production VMs.
@@ -798,21 +912,25 @@ Configure `provision.example.json` for the outer (local) OpenNebula installation
   provisioning configurations use this limit. Changes apply to new runs;
   an already running installer keeps its original timeout.
 - `management_nic_id`: NIC whose IPv4 address is reachable from the runner.
-- `minione_script`: HTTP(S) URL or local path to a miniONE script, preferably
+- `minione_script`: in `minione` mode, an HTTP(S) URL or local path to a miniONE script, preferably
   from a pinned release/commit. For example:
-  `https://github.com/OpenNebula/minione/releases/download/v7.4.0/minione`.
-  The supplied configurations use this standard installer with version `7.4`,
-  no internal repository override, and `minione_force: false` to build the
-  screenshot baseline using public release packages. The installer release
-  identifies the script, not an exact package version; miniONE selects packages
-  available in the public 7.4 repository.
+  `https://github.com/OpenNebula/minione/releases/download/v7.4.2/minione`.
+  The supplied configurations retain this installer with version `7.4.2`,
+  `minione_token_env: "OPENNEBULA_EE_TOKEN"`, no internal repository override,
+  and `minione_force: false` for switching back to installation using Enterprise
+  Edition packages. These installer settings are unused in `preinstalled` mode.
+  The installer release identifies the script;
+  `opennebula_version` selects the package repository.
   URL downloads follow redirects and are saved as `minione` in the run directory
   before allocating a VM. The source URL and downloaded SHA-256 are recorded in
   state; installation transfers that exact copy over SSH. Download failures stop
   provisioning before allocation. `--check` validates configuration locally and
   does not download or verify URL availability. Local file paths resolve relative
   to the configuration file; `~` works.
-- `opennebula_version`: release to install. Optional `repo_base` is passed to
+- `opennebula_version`: release to install in `minione` mode, or the expected
+  installed package version in `preinstalled` mode. Preinstalled preparation
+  rejects a mismatched version; `7.4` accepts maintenance releases in that series,
+  while `7.4.2` selects that maintenance release. Optional `repo_base` is passed to
   miniONE's `--repo-base`; internal repository layout must match that installer.
   For development captures, an example Ubuntu 24.04 nightly base is
   `http://172.20.0.1/build/7.5-nightly/ubuntu2404/repo`. miniONE appends
@@ -826,6 +944,15 @@ Configure `provision.example.json` for the outer (local) OpenNebula installation
   other overridable checks and is not a guarantee of package compatibility.
   For released packages, set `repo_base` to `null`, `minione_force` to `false`
   and `opennebula_version` to the desired supported release.
+- `minione_token_env`: in `minione` mode, an optional environment variable name containing the
+  Enterprise Edition repository token. The supplied configurations use
+  `OPENNEBULA_EE_TOKEN`; export it before provisioning or checking configuration.
+  The runner passes its value as miniONE's `--enterprise <token>` over SSH stdin.
+  A missing, empty or multiline token fails validation before VM allocation.
+  Only the variable name is saved in `state.json`; the token value stays out of
+  configuration and state. It is passed in miniONE's guest process arguments
+  and may appear in its private `install.log` or guest repository configuration.
+  Omit this setting or use `null` for Community Edition.
 - `minione_password`: optional password for the guest's `oneadmin` Sunstone
   account. Omit it or use `null` to let miniONE generate a random password.
   For an isolated disposable debugging lab, set `"minione_password": "opennebula"`
@@ -836,12 +963,34 @@ Configure `provision.example.json` for the outer (local) OpenNebula installation
   local configuration permissions (for example, `chmod 600 <config-file>`).
 - `sunstone_port`: HTTP port miniONE configures (default 80).
 
-The guest needs access to package repositories and the miniONE Marketplace
-dependencies. A runner-side sshuttle connection alone does not provide guest
+During installation, the guest needs access to package repositories and the miniONE Marketplace
+dependencies. Preinstalled provisioning skips installer downloads, package installation
+and appliance downloads. Capture workflows may still download their own appliances.
+A runner-side sshuttle connection alone does not provide guest
 access; arrange routing/proxy access separately. Keep inner and outer network
 ranges distinct. Configuration files and recipes are trusted executable inputs.
 
-Validate local settings, then provision into a new run directory:
+The preinstalled path waits for SSH and cloud-init, checks nested KVM and the
+installed OpenNebula version, and rejects saved screenshot workflow markers.
+It updates the management addresses for the miniONE API and OneKS TPROXY entries,
+refreshes hostname resolution and the configured Sunstone port, starts the core
+services and synchronizes the KVM host's remote scripts. The original OneGate
+gateway address is preserved. It then checks the inner API, a monitored KVM host
+and Sunstone HTTP access. Preparation output is saved in private `prepare.log`.
+A failed preparation retains the VM and does not fall back to running miniONE.
+The baseline must contain a complete miniONE installation, including its API and
+OneKS proxy configuration and downloaded appliances.
+
+The previous four provision files are preserved byte-for-byte under
+[`backups/provisioning-20261125-153822/`](backups/provisioning-20261125-153822/),
+with their relative paths and a `SHA256.json` manifest. To reinstall with miniONE,
+set `"provision_mode": "minione"` and select a clean OS template such as the
+previous `"template_id": 80`; the installer settings remain in each active file.
+Alternatively, restore the corresponding backup, which defaults to `minione` mode.
+The group launcher then loads the Enterprise token from `.env` as before.
+
+Validate local settings, then provision into a new run directory. No Enterprise
+repository token is required for the supplied preinstalled configuration:
 
 ```bash
 tools/sunstone-screenshots/bin/sunstone-screenshots provision \
@@ -854,10 +1003,11 @@ tools/sunstone-screenshots/bin/sunstone-screenshots provision \
 ```
 
 Provisioning records the VM ID immediately, waits for running state and SSH,
-installs miniONE, then checks the inner API, a monitored KVM host and HTTP access
+prepares the baseline or installs miniONE, then checks the inner API, a monitored KVM host and HTTP access
 to Sunstone. It retains the lab after success or failure. `state.json` records
 progress/configuration; `install.log` includes installer output and the installed
-package inventory. Both are private files: miniONE output can include passwords.
+package inventory in `minione` mode, and `prepare.log` records preinstalled preparation.
+These are private files: miniONE output can include passwords.
 By default each run uses a dedicated SSH known-hosts file. With `ssh_local_user`,
 the configured `ssh_known_hosts` file is shared across runs instead. New runs
 record a unique `host_key_alias` based on the VM name, so recycled IP addresses
@@ -1017,6 +1167,13 @@ tab, captures the console, then returns to the Sunstone tab to log out.
 The validation page imports WordPress
 through Sunstone, waits for the **local image** to reach READY, attaches `vnet`,
 deploys WordPress and creates an Alpine VM to match the two-VM final image.
+Setup hooks replace stale markers and do not block on existing fixture names.
+A retry starts a new record of the current lab; manually clean up leftovers or
+start a fresh lab from the preinstalled image when necessary. Older resources
+and settings are not adopted by the new attempt. OpenNebula creation commands
+can still reject duplicate names. `run-group --reuse` can rerun a failed group
+on a ready retained lab with matching provisioning settings.
+
 Guest teardown checks the workflow invocation, baseline IDs, owner and
 VM/template/image dependencies before terminating the WordPress VM and deleting
 its template/image. Alpine cleanup uses the existing guarded helper scripts.
@@ -1079,11 +1236,11 @@ tools/sunstone-screenshots/bin/sunstone-screenshots capture \
 This runs the page's setup and cleanup hooks on the existing VM without
 provisioning or destroying it. It overwrites that page's replacement images,
 not the tracked documentation assets. It does not run the other pages or reset
-the failed group's `workflow.json`; the group reuse safeguard still applies.
+the failed group's `workflow.json`.
 
 To isolate just `recipes/alpine-console.json`, select its screenshot ID and
 skip the page's guest hooks. First finish any older paused capture, then ensure
-a VM named **docs-screenshot-alpine** is RUNNING in the inner miniONE lab. You
+a VM named **alpine** is RUNNING in the inner miniONE lab. You
 can instantiate the existing Alpine template manually in Sunstone with that
 name. The normal page teardown removes it, so a completed page run will not
 leave it available for this debug command.
@@ -1136,18 +1293,17 @@ Stop any other capture using this VM before forcing a restart.
 This abandons the previous invocation; it does not clean resources, restore
 DNS/theme settings, adopt old resources, reinstall miniONE, or provision another
 VM. The next setup records a fresh baseline, so restore settings and remove
-conflicting resources yourself first. Resource-collision and ownership checks
-still apply, and new-attempt teardown runs normally. The override is recorded
+conflicting resources yourself first. Setup no longer checks for collisions;
+new-attempt teardown still verifies resource IDs and ownership. The override is recorded
 in `capture-results.json`. It cannot be combined with `--skip-hooks`.
 Supported hooks are `prepare-oneks.sh`, `prepare-theme.sh`, `prepare-alpine.sh`
 as well as `prepare-wordpress.sh` and `prepare-oneslurm.sh`; custom marker
 schemes require their own recovery.
 
-If setup reports `Previous theme marker exists`, cleanup from an earlier
-invocation did not finish. For example, local sudo authorization may have
-expired during browser inspection. Fresh runs deliberately cannot remove
-another invocation's markers. Finish any paused capture first, then recover
-the interrupted miniONE page before retrying:
+To recover an interrupted miniONE page before starting a new attempt, finish
+any paused capture first, then run the helper below. It uses the original
+markers to clean up that attempt and restore its saved settings. Run recovery
+before new setup replaces those markers:
 
 ```bash
 sudo -v
@@ -1195,7 +1351,8 @@ deletion, rechecking ownership while it waits. It does not use `oneimage delete
 --force`. If this times out, the marker is retained and the log identifies the
 image ID and last state. Inspect the import/datastore operation before retrying
 recovery; a failed WordPress cleanup may leave its marker even after Alpine and
-theme teardown succeeded. New captures deliberately refuse that stale marker.
+theme teardown succeeded. Recover before starting a new capture if you want to
+preserve that attempt's cleanup record; setup will otherwise replace it.
 
 Standalone `capture` does not create a new `workflow.json`. If recovery succeeded
 but a later standalone WordPress capture was interrupted, pass the preserved
@@ -1289,7 +1446,7 @@ in the same `--output-root`; it never substitutes the old tracked images.
 The starter `groups/single-node/` runs two workflows on the same provision:
 
 1. `automated.json`: log in, instantiate the existing Alpine template as
-   `docs-screenshot-alpine`, wait up to five minutes for RUNNING in the VMs view,
+   `alpine`, wait up to five minutes for RUNNING in the VMs view,
    capture that view and log out. Guest teardown terminates only that workflow's
    VM with `onevm terminate --hard` and waits for DONE before continuing.
 2. `marketplace-apps.json`: log in again, open Storage > Apps, search for
@@ -1367,6 +1524,27 @@ use an outer template with at least 16 GiB RAM and 4 vCPUs. See the
 coverage, timeout/cleanup behavior and debug/review commands. These captures are
 drafts pending a complete live run against the target build.
 
+### GUI Views
+
+`groups/gui-views/group.json` adds independent draft workflows for Self-service
+Cloud View, Group Admin View, and Configuration: 29 captures produce 58 light/dark
+images. It shares the getting-started provisioning settings but creates its own
+lab. Guest hooks prepare real role-specific users, shared/private Alpine
+templates, VMs, quotas, and a OneFlow service, and clean up their recorded resources
+after each page. Three standalone remote-console images are explicitly deferred
+until suitable desktop and SSH/RDP guests are available. The Cloud View service
+instantiation image pair is deferred until a supported UI path is available in
+that view.
+
+```bash
+python3 tools/sunstone-screenshots/run-group.py gui-views labs --check
+python3 tools/sunstone-screenshots/run-group.py gui-views labs --debug --keep-open-on-failure
+```
+
+See [GUI Views](groups/gui-views/README.md) for prerequisites, capture coverage,
+cleanup rules, and review commands. Offline validation does not replace a live
+capture and visual review.
+
 ### Second Group: Services and Hosts
 
 `groups/service-and-hosts/group.json` provisions a separate miniONE VM using its
@@ -1379,7 +1557,7 @@ Its ordered workflows are:
 
 1. `oneslurm.json`: log in, search Storage > Apps for the x86_64 Service OneSlurm
    appliance, import it to the `default` image datastore as
-   `docs-screenshot-oneslurm`, open Templates > Service Templates and start its
+   `oneslurm`, open Templates > Service Templates and start its
    instantiation wizard. Capture the first step, cancel and log out. Guest
    teardown deletes only the newly imported service template, checking the
    invocation marker and prior template IDs. The service is never deployed.

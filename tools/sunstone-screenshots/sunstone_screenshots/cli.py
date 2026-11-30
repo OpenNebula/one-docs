@@ -25,7 +25,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--repo-root", default=".", help="Repository root. Defaults to the current directory.")
     subparsers = parser.add_subparsers(dest="command", required=True)
 
-    provision_parser = subparsers.add_parser("provision", help="Create a single-VM miniONE lab.")
+    provision_parser = subparsers.add_parser("provision", help="Create a lab from a preinstalled template or install miniONE.")
     provision_parser.add_argument("config", help="Provisioning JSON configuration.")
     provision_parser.add_argument("--run-dir", required=True, help="New directory for state and logs.")
     provision_parser.add_argument("--check", action="store_true", help="Validate local configuration without allocating a VM.")
@@ -311,13 +311,12 @@ def _run_group(args, repo_root):
     if resuming and (run_dir / 'workflow.json').exists():
         raise lab.ProvisionError('Resume refuses a group whose screenshot workflows have already started.')
     if args.reuse or resuming:
-        previous_workflow = run_dir / 'workflow.json'
-        if previous_workflow.exists() and any(p.get('status') != 'complete' for p in lab.load(previous_workflow).get('pages', [])):
-            raise lab.ProvisionError('Previous workflow did not complete; use a fresh lab to avoid carrying dirty state.')
         state = lab.load(run_dir / 'state.json')
         expected = lab.configuration(config)
         actual = dict(state['config'])
-        actual['minione_script'] = actual.get('installer_url', actual['minione_script'])
+        actual.setdefault('provision_mode', 'minione')
+        if actual.get('installer_url'):
+            actual['minione_script'] = actual['installer_url']
         if any(actual.get(k) != v for k, v in expected.items()):
             raise lab.ProvisionError('Recorded lab must match the group provisioning configuration.')
         if resuming:

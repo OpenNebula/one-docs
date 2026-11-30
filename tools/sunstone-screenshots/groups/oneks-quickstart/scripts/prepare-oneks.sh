@@ -1,8 +1,4 @@
 set -eu
-if [ -e /root/screenshot-lab/oneks-workflow.json ]; then
-    echo 'Previous OneKS workflow marker exists; inspect that workflow before retrying.' >&2
-    exit 1
-fi
 install -d -m 700 /root/screenshot-lab
 umask 077
 cat > /root/screenshot-lab/oneks-workflow.py <<'PY'
@@ -145,8 +141,6 @@ def ensure_oneks_ready():
 
 
 def prepare():
-    if MARKER.exists():
-        raise SystemExit('Previous OneKS marker exists; inspect it before retrying.')
     memory = next(int(line.split()[1]) for line in Path('/proc/meminfo').read_text().splitlines()
                   if line.startswith('MemTotal:'))
     cpus = os.cpu_count() or 0
@@ -162,9 +156,8 @@ def prepare():
     previous_clusters = ensure_oneks_ready()
     networks = nets()
     public = [r for r in networks if r.findtext('NAME') == 'vnet' and r.findtext('UID') == '0']
-    if (len(public) != 1 or any(r.findtext('NAME') == PRIVATE for r in networks)
-            or any(r.get('NAME') == CLUSTER for r in previous_clusters)):
-        raise SystemExit('Expected one public vnet and no existing workflow network/cluster; refusing to reuse resources.')
+    if len(public) != 1:
+        raise SystemExit('Expected one public vnet owned by oneadmin.')
     public_id = str(int(public[0].findtext('ID')))
     current = ET.fromstring(one('onevnet', 'show', public_id, '-x'))
     if current.find('TEMPLATE') is None:

@@ -117,7 +117,7 @@ def _recover(run_dir, include_alpine, include_wordpress, workflow_record):
         if alpine is not None and (
                 not isinstance(alpine, dict)
                 or (workflow_id is not None and alpine.get('workflow_id') != workflow_id)
-                or alpine.get('name') != 'docs-screenshot-alpine'
+                or alpine.get('name') != 'alpine'
                 or not isinstance(alpine.get('template_id'), str)
                 or not re.fullmatch('[0-9]+', alpine['template_id'])
                 or not valid_ids(alpine.get('previous_ids'))):
@@ -130,7 +130,7 @@ def _recover(run_dir, include_alpine, include_wordpress, workflow_record):
         if result is None or result.returncode:
             raise lab.ProvisionError('Cannot inspect the WordPress marker; check SSH/sudo access.')
         wordpress = json.loads(result.stdout)
-        names = {'vms': 'docs-screenshot-wordpress', 'templates': 'Service WordPress - KVM',
+        names = {'vms': 'wordpress', 'templates': 'Service WordPress - KVM',
                  'images': 'Service WordPress - KVM'}
         if marker is None:
             if not isinstance(wordpress, dict):

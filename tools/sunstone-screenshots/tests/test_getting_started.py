@@ -191,7 +191,7 @@ class GettingStartedGuestScriptTests(unittest.TestCase):
 
     def record(self, kind, resource_id, name=None, uid='0', state='3'):
         tag = {'vms': 'VM', 'templates': 'VMTEMPLATE', 'images': 'IMAGE'}[kind]
-        name = name or ('docs-screenshot-wordpress' if kind == 'vms' else 'Service WordPress - KVM')
+        name = name or ('wordpress' if kind == 'vms' else 'Service WordPress - KVM')
         content = f'<ID>{resource_id}</ID><NAME>{name}</NAME><UID>{uid}</UID><STATE>{state}</STATE>'
         if kind == 'vms':
             content += '<TEMPLATE><TEMPLATE_ID>8</TEMPLATE_ID></TEMPLATE>'
@@ -203,7 +203,7 @@ class GettingStartedGuestScriptTests(unittest.TestCase):
         return '<POOL>' + ''.join(records) + '</POOL>'
 
     def marker_data(self, **changes):
-        state = {'workflow_id': 'current', 'names': {'vms': 'docs-screenshot-wordpress',
+        state = {'workflow_id': 'current', 'names': {'vms': 'wordpress',
                  'templates': 'Service WordPress - KVM', 'images': 'Service WordPress - KVM'},
                  'previous_ids': {'vms': ['1'], 'templates': ['1'], 'images': ['1']}}
         state.update(changes)
@@ -213,15 +213,17 @@ class GettingStartedGuestScriptTests(unittest.TestCase):
         records = [vm or self.record('vms', 7), template or self.record('templates', 8), image or self.record('images', 9)]
         return [value for record in records for value in (self.pool(record), record)]
 
-    def test_prepare_records_previous_ids_and_refuses_existing_resources(self):
+    def test_prepare_records_previous_ids_and_allows_existing_resources_and_marker(self):
         self.execute('prepare-wordpress.sh', [self.pool(self.record('vms', 1, name='other')), self.pool(), self.pool()])
         state = json.loads(self.marker.read_text())
         self.assertEqual(state['previous_ids'], {'vms': ['1'], 'templates': [], 'images': []})
         self.assertEqual(self.marker.stat().st_mode & 0o777, 0o600)
-        self.marker.unlink()
-        with self.assertRaisesRegex(SystemExit, 'already exist'):
-            self.execute('prepare-wordpress.sh', [self.pool(), self.pool(self.record('templates', 1)), self.pool()])
-        self.assertFalse(self.marker.exists())
+        self.marker.write_text('stale marker')
+        self.execute('prepare-wordpress.sh', [self.pool(self.record('vms', 2)),
+                                             self.pool(self.record('templates', 1)), self.pool()])
+        state = json.loads(self.marker.read_text())
+        self.assertEqual(state['workflow_id'], 'current')
+        self.assertEqual(state['previous_ids'], {'vms': ['2'], 'templates': ['1'], 'images': []})
 
     def test_cleanup_terminates_vm_before_deleting_its_template_and_image(self):
         self.marker_data()
@@ -311,6 +313,7 @@ class GettingStartedGuestScriptTests(unittest.TestCase):
 
     def test_theme_setup_preserves_other_settings_and_teardown_restores_them(self):
         user = '<USER><ID>0</ID><TEMPLATE><FIREEDGE><SCHEME>light</SCHEME><LANG>en_US</LANG></FIREEDGE><OTHER>value</OTHER></TEMPLATE></USER>'
+        self.marker.write_text('stale marker')
         updates = []
         def update(command, **kwargs):
             self.assertEqual(command[:4], ['su', '-', 'oneadmin', '-c'])

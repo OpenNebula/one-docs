@@ -10,3 +10,4 @@ package.json
 package-lock.json
 .sunstone-screenshots/
 AGENTS.md
+.env

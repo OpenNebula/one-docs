@@ -4,6 +4,7 @@ import hashlib
 import ipaddress
 import json
 import math
+import os
 from contextlib import contextmanager
 from pathlib import Path
 import re
@@ -111,11 +112,31 @@ def resource_template(cfg):
     return ET.tostring(template, encoding='unicode') if resources else ''
 
 
+def enterprise_token(cfg):
+    name = cfg.get('minione_token_env')
+    if name is None:
+        return None
+    if not isinstance(name, str) or not re.fullmatch(r'[A-Za-z_][A-Za-z0-9_]*', name):
+        raise ProvisionError('minione_token_env must be an environment variable name or null.')
+    token = os.environ.get(name)
+    if not token or not token.strip() or any(c in token for c in '\x00\r\n'):
+        raise ProvisionError(f'{name} must contain a nonempty single-line enterprise token.')
+    return token
+
+
+def provision_mode(cfg):
+    mode = cfg.get('provision_mode', 'minione')
+    if mode not in ('minione', 'preinstalled'):
+        raise ProvisionError('provision_mode must be minione or preinstalled.')
+    return mode
+
+
 def configuration(path):
     path = Path(path).resolve()
     cfg = load(path)
     if not isinstance(cfg, dict):
         raise ProvisionError('Provisioning configuration must be a JSON object.')
+    mode = provision_mode(cfg)
     resource_template(cfg)
     if type(cfg.get('minione_force', False)) is not bool:
         raise ProvisionError('minione_force must be a boolean.')
@@ -125,6 +146,8 @@ def configuration(path):
     if password is not None and (not isinstance(password, str) or not password
                                  or any(c in password for c in '\x00\r\n')):
         raise ProvisionError('minione_password must be a nonempty single-line string or null.')
+    if mode == 'minione':
+        enterprise_token(cfg)
     endpoint = urlparse(cfg.get('endpoint', ''))
     if endpoint.scheme not in ('http', 'https') or not endpoint.hostname or endpoint.username:
         raise ProvisionError('Set endpoint to an HTTP(S) XML-RPC URL without embedded credentials.')
@@ -149,14 +172,18 @@ def configuration(path):
         if result.returncode:
             raise ProvisionError(f'Cannot read ssh_key as {local_user} using sudo -n. '
                                  'Check the key path and sudo authorization. ' + result.stderr.strip())
-    source = cfg.get('minione_script')
-    if not isinstance(source, str) or not source.strip():
-        raise ProvisionError('Set minione_script to a local path or HTTP(S) URL.')
-    source_url = urlparse(source)
-    remote_script = source_url.scheme in ('http', 'https')
-    if source_url.scheme and (not remote_script or not source_url.hostname or source_url.username):
-        raise ProvisionError('minione_script URL must use HTTP(S) without embedded credentials.')
-    file_keys = ('auth_file', 'ssh_key') if remote_script else ('auth_file', 'ssh_key', 'minione_script')
+    file_keys = ['auth_file', 'ssh_key']
+    remote_script = False
+    if mode == 'minione':
+        source = cfg.get('minione_script')
+        if not isinstance(source, str) or not source.strip():
+            raise ProvisionError('Set minione_script to a local path or HTTP(S) URL.')
+        source_url = urlparse(source)
+        remote_script = source_url.scheme in ('http', 'https')
+        if source_url.scheme and (not remote_script or not source_url.hostname or source_url.username):
+            raise ProvisionError('minione_script URL must use HTTP(S) without embedded credentials.')
+        if not remote_script:
+            file_keys.append('minione_script')
     for key in file_keys:
         if key == 'ssh_key' and local_user is not None:
             continue
@@ -182,9 +209,12 @@ def configuration(path):
         raise ProvisionError('Invalid sunstone_port')
     if not cfg.get('opennebula_version'):
         raise ProvisionError('Set opennebula_version.')
+    if mode == 'preinstalled' and (not isinstance(cfg['opennebula_version'], str)
+                                   or not re.fullmatch(r'\d+\.\d+(?:\.\d+)?', cfg['opennebula_version'])):
+        raise ProvisionError('opennebula_version must be MAJOR.MINOR or MAJOR.MINOR.PATCH for a preinstalled lab.')
     if type(cfg.get('management_nic_id', 0)) is not int or cfg.get('management_nic_id', 0) < 0:
         raise ProvisionError('management_nic_id must be a nonnegative integer.')
-    if not remote_script:
+    if mode == 'minione' and not remote_script:
         cfg['installer_sha256'] = hashlib.sha256(Path(cfg['minione_script']).read_bytes()).hexdigest()
     return cfg
 
@@ -286,6 +316,16 @@ def guest_ready(state, run_dir):
     return False
 
 
+def guest_setup(cfg):
+    script = (
+        'test -c /dev/kvm || { echo "Nested KVM unavailable"; exit 1; }\n'
+        'if command -v cloud-init >/dev/null; then cloud-init status --wait; fi\n'
+    )
+    if cfg.get('disable_automatic_updates', False):
+        script += (Path(__file__).parent / 'guest/pause-apt-updates.sh').read_text() + '\n'
+    return script
+
+
 def install(state, run_dir):
     cfg = state['config']
     script = Path(cfg['minione_script']).read_bytes()
@@ -302,13 +342,10 @@ def install(state, run_dir):
         args.append('--force')
     if cfg.get('minione_password') is not None:
         args += ['--password', cfg['minione_password']]
-    update_guard = ''
-    if cfg.get('disable_automatic_updates', False):
-        update_guard = (Path(__file__).parent / 'guest/pause-apt-updates.sh').read_text() + '\n'
-    remote = (
-        'test -c /dev/kvm || { echo "Nested KVM unavailable"; exit 1; }\n'
-        'if command -v cloud-init >/dev/null; then cloud-init status --wait; fi\n'
-    ) + update_guard + (
+    token = enterprise_token(cfg)
+    if token is not None:
+        args += ['--enterprise', token]
+    remote = guest_setup(cfg) + (
         'install -d -m 700 /root/screenshot-lab\n'
         f'printf %s {shlex.quote(encoded)} | base64 -d > /root/screenshot-lab/minione\n'
         f'bash /root/screenshot-lab/minione {shlex.join(args)}\n'
@@ -321,6 +358,24 @@ def install(state, run_dir):
         result = ssh(state, run_dir, remote, timeout=cfg['install_timeout'], log=log)
     if result.returncode:
         raise ProvisionError(f'miniONE installation failed; inspect {log_path}')
+
+
+def prepare_preinstalled(state, run_dir):
+    cfg = state['config']
+    prepare = (Path(__file__).parent / 'guest/prepare-preinstalled.py').read_text()
+    arguments = [state['address'], str(cfg['opennebula_version']), str(cfg['sunstone_port'])]
+    remote = guest_setup(cfg) + (
+        f"python3 - {shlex.join(arguments)} <<'SUNSTONE_PREINSTALLED'\n"
+        + prepare + '\nSUNSTONE_PREINSTALLED\n'
+        'systemctl start opennebula opennebula-flow opennebula-gate\n'
+        'systemctl restart opennebula-fireedge\n'
+    )
+    log_path = run_dir / 'prepare.log'
+    log_path.touch(mode=0o600)
+    with log_path.open('a') as log:
+        result = ssh(state, run_dir, remote, timeout=cfg['boot_timeout'], log=log)
+    if result is None or result.returncode:
+        raise ProvisionError(f'Preinstalled lab preparation failed; inspect {log_path}')
 
 
 def services_ready(state, run_dir):
@@ -374,6 +429,10 @@ def check_services(state, run_dir):
     save(state_path, state)
     wait_for(lambda: services_ready(state, run_dir), cfg['boot_timeout'], 'inner API and monitored KVM host',
              diagnostic=lambda: state.get('services_error', 'No inner readiness diagnostic available.'))
+    if provision_mode(cfg) == 'preinstalled':
+        result = ssh(state, run_dir, "su - oneadmin -c 'onehost sync -f'\n", timeout=cfg['boot_timeout'])
+        if result is None or result.returncode:
+            raise ProvisionError('Could not synchronize the preinstalled KVM host configuration.')
     host = state['address']
     if ':' in host:
         host = f'[{host}]'
@@ -415,16 +474,18 @@ def resume_readiness(run_dir):
 
 def provision(config_path, run_dir):
     cfg = configuration(config_path)
+    mode = provision_mode(cfg)
     one = connect(cfg)
     run_dir = Path(run_dir).resolve()
     run_dir.mkdir(parents=True, exist_ok=False, mode=0o700)
     state_path = run_dir / 'state.json'
     state = {'version': 1, 'config': cfg, 'vm_name': 'docs-lab-' + uuid.uuid4().hex,
-             'phase': 'preparing-installer', 'vm_id': None}
+             'phase': 'preparing-installer' if mode == 'minione' else 'allocating', 'vm_id': None}
     state['host_key_alias'] = state['vm_name']
     save(state_path, state)
     try:
-        prepare_installer(cfg, run_dir)
+        if mode == 'minione':
+            prepare_installer(cfg, run_dir)
         state['phase'] = 'allocating'
         save(state_path, state)
         print('Instantiating lab VM...', flush=True)
@@ -439,10 +500,16 @@ def provision(config_path, run_dir):
         save(state_path, state)
         wait_for(lambda: guest_ready(state, run_dir), cfg['boot_timeout'], 'SSH and sudo',
                  diagnostic=lambda: state.get('ssh_error', 'No SSH diagnostic available'))
-        state['phase'] = 'installing'
-        save(state_path, state)
-        print('Installing miniONE; output is in install.log...', flush=True)
-        install(state, run_dir)
+        if mode == 'minione':
+            state['phase'] = 'installing'
+            save(state_path, state)
+            print('Installing miniONE; output is in install.log...', flush=True)
+            install(state, run_dir)
+        else:
+            state['phase'] = 'preparing-preinstalled'
+            save(state_path, state)
+            print('Preparing preinstalled miniONE lab; output is in prepare.log...', flush=True)
+            prepare_preinstalled(state, run_dir)
         check_services(state, run_dir)
     except BaseException:
         state['failed_phase'] = state['phase']

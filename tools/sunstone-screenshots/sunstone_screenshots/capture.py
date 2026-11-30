@@ -1,14 +1,17 @@
 from __future__ import annotations
 
 import json
+import math
 import os
 import re
+import tempfile
 import time
 from collections import defaultdict
 from pathlib import Path
 from typing import Any
 
 from .manifest import manifest_defaults, screenshot_variants
+from .highlights import LOCATORS, render_highlights, validate_highlights
 
 
 VARIABLE_RE = re.compile(r"\$\{([A-Za-z_][A-Za-z0-9_]*)\}")
@@ -236,6 +239,11 @@ def _load_recipe(path: Path) -> dict[str, Any]:
         raise CaptureError(f"{path}: invalid JSON: {exc}") from exc
     if not isinstance(recipe.get("captures"), list):
         raise CaptureError(f"{path}: captures must be a list")
+    for capture in recipe['captures']:
+        try:
+            validate_highlights(capture.get('screenshot', {}).get('highlights', []))
+        except ValueError as exc:
+            raise CaptureError(f'{path}: capture {capture.get("id")}: {exc}') from exc
     return recipe
 
 
@@ -453,10 +461,72 @@ def _theme_steps(source: Any, variant: str) -> list[dict[str, Any]]:
 
 
 def _take_screenshot(page: Any, options: dict[str, Any], target: Path, variables: dict[str, str]) -> None:
+    highlights = options.get('highlights', [])
+    try:
+        validate_highlights(highlights)
+        data, region = _capture_screenshot(page, options, target, variables, annotated=bool(highlights))
+        if not highlights:
+            return
+        elements = {}
+        for index, item in enumerate(highlights):
+            if not any(name in item for name in LOCATORS):
+                continue
+            locator = _highlight_locator(page, item, variables)
+            if locator.count() != 1 or not locator.is_visible():
+                raise CaptureError(f'highlights[{index + 1}]: element locator must match exactly one visible element.')
+            box = locator.bounding_box()
+            if not box or box['width'] <= 0 or box['height'] <= 0:
+                raise CaptureError(f'highlights[{index + 1}]: element has no visible bounding box.')
+            elements[index] = box
+        annotated = render_highlights(data, highlights, elements, region)
+        # Publish only a fully annotated image; failed annotations leave no raw capture behind.
+        with tempfile.NamedTemporaryFile(dir=target.parent, prefix=f'.{target.name}-', delete=False) as temporary:
+            temporary_path = Path(temporary.name)
+            try:
+                temporary.write(annotated)
+                temporary.close()
+                temporary_path.replace(target)
+            finally:
+                temporary_path.unlink(missing_ok=True)
+    except ValueError as exc:
+        raise CaptureError(str(exc)) from exc
+
+
+def _highlight_locator(page, item, variables):
+    # Do not select .first: an ambiguous highlight should fail instead of marking the wrong control.
+    if 'selector' in item:
+        return page.locator(_expand(item['selector'], variables))
+    if 'dataCy' in item:
+        return page.locator(f"[data-cy={_css_string(_expand(item['dataCy'], variables))}]")
+    return _locator(page, item, variables)
+
+
+def _viewport_region(page, clip=None):
+    viewport = page.viewport_size or page.evaluate('({width: innerWidth, height: innerHeight})')
+    clip = clip or {'x': 0, 'y': 0, **viewport}
+    return dict(clip, width=min(clip['width'], viewport['width'] - clip['x']),
+                height=min(clip['height'], viewport['height'] - clip['y']))
+
+
+def _element_region(page, locator):
+    box = locator.bounding_box()
+    if not box:
+        raise CaptureError('Could not determine the captured element bounds for highlights.')
+    scroll = page.evaluate('({x: scrollX, y: scrollY})')
+    left = math.floor(box['x'] + scroll['x'])
+    top = math.floor(box['y'] + scroll['y'])
+    return {'x': left - scroll['x'], 'y': top - scroll['y'],
+            'width': math.ceil(box['x'] + scroll['x'] + box['width']) - left,
+            'height': math.ceil(box['y'] + scroll['y'] + box['height']) - top}
+
+
+def _capture_screenshot(page, options, target, variables, annotated=False):
     selector = options.get("selector")
     omit_background = bool(options.get("omitBackground", False))
     buffer = int(options.get("buffer", 0))
     clip = _clip_from_options(page, options)
+    destination = ({'type': 'jpeg' if target.suffix.lower() in ('.jpg', '.jpeg') else 'png'}
+                   if annotated else {'path': str(target)})
     masking = {}
     if "maskSelectors" in options:
         selectors = options["maskSelectors"]
@@ -470,44 +540,55 @@ def _take_screenshot(page: Any, options: dict[str, Any], target: Path, variables
         masking = {"mask": masks, "mask_color": options.get("maskColor", "#dce5e7")}
 
     if clip:
-        page.screenshot(
-            path=str(target),
+        data = page.screenshot(
+            **destination,
             omit_background=omit_background,
             clip=clip,
             **masking,
         )
-        return
+        return data, _viewport_region(page, clip) if annotated else None
 
     if selector:
         if buffer > 0:
             box = page.locator(_expand(selector, variables)).first.bounding_box()
             if not box:
                 raise CaptureError(f"Could not get bounding box for screenshot selector: {selector}")
-            page.screenshot(
-                path=str(target),
+            clip = {
+                "x": max(box["x"] - buffer, 0), "y": max(box["y"] - buffer, 0),
+                "width": box["width"] + buffer * 2, "height": box["height"] + buffer * 2,
+            }
+            data = page.screenshot(
+                **destination,
                 omit_background=omit_background,
-                clip={
-                    "x": max(box["x"] - buffer, 0),
-                    "y": max(box["y"] - buffer, 0),
-                    "width": box["width"] + buffer * 2,
-                    "height": box["height"] + buffer * 2,
-                },
+                clip=clip,
                 **masking,
             )
-            return
-        page.locator(_expand(selector, variables)).first.screenshot(
-            path=str(target),
+            return data, _viewport_region(page, clip) if annotated else None
+        locator = page.locator(_expand(selector, variables)).first
+        data = locator.screenshot(
+            **destination,
             omit_background=omit_background,
             **masking,
         )
-        return
+        return data, _element_region(page, locator) if annotated else None
 
-    page.screenshot(
-        path=str(target),
+    data = page.screenshot(
+        **destination,
         full_page=bool(options.get("fullPage", False)),
         omit_background=omit_background,
         **masking,
     )
+    region = None
+    if annotated:
+        region = (page.evaluate('''() => ({x: -scrollX, y: -scrollY,
+            width: Math.max(document.body.scrollWidth, document.documentElement.scrollWidth,
+                document.body.offsetWidth, document.documentElement.offsetWidth,
+                document.body.clientWidth, document.documentElement.clientWidth),
+            height: Math.max(document.body.scrollHeight, document.documentElement.scrollHeight,
+                document.body.offsetHeight, document.documentElement.offsetHeight,
+                document.body.clientHeight, document.documentElement.clientHeight)})''')
+                  if options.get('fullPage', False) else _viewport_region(page))
+    return data, region
 
 
 def _point_from_step(

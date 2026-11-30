@@ -1,1 +1,2 @@
 playwright>=1.45
+Pillow>=10,<13

@@ -45,10 +45,11 @@ class OneSlurmFixtureTests(unittest.TestCase):
         self.assertEqual(json.loads(self.marker.read_text()), {
             'name': 'oneslurm-service', 'workflow_id': 'current', 'previous_ids': []})
 
-    def test_prepare_refuses_existing_named_service(self):
-        with self.assertRaisesRegex(SystemExit, 'already exists'):
-            self.execute('prepare-oneslurm.sh', [self.pool(self.template())])
-        self.assertFalse(self.marker.exists())
+    def test_prepare_replaces_old_marker_and_records_existing_named_service(self):
+        self.marker_data(workflow_id='previous')
+        self.execute('prepare-oneslurm.sh', [self.pool(self.template())])
+        self.assertEqual(json.loads(self.marker.read_text()), {
+            'name': 'oneslurm-service', 'workflow_id': 'current', 'previous_ids': ['2']})
 
     def test_cleanup_deletes_only_new_service_and_waits_for_removal(self):
         self.marker_data()

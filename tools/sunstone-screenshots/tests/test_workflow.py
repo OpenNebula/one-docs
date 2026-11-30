@@ -147,6 +147,24 @@ class WorkflowTests(unittest.TestCase):
             self.assertEqual([p['status'] for p in json.loads((root / 'workflow.json').read_text())['pages']],
                              ['complete', 'complete'])
 
+    def test_reuse_restarts_group_after_a_failed_workflow(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / 'state.json').write_text(json.dumps({
+                'phase': 'ready', 'config': {'provision_mode': 'preinstalled'}}))
+            (root / 'workflow.json').write_text(json.dumps({'pages': [{'status': 'failed'}]}))
+            args = type('Args', (), dict(group='group', run_dir=str(root), reuse=True, check=False))()
+            with (patch.object(workflow, 'load_group', return_value=(Path('config'), [Path('a')], False)),
+                  patch.object(cli.lab, 'configuration', return_value={'provision_mode': 'preinstalled'}),
+                  patch.object(cli.lab, 'provision') as provision,
+                  patch.object(cli, '_capture', return_value=0) as capture,
+                  patch.object(cli, 'load_manifest', return_value={}),
+                  patch.object(cli, 'write_qa_report')):
+                self.assertEqual(cli._run_group(args, root), 0)
+            provision.assert_not_called()
+            capture.assert_called_once()
+            self.assertEqual(json.loads((root / 'workflow.json').read_text())['pages'][0]['status'], 'complete')
+
     def test_second_group_has_independent_provision_and_destruction_policy(self):
         root = Path(__file__).resolve().parents[3]
         base = root / 'tools/sunstone-screenshots/groups'

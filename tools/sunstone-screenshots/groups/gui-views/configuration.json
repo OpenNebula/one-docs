@@ -1,0 +1,120 @@
+{
+  "$schema": "../../schemas/manifest.schema.json",
+  "version": 1,
+  "group": "group.json",
+  "hooks": {
+    "setup": [
+      {
+        "script": "../getting-started/scripts/prepare-theme.sh",
+        "timeout": 30
+      },
+      {
+        "script": "scripts/prepare-views.sh",
+        "timeout": 2400
+      }
+    ],
+    "teardown": [
+      {
+        "script": "scripts/cleanup-views.sh",
+        "timeout": 1800
+      },
+      {
+        "script": "../getting-started/scripts/restore-theme.sh",
+        "timeout": 30
+      }
+    ]
+  },
+  "defaults": {
+    "viewport": {
+      "width": 1600,
+      "height": 900
+    },
+    "locale": "en-US"
+  },
+  "screenshots": [
+    {
+      "id": "configuration.view-dropdown",
+      "doc": "content/product/control_plane_configuration/graphical_user_interface/fireedge_sunstone.md",
+      "image": "assets/images/sunstone/common/light/view_dropdown.png",
+      "darkImage": "assets/images/sunstone/common/dark/view_dropdown.png",
+      "recipe": "recipes/configuration.json",
+      "capture": "view-dropdown",
+      "tags": [
+        "control-plane",
+        "gui-views",
+        "configuration"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "configuration.preferences",
+      "doc": "content/product/control_plane_configuration/graphical_user_interface/fireedge_sunstone.md",
+      "image": "assets/images/sunstone/common/light/sunstone-preferences.png",
+      "darkImage": "assets/images/sunstone/common/dark/sunstone-preferences.png",
+      "recipe": "recipes/configuration.json",
+      "capture": "preferences",
+      "tags": [
+        "control-plane",
+        "gui-views",
+        "configuration"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "configuration.admin-view",
+      "doc": "content/product/control_plane_configuration/graphical_user_interface/fireedge_sunstone.md",
+      "image": "assets/images/sunstone/common/light/admin_view.png",
+      "darkImage": "assets/images/sunstone/common/dark/admin_view.png",
+      "recipe": "recipes/configuration.json",
+      "capture": "admin-view",
+      "tags": [
+        "control-plane",
+        "gui-views",
+        "configuration"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "configuration.user-view",
+      "doc": "content/product/control_plane_configuration/graphical_user_interface/fireedge_sunstone.md",
+      "image": "assets/images/sunstone/common/light/user_view.png",
+      "darkImage": "assets/images/sunstone/common/dark/user_view.png",
+      "recipe": "recipes/configuration.json",
+      "capture": "user-view",
+      "tags": [
+        "control-plane",
+        "gui-views",
+        "configuration"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "configuration.update-vnc-config",
+      "doc": "content/product/control_plane_configuration/graphical_user_interface/fireedge_sunstone.md",
+      "image": "assets/images/sunstone/common/light/update_vnc_config.png",
+      "darkImage": "assets/images/sunstone/common/dark/update_vnc_config.png",
+      "recipe": "recipes/configuration.json",
+      "capture": "update-vnc-config",
+      "tags": [
+        "control-plane",
+        "gui-views",
+        "configuration"
+      ],
+      "status": "draft"
+    }
+  ],
+  "deferredScreenshots": [
+    {
+      "image": "assets/images/sunstone-vnc.png",
+      "reason": "The baseline shows an Ubuntu desktop over VNC. This Alpine lab has no desktop appliance; use a dedicated desktop-console lab."
+    },
+    {
+      "image": "assets/images/sunstone-rdp.png",
+      "reason": "Requires a Windows or XRDP-enabled desktop guest, working RDP networking and Guacamole credentials; this Alpine lab does not supply them."
+    },
+    {
+      "image": "assets/images/sunstone-ssh.png",
+      "reason": "Requires an SSH server in the nested guest, password credentials and a network path from Guacamole; this isolated subnet has no routed guest access."
+    }
+  ]
+}

@@ -34,7 +34,7 @@ def recover(run_dir):
         raise lab.ProvisionError('Cannot read the Alpine workflow marker; check SSH/sudo access.')
     marker = json.loads(marker.stdout)
     workflow_id = marker.get('workflow_id', '')
-    if marker.get('name') != 'docs-screenshot-alpine' or not re.fullmatch('[0-9a-f]{32}', workflow_id):
+    if marker.get('name') != 'alpine' or not re.fullmatch('[0-9a-f]{32}', workflow_id):
         raise lab.ProvisionError('Unexpected Alpine workflow marker; refusing recovery.')
     archive = run_dir / f'workflow.failed-{workflow_id}.json'
     if archive.exists():

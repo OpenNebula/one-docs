@@ -1,0 +1,204 @@
+{
+  "$schema": "../../schemas/manifest.schema.json",
+  "version": 1,
+  "group": "group.json",
+  "hooks": {
+    "setup": [
+      {
+        "script": "../getting-started/scripts/prepare-theme.sh",
+        "timeout": 30
+      },
+      {
+        "script": "scripts/prepare-views.sh",
+        "timeout": 2400
+      }
+    ],
+    "teardown": [
+      {
+        "script": "scripts/cleanup-views.sh",
+        "timeout": 1800
+      },
+      {
+        "script": "../getting-started/scripts/restore-theme.sh",
+        "timeout": 30
+      }
+    ]
+  },
+  "defaults": {
+    "viewport": {
+      "width": 1600,
+      "height": 900
+    },
+    "locale": "en-US"
+  },
+  "screenshots": [
+    {
+      "id": "groupadmin-view.dashboard",
+      "doc": "content/product/control_plane_configuration/graphical_user_interface/groupadmin_view.md",
+      "image": "assets/images/sunstone/group_admin/light/groupadmin_dashboard.png",
+      "darkImage": "assets/images/sunstone/group_admin/dark/groupadmin_dashboard.png",
+      "recipe": "recipes/groupadmin-view.json",
+      "capture": "dashboard",
+      "tags": [
+        "control-plane",
+        "gui-views",
+        "groupadmin-view"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "groupadmin-view.create-user",
+      "doc": "content/product/control_plane_configuration/graphical_user_interface/groupadmin_view.md",
+      "image": "assets/images/sunstone/group_admin/light/create_user.png",
+      "darkImage": "assets/images/sunstone/group_admin/dark/create_user.png",
+      "recipe": "recipes/groupadmin-view.json",
+      "capture": "create-user",
+      "tags": [
+        "control-plane",
+        "gui-views",
+        "groupadmin-view"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "groupadmin-view.group-users",
+      "doc": "content/product/control_plane_configuration/graphical_user_interface/groupadmin_view.md",
+      "image": "assets/images/sunstone/group_admin/light/group_users.png",
+      "darkImage": "assets/images/sunstone/group_admin/dark/group_users.png",
+      "recipe": "recipes/groupadmin-view.json",
+      "capture": "group-users",
+      "tags": [
+        "control-plane",
+        "gui-views",
+        "groupadmin-view"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "groupadmin-view.quota",
+      "doc": "content/product/control_plane_configuration/graphical_user_interface/groupadmin_view.md",
+      "image": "assets/images/sunstone/group_admin/light/quota_view.png",
+      "darkImage": "assets/images/sunstone/group_admin/dark/quota_view.png",
+      "recipe": "recipes/groupadmin-view.json",
+      "capture": "quota",
+      "tags": [
+        "control-plane",
+        "gui-views",
+        "groupadmin-view"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "groupadmin-view.vm-list",
+      "doc": "content/product/control_plane_configuration/graphical_user_interface/groupadmin_view.md",
+      "image": "assets/images/sunstone/group_admin/light/vm_list.png",
+      "darkImage": "assets/images/sunstone/group_admin/dark/vm_list.png",
+      "recipe": "recipes/groupadmin-view.json",
+      "capture": "vm-list",
+      "tags": [
+        "control-plane",
+        "gui-views",
+        "groupadmin-view"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "groupadmin-view.instantiate-vm",
+      "doc": "content/product/control_plane_configuration/graphical_user_interface/groupadmin_view.md",
+      "image": "assets/images/sunstone/group_admin/light/instantiate_vm_template.png",
+      "darkImage": "assets/images/sunstone/group_admin/dark/instantiate_vm_template.png",
+      "recipe": "recipes/groupadmin-view.json",
+      "capture": "instantiate-vm",
+      "tags": [
+        "control-plane",
+        "gui-views",
+        "groupadmin-view"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "groupadmin-view.share-template",
+      "doc": "content/product/control_plane_configuration/graphical_user_interface/groupadmin_view.md",
+      "image": "assets/images/sunstone/group_admin/light/share_template.png",
+      "darkImage": "assets/images/sunstone/group_admin/dark/share_template.png",
+      "recipe": "recipes/groupadmin-view.json",
+      "capture": "share-template",
+      "tags": [
+        "control-plane",
+        "gui-views",
+        "groupadmin-view"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "groupadmin-view.group-templates",
+      "doc": "content/product/control_plane_configuration/graphical_user_interface/groupadmin_view.md",
+      "image": "assets/images/sunstone/group_admin/light/group1_vm_templates.png",
+      "darkImage": "assets/images/sunstone/group_admin/dark/group1_vm_templates.png",
+      "recipe": "recipes/groupadmin-view.json",
+      "capture": "group-templates",
+      "tags": [
+        "control-plane",
+        "gui-views",
+        "groupadmin-view"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "groupadmin-view.showback",
+      "doc": "content/product/control_plane_configuration/graphical_user_interface/groupadmin_view.md",
+      "image": "assets/images/sunstone/group_admin/light/showback.png",
+      "darkImage": "assets/images/sunstone/group_admin/dark/showback.png",
+      "recipe": "recipes/groupadmin-view.json",
+      "capture": "showback",
+      "tags": [
+        "control-plane",
+        "gui-views",
+        "groupadmin-view"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "groupadmin-view.accounting",
+      "doc": "content/product/control_plane_configuration/graphical_user_interface/groupadmin_view.md",
+      "image": "assets/images/sunstone/group_admin/light/accounting.png",
+      "darkImage": "assets/images/sunstone/group_admin/dark/accounting.png",
+      "recipe": "recipes/groupadmin-view.json",
+      "capture": "accounting",
+      "tags": [
+        "control-plane",
+        "gui-views",
+        "groupadmin-view"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "groupadmin-view.user-showback",
+      "doc": "content/product/control_plane_configuration/graphical_user_interface/groupadmin_view.md",
+      "image": "assets/images/sunstone/group_admin/light/user_showback.png",
+      "darkImage": "assets/images/sunstone/group_admin/dark/user_showback.png",
+      "recipe": "recipes/groupadmin-view.json",
+      "capture": "user-showback",
+      "tags": [
+        "control-plane",
+        "gui-views",
+        "groupadmin-view"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "groupadmin-view.vrouter-instantiate",
+      "doc": "content/product/control_plane_configuration/graphical_user_interface/groupadmin_view.md",
+      "image": "assets/images/sunstone/group_admin/light/vrouter_instantiate.png",
+      "darkImage": "assets/images/sunstone/group_admin/dark/vrouter_instantiate.png",
+      "recipe": "recipes/groupadmin-view.json",
+      "capture": "vrouter-instantiate",
+      "tags": [
+        "control-plane",
+        "gui-views",
+        "groupadmin-view"
+      ],
+      "status": "draft"
+    }
+  ]
+}

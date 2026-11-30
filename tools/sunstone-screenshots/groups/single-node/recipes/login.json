@@ -15,13 +15,13 @@
         {"action": "defocus"},
         {"action": "click", "selector": "[data-cy^='vm-template-']:has-text('Alpine')"},
         {"action": "click", "dataCy": "action-instantiate_dialog"},
-        {"action": "fill", "dataCy": "information-name", "value": "docs-screenshot-alpine"},
+        {"action": "fill", "dataCy": "information-name", "value": "alpine"},
         {"action": "click", "dataCy": "stepper-next-button"},
         {"action": "click", "selector": "button[data-cy='stepper-next-button']:has-text('Finish')"},
         {"action": "click", "selector": "[data-cy='instances']:visible"},
         {"action": "click", "selector": "[data-cy='main-menu-item']:visible:has-text('VMs')"},
         {"action": "defocus"},
-        {"action": "waitForSelector", "selector": "[data-cy^='vms-']:has-text('docs-screenshot-alpine'):has-text('RUNNING')", "timeout": 300000, "refreshSelector": "button[data-cy='refresh']"}
+        {"action": "waitForSelector", "selector": "[data-cy^='vms-']:has-text('alpine'):has-text('RUNNING')", "timeout": 300000, "refreshSelector": "button[data-cy='refresh']"}
       ],
       "screenshot": {"selector": "body"}
     }

@@ -2,7 +2,7 @@
   "$schema": "../../schemas/manifest.schema.json",
   "version": 1,
   "group": "group.json",
-  "defaults": {"viewport": {"width": 1440, "height": 1000}, "locale": "en-US"},
+  "defaults": {"viewport": {"width": 1600, "height": 900}, "locale": "en-US"},
   "hooks": {
     "setup": [{"script": "scripts/prepare-theme.sh", "timeout": 30}],
     "teardown": [{"script": "scripts/restore-theme.sh", "timeout": 30}]

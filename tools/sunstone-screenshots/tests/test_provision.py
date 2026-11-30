@@ -331,21 +331,70 @@ class ProvisionTests(unittest.TestCase):
                            ('disable_automatic_updates', 'true'), ('disable_automatic_updates', 1),
                            ('disable_automatic_updates', None),
                            ('minione_password', ''), ('minione_password', 123),
-                           ('minione_password', 'a\nb'), ('minione_password', 'a\x00b')]:
+                           ('minione_password', 'a\nb'), ('minione_password', 'a\x00b'),
+                           ('minione_token_env', ''), ('minione_token_env', 123),
+                           ('minione_token_env', True), ('minione_token_env', '$TOKEN'),
+                           ('minione_token_env', 'TOKEN\nOTHER')]:
             with self.subTest(key=key, value=value):
                 self.config.write_text(json.dumps(dict(original, **{key: value})))
                 with self.assertRaises(lab.ProvisionError):
                     lab.configuration(self.config)
 
+    def test_enterprise_token_is_required_before_infrastructure_access(self):
+        cfg = lab.load(self.config)
+        name = 'OPENNEBULA_EE_TOKEN'
+        cfg['minione_token_env'] = name
+        self.config.write_text(json.dumps(cfg))
+        for token in (None, '', '  ', 'secret\ninvalid', 'secret\rinvalid'):
+            with self.subTest(token=token), patch.dict(lab.os.environ), \
+                 patch.object(lab, 'connect') as connect:
+                lab.os.environ.pop(name, None)
+                if token is not None:
+                    lab.os.environ[name] = token
+                with self.assertRaisesRegex(lab.ProvisionError, name) as error:
+                    lab.provision(self.config, self.run)
+                if token and token.strip():
+                    self.assertNotIn(token, str(error.exception))
+                connect.assert_not_called()
+                self.assertFalse(self.run.exists())
+
+    def test_enterprise_provision_passes_token_without_saving_it(self):
+        import shlex
+        cfg = lab.load(self.config)
+        cfg['minione_token_env'] = 'OPENNEBULA_EE_TOKEN'
+        cfg['opennebula_version'] = '7.4.2'
+        self.config.write_text(json.dumps(cfg))
+        token = 'private-enterprise-token'
+        one = Mock()
+        one.template.instantiate.return_value = 17
+        with patch.dict(lab.os.environ, OPENNEBULA_EE_TOKEN=token), \
+             patch.object(lab, 'connect', return_value=one), \
+             patch.object(lab, 'running_address', return_value='192.0.2.4'), \
+             patch.object(lab, 'guest_ready', return_value=True), \
+             patch.object(lab, 'check_services'), \
+             patch.object(lab, 'ssh', return_value=SimpleNamespace(returncode=0)) as ssh:
+            lab.provision(self.config, self.run)
+        command = next(line for line in ssh.call_args.args[2].splitlines()
+                       if line.startswith('bash /root/screenshot-lab/minione '))
+        args = shlex.split(command)
+        self.assertEqual(args[args.index('--version') + 1], '7.4.2')
+        self.assertEqual(args[args.index('--enterprise') + 1], token)
+        self.assertEqual(lab.load(self.run / 'state.json')['config']['minione_token_env'],
+                         'OPENNEBULA_EE_TOKEN')
+        self.assertNotIn(token, self.config.read_text())
+        self.assertNotIn(token, (self.run / 'state.json').read_text())
+
     def test_minione_optional_arguments(self):
         import shlex
         self.run.mkdir()
         for enabled in (False, True):
-            with self.subTest(enabled=enabled):
+            with self.subTest(enabled=enabled), \
+                 patch.dict(lab.os.environ, OPENNEBULA_EE_TOKEN="private ' token; $(false)"):
                 cfg = lab.configuration(self.config)
                 password = "debug ' pass; $(false)"
                 if enabled:
                     cfg.update(minione_force=True, minione_password=password,
+                               minione_token_env='OPENNEBULA_EE_TOKEN',
                                repo_base='http://172.20.0.1/build/7.5-nightly/ubuntu2404/repo')
                 with patch.object(lab, 'ssh', return_value=SimpleNamespace(returncode=0)) as ssh:
                     lab.install({'config': cfg}, self.run)
@@ -355,9 +404,12 @@ class ProvisionTests(unittest.TestCase):
                 args = shlex.split(command)
                 self.assertEqual('--force' in args, enabled)
                 self.assertEqual('--password' in args, enabled)
+                self.assertEqual('--enterprise' in args, enabled)
                 if enabled:
                     self.assertEqual(args[args.index('--password') + 1], password)
                     self.assertEqual(args[args.index('--repo-base') + 1], cfg['repo_base'])
+                    self.assertEqual(args[args.index('--enterprise') + 1],
+                                     lab.os.environ['OPENNEBULA_EE_TOKEN'])
 
     def test_automatic_update_guard_is_opt_in_and_runs_before_minione(self):
         self.run.mkdir()

@@ -1,0 +1,6 @@
+{
+  "provision.example.json": "b7aa92c6614b25150de86929df33d078a748fd8d468b92fc040cbc9b042eb0ab",
+  "groups/getting-started/provision.json": "b7aa92c6614b25150de86929df33d078a748fd8d468b92fc040cbc9b042eb0ab",
+  "groups/oneks-quickstart/provision.json": "11121895e1cfc4c3296e82495c8f0a150da7c0b094911f8204653cb6d56421d9",
+  "groups/service-and-hosts/provision.json": "9daf3fd0a213a0d46562a94c1dc7eaecf6869f2645e4b140329315873b43ead7"
+}

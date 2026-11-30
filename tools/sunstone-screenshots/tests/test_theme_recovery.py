@@ -27,10 +27,10 @@ class ThemeRecoveryTests(unittest.TestCase):
         self.workflow_id = 'a' * 32
         self.original = '<TEMPLATE><FIREEDGE><SCHEME>light</SCHEME><LANG>en_US</LANG></FIREEDGE></TEMPLATE>'
         self.marker = {'workflow_id': self.workflow_id, 'template': self.original}
-        self.alpine = {'workflow_id': self.workflow_id, 'name': 'docs-screenshot-alpine',
+        self.alpine = {'workflow_id': self.workflow_id, 'name': 'alpine',
                        'template_id': '0', 'previous_ids': ['1']}
         self.wordpress = {'workflow_id': self.workflow_id,
-                          'names': {'vms': 'docs-screenshot-wordpress', 'templates': 'Service WordPress - KVM',
+                          'names': {'vms': 'wordpress', 'templates': 'Service WordPress - KVM',
                                     'images': 'Service WordPress - KVM'},
                           'previous_ids': {'vms': ['1'], 'templates': ['1'], 'images': ['1']}}
         self.archive = self.run / f'workflow.failed-theme-{self.workflow_id}.json'

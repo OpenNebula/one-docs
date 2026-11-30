@@ -18,8 +18,8 @@
   },
   "defaults": {
     "viewport": {
-      "width": 1440,
-      "height": 1000
+      "width": 1600,
+      "height": 900
     },
     "locale": "en-US"
   },

@@ -29,7 +29,7 @@
     <button data-cy="stepper-next-button" id="finish">Finish</button>
     <div id="vm-list" hidden>
       <button data-cy="refresh">Refresh</button>
-      <div data-cy="vms-1" id="alpine">docs-screenshot-alpine PENDING</div>
+      <div data-cy="vms-1" id="alpine">alpine PENDING</div>
     </div>
   </main>
   <script>
@@ -77,7 +77,7 @@
         if (expanded) instancesOpen = true;
         updateInstances();
         setTimeout(() => {
-          document.getElementById('alpine').textContent = 'docs-screenshot-alpine RUNNING';
+          document.getElementById('alpine').textContent = 'alpine RUNNING';
         }, 50);
       }, 100);
     });

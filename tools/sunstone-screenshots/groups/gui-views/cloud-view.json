@@ -1,0 +1,215 @@
+{
+  "$schema": "../../schemas/manifest.schema.json",
+  "version": 1,
+  "group": "group.json",
+  "hooks": {
+    "setup": [
+      {
+        "script": "../getting-started/scripts/prepare-theme.sh",
+        "timeout": 30
+      },
+      {
+        "script": "scripts/prepare-views.sh",
+        "timeout": 2400
+      }
+    ],
+    "teardown": [
+      {
+        "script": "scripts/cleanup-views.sh",
+        "timeout": 1800
+      },
+      {
+        "script": "../getting-started/scripts/restore-theme.sh",
+        "timeout": 30
+      }
+    ]
+  },
+  "defaults": {
+    "viewport": {
+      "width": 1600,
+      "height": 900
+    },
+    "locale": "en-US"
+  },
+  "screenshots": [
+    {
+      "id": "cloud-view.dashboard",
+      "doc": "content/product/control_plane_configuration/graphical_user_interface/cloud_view.md",
+      "image": "assets/images/sunstone/cloud_view/light/cloudview_dashboard.png",
+      "darkImage": "assets/images/sunstone/cloud_view/dark/cloudview_dashboard.png",
+      "recipe": "recipes/cloud-view.json",
+      "capture": "dashboard",
+      "tags": [
+        "control-plane",
+        "gui-views",
+        "cloud-view"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "cloud-view.create-vm",
+      "doc": "content/product/control_plane_configuration/graphical_user_interface/cloud_view.md",
+      "image": "assets/images/sunstone/cloud_view/light/create_vm.png",
+      "darkImage": "assets/images/sunstone/cloud_view/dark/create_vm.png",
+      "recipe": "recipes/cloud-view.json",
+      "capture": "create-vm",
+      "tags": [
+        "control-plane",
+        "gui-views",
+        "cloud-view"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "cloud-view.ssh-key",
+      "doc": "content/product/control_plane_configuration/graphical_user_interface/cloud_view.md",
+      "image": "assets/images/sunstone/cloud_view/light/ssh_key.png",
+      "darkImage": "assets/images/sunstone/cloud_view/dark/ssh_key.png",
+      "recipe": "recipes/cloud-view.json",
+      "capture": "ssh-key",
+      "tags": [
+        "control-plane",
+        "gui-views",
+        "cloud-view"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "cloud-view.vm-list",
+      "doc": "content/product/control_plane_configuration/graphical_user_interface/cloud_view.md",
+      "image": "assets/images/sunstone/cloud_view/light/vm_list.png",
+      "darkImage": "assets/images/sunstone/cloud_view/dark/vm_list.png",
+      "recipe": "recipes/cloud-view.json",
+      "capture": "vm-list",
+      "tags": [
+        "control-plane",
+        "gui-views",
+        "cloud-view"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "cloud-view.vm-details",
+      "doc": "content/product/control_plane_configuration/graphical_user_interface/cloud_view.md",
+      "image": "assets/images/sunstone/cloud_view/light/vm_details.png",
+      "darkImage": "assets/images/sunstone/cloud_view/dark/vm_details.png",
+      "recipe": "recipes/cloud-view.json",
+      "capture": "vm-details",
+      "tags": [
+        "control-plane",
+        "gui-views",
+        "cloud-view"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "cloud-view.persistent-template",
+      "doc": "content/product/control_plane_configuration/graphical_user_interface/cloud_view.md",
+      "image": "assets/images/sunstone/cloud_view/light/persistent_template.png",
+      "darkImage": "assets/images/sunstone/cloud_view/dark/persistent_template.png",
+      "recipe": "recipes/cloud-view.json",
+      "capture": "persistent-template",
+      "tags": [
+        "control-plane",
+        "gui-views",
+        "cloud-view"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "cloud-view.save-as-template",
+      "doc": "content/product/control_plane_configuration/graphical_user_interface/cloud_view.md",
+      "image": "assets/images/sunstone/cloud_view/light/save_as_template.png",
+      "darkImage": "assets/images/sunstone/cloud_view/dark/save_as_template.png",
+      "recipe": "recipes/cloud-view.json",
+      "capture": "save-as-template",
+      "tags": [
+        "control-plane",
+        "gui-views",
+        "cloud-view"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "cloud-view.new-template",
+      "doc": "content/product/control_plane_configuration/graphical_user_interface/cloud_view.md",
+      "image": "assets/images/sunstone/cloud_view/light/new_template.png",
+      "darkImage": "assets/images/sunstone/cloud_view/dark/new_template.png",
+      "recipe": "recipes/cloud-view.json",
+      "capture": "new-template",
+      "tags": [
+        "control-plane",
+        "gui-views",
+        "cloud-view"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "cloud-view.manage-services",
+      "doc": "content/product/control_plane_configuration/graphical_user_interface/cloud_view.md",
+      "image": "assets/images/sunstone/cloud_view/light/manage_services.png",
+      "darkImage": "assets/images/sunstone/cloud_view/dark/manage_services.png",
+      "recipe": "recipes/cloud-view.json",
+      "capture": "manage-services",
+      "tags": [
+        "control-plane",
+        "gui-views",
+        "cloud-view"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "cloud-view.service-details",
+      "doc": "content/product/control_plane_configuration/graphical_user_interface/cloud_view.md",
+      "image": "assets/images/sunstone/cloud_view/light/service_details.png",
+      "darkImage": "assets/images/sunstone/cloud_view/dark/service_details.png",
+      "recipe": "recipes/cloud-view.json",
+      "capture": "service-details",
+      "tags": [
+        "control-plane",
+        "gui-views",
+        "cloud-view"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "cloud-view.user-settings",
+      "doc": "content/product/control_plane_configuration/graphical_user_interface/cloud_view.md",
+      "image": "assets/images/sunstone/cloud_view/light/user_settings.png",
+      "darkImage": "assets/images/sunstone/cloud_view/dark/user_settings.png",
+      "recipe": "recipes/cloud-view.json",
+      "capture": "user-settings",
+      "tags": [
+        "control-plane",
+        "gui-views",
+        "cloud-view"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "cloud-view.calculate-showback",
+      "doc": "content/product/control_plane_configuration/graphical_user_interface/cloud_view.md",
+      "image": "assets/images/sunstone/cloud_view/light/calculate_showback.png",
+      "darkImage": "assets/images/sunstone/cloud_view/dark/calculate_showback.png",
+      "recipe": "recipes/cloud-view.json",
+      "capture": "calculate-showback",
+      "tags": [
+        "control-plane",
+        "gui-views",
+        "cloud-view"
+      ],
+      "status": "draft",
+      "notes": "Show the real user Showback tab; a fresh lab may have no monthly billing records."
+    }
+  ],
+  "deferredScreenshots": [
+    {
+      "image": "assets/images/sunstone/cloud_view/light/instantiate_service.png",
+      "reason": "Current Cloud View has no SERVICE-TEMPLATE view definition, and the route permission filter excludes /service-template and its instantiate action. Requires a supported cloud service-instantiation UI path; validate this against the target build before adding a capture."
+    },
+    {
+      "image": "assets/images/sunstone/cloud_view/dark/instantiate_service.png",
+      "reason": "Current Cloud View has no SERVICE-TEMPLATE view definition, and the route permission filter excludes /service-template and its instantiate action. Requires a supported cloud service-instantiation UI path; validate this against the target build before adding a capture."
+    }
+  ]
+}

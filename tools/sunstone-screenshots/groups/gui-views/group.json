@@ -1,0 +1,11 @@
+{
+  "$schema": "../../schemas/group.schema.json",
+  "version": 1,
+  "provision": "../getting-started/provision.json",
+  "destroyOnSuccess": true,
+  "manifests": [
+    "cloud-view.json",
+    "groupadmin-view.json",
+    "configuration.json"
+  ]
+}

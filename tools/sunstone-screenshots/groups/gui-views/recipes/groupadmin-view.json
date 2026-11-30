@@ -1,0 +1,477 @@
+{
+  "setup": [
+    {
+      "action": "goto",
+      "url": "${SUNSTONE_URL}"
+    },
+    {
+      "action": "fill",
+      "selector": "input[type='text']",
+      "value": "group-admin"
+    },
+    {
+      "action": "fill",
+      "selector": "input[type='password']",
+      "value": "lab-only"
+    },
+    {
+      "action": "click",
+      "role": "button",
+      "name": "Sign In Now",
+      "exact": true
+    },
+    {
+      "action": "waitForSelector",
+      "selector": "[data-cy='sidebar-paper']:visible"
+    }
+  ],
+  "themeSteps": {
+    "light": [
+      {
+        "action": "waitTime",
+        "timeout": 1000
+      }
+    ],
+    "dark": [
+      {
+        "action": "waitTime",
+        "timeout": 1000
+      }
+    ]
+  },
+  "captures": [
+    {
+      "id": "dashboard",
+      "steps": [
+        {
+          "action": "hover",
+          "selector": "[data-cy='sidebar-paper']:visible .sidebar-header"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "[data-cy='dashboard-panel']:visible"
+        },
+        {
+          "action": "click",
+          "selector": "[data-cy='sidebar-fixed-toggle-button']:visible"
+        },
+        {
+          "action": "defocus"
+        }
+      ],
+      "screenshot": {
+        "selector": "body",
+        "clip": {
+          "bottomPercent": 60
+        }
+      }
+    },
+    {
+      "id": "create-user",
+      "steps": [
+        {
+          "action": "goto",
+          "url": "${SUNSTONE_URL}/fireedge/sunstone/user/create"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "input[data-cy='general-username']"
+        },
+        {
+          "action": "fill",
+          "selector": "input[data-cy='general-username']",
+          "value": "OpenNebula-user"
+        },
+        {
+          "action": "defocus"
+        }
+      ],
+      "screenshot": {
+        "selector": "body",
+        "clip": {
+          "leftPercent": 20,
+          "rightPercent": 80,
+          "topPercent": 10,
+          "bottomPercent": 70
+        }
+      }
+    },
+    {
+      "id": "group-users",
+      "steps": [
+        {
+          "action": "goto",
+          "url": "${SUNSTONE_URL}/fireedge/sunstone/user"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "[data-cy^='users-']:visible:has(:text-is('cloud-user'))"
+        },
+        {
+          "action": "defocus"
+        }
+      ],
+      "screenshot": {
+        "selector": "body",
+        "clip": {
+          "bottomPercent": 70
+        }
+      }
+    },
+    {
+      "id": "quota",
+      "steps": [
+        {
+          "action": "click",
+          "selector": "[data-cy^='users-']:visible:has(:text-is('cloud-user'))"
+        },
+        {
+          "action": "click",
+          "selector": "[data-cy='tab-quota']:visible"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "[data-cy='qc-type-selector']:visible"
+        },
+        {
+          "action": "defocus"
+        }
+      ],
+      "screenshot": {
+        "selector": "body"
+      }
+    },
+    {
+      "id": "vm-list",
+      "steps": [
+        {
+          "action": "goto",
+          "url": "${SUNSTONE_URL}/fireedge/sunstone/vm"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": ".list-item:visible:has(:text-is('Test VM'))"
+        },
+        {
+          "action": "defocus"
+        }
+      ],
+      "screenshot": {
+        "selector": "body"
+      }
+    },
+    {
+      "id": "instantiate-vm",
+      "steps": [
+        {
+          "action": "goto",
+          "url": "${SUNSTONE_URL}/fireedge/sunstone/vm-template"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": ".list-item:visible:has(:text-is('Alpine 3.24'))"
+        },
+        {
+          "action": "click",
+          "selector": ".list-item:visible:has(:text-is('Alpine 3.24'))"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "[data-cy='action-instantiate_dialog']:visible"
+        },
+        {
+          "action": "click",
+          "selector": "[data-cy='action-instantiate_dialog']:visible"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "input[data-cy='information-name']"
+        },
+        {
+          "action": "defocus"
+        }
+      ],
+      "screenshot": {
+        "selector": "body"
+      }
+    },
+    {
+      "id": "share-template",
+      "steps": [
+        {
+          "action": "goto",
+          "url": "${SUNSTONE_URL}/fireedge/sunstone/vm-template"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": ".list-item:visible:has(:text-is('team-template'))"
+        },
+        {
+          "action": "click",
+          "selector": ".list-item:visible:has(:text-is('team-template'))"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "[data-cy='permission-groupUse']:visible"
+        },
+        {
+          "action": "click",
+          "selector": "[data-cy='permission-groupUse']:visible"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "[data-cy='permission-groupUse']:checked"
+        },
+        {
+          "action": "defocus"
+        }
+      ],
+      "screenshot": {
+        "selector": "body"
+      }
+    },
+    {
+      "id": "group-templates",
+      "steps": [
+        {
+          "action": "goto",
+          "url": "${SUNSTONE_URL}/fireedge/sunstone/dashboard"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "[data-cy='sidebar-user-menu']:visible"
+        },
+        {
+          "action": "click",
+          "selector": "[data-cy='sidebar-user-menu']:visible"
+        },
+        {
+          "action": "click",
+          "selector": "[data-cy='sidebar-logout-button']:visible"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "input[type='password']"
+        },
+        {
+          "action": "goto",
+          "url": "${SUNSTONE_URL}"
+        },
+        {
+          "action": "fill",
+          "selector": "input[type='text']",
+          "value": "cloud-user"
+        },
+        {
+          "action": "fill",
+          "selector": "input[type='password']",
+          "value": "lab-only"
+        },
+        {
+          "action": "click",
+          "role": "button",
+          "name": "Sign In Now",
+          "exact": true
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "[data-cy='sidebar-paper']:visible"
+        },
+        {
+          "action": "goto",
+          "url": "${SUNSTONE_URL}/fireedge/sunstone/vm/create"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "td:visible:has(:text-is('team-template'))"
+        },
+        {
+          "action": "defocus"
+        }
+      ],
+      "screenshot": {
+        "selector": "body"
+      }
+    },
+    {
+      "id": "showback",
+      "steps": [
+        {
+          "action": "goto",
+          "url": "${SUNSTONE_URL}/fireedge/sunstone/dashboard"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "[data-cy='sidebar-user-menu']:visible"
+        },
+        {
+          "action": "click",
+          "selector": "[data-cy='sidebar-user-menu']:visible"
+        },
+        {
+          "action": "click",
+          "selector": "[data-cy='sidebar-logout-button']:visible"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "input[type='password']"
+        },
+        {
+          "action": "goto",
+          "url": "${SUNSTONE_URL}"
+        },
+        {
+          "action": "fill",
+          "selector": "input[type='text']",
+          "value": "group-admin"
+        },
+        {
+          "action": "fill",
+          "selector": "input[type='password']",
+          "value": "lab-only"
+        },
+        {
+          "action": "click",
+          "role": "button",
+          "name": "Sign In Now",
+          "exact": true
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "[data-cy='sidebar-paper']:visible"
+        },
+        {
+          "action": "goto",
+          "url": "${SUNSTONE_URL}/fireedge/sunstone/group"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": ".list-item:visible:has(:text-is('devops'))"
+        },
+        {
+          "action": "click",
+          "selector": ".list-item:visible:has(:text-is('devops'))"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "[data-cy='tab-showback']:visible"
+        },
+        {
+          "action": "click",
+          "selector": "[data-cy='tab-showback']:visible"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "[data-cy='tab-content-showback']:visible"
+        },
+        {
+          "action": "defocus"
+        }
+      ],
+      "screenshot": {
+        "selector": "body"
+      }
+    },
+    {
+      "id": "accounting",
+      "steps": [
+        {
+          "action": "click",
+          "selector": "[data-cy='tab-accounting']:visible"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "[data-cy='tab-content-accounting']:visible"
+        },
+        {
+          "action": "defocus"
+        }
+      ],
+      "screenshot": {
+        "selector": "body"
+      }
+    },
+    {
+      "id": "user-showback",
+      "steps": [
+        {
+          "action": "goto",
+          "url": "${SUNSTONE_URL}/fireedge/sunstone/user"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": ".list-item:visible:has(:text-is('cloud-user'))"
+        },
+        {
+          "action": "click",
+          "selector": ".list-item:visible:has(:text-is('cloud-user'))"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "[data-cy='tab-showback']:visible"
+        },
+        {
+          "action": "click",
+          "selector": "[data-cy='tab-showback']:visible"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "[data-cy='tab-content-showback']:visible"
+        },
+        {
+          "action": "defocus"
+        }
+      ],
+      "screenshot": {
+        "selector": "body"
+      }
+    },
+    {
+      "id": "vrouter-instantiate",
+      "steps": [
+        {
+          "action": "goto",
+          "url": "${SUNSTONE_URL}/fireedge/sunstone/vrouter-template/instantiate/"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "[data-cy^='vr-templates-']:visible:has(:text-is('router'))"
+        },
+        {"action": "click","selector": "[data-cy^='vr-templates-']:visible:has(:text-is('router'))"},
+        {"action": "click","selector": "[data-cy='stepper-next-button']:visible"},
+        {
+          "action": "waitForSelector",
+          "selector": "input[data-cy='general-name']"
+        },
+        {
+          "action": "defocus"
+        }
+      ],
+      "screenshot": {
+        "selector": "body"
+      }
+    }
+  ],
+  "teardown": [
+    {
+      "action": "goto",
+      "url": "${SUNSTONE_URL}/fireedge/sunstone/dashboard"
+    },
+    {
+      "action": "waitForSelector",
+      "selector": "[data-cy='sidebar-user-menu']:visible"
+    },
+    {
+      "action": "click",
+      "selector": "[data-cy='sidebar-user-menu']:visible"
+    },
+    {
+      "action": "click",
+      "selector": "[data-cy='sidebar-logout-button']:visible"
+    },
+    {
+      "action": "waitForSelector",
+      "selector": "input[type='password']"
+    }
+  ]
+}

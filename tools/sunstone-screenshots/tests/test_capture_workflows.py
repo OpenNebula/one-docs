@@ -185,7 +185,7 @@ class AlpineCleanupTests(unittest.TestCase):
         self.temp = TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         self.marker = Path(self.temp.name) / 'marker.json'
-        self.marker.write_text(json.dumps({'name': 'docs-screenshot-alpine', 'template_id': '0',
+        self.marker.write_text(json.dumps({'name': 'alpine', 'template_id': '0',
                                           'workflow_id': 'current', 'previous_ids': ['3']}))
 
     def execute(self, script, results):
@@ -201,7 +201,7 @@ class AlpineCleanupTests(unittest.TestCase):
             exec(compile(code, script, 'exec'), {})
         return command
 
-    def vm(self, vm_id='4', template='0', state='3', name='docs-screenshot-alpine'):
+    def vm(self, vm_id='4', template='0', state='3', name='alpine'):
         return f'<VM><ID>{vm_id}</ID><NAME>{name}</NAME><STATE>{state}</STATE><TEMPLATE><TEMPLATE_ID>{template}</TEMPLATE_ID></TEMPLATE></VM>'
 
     def pool(self, *vms):
@@ -222,6 +222,14 @@ class AlpineCleanupTests(unittest.TestCase):
             'onevm list -x', 'onevm show 4 -x', 'onevm terminate --hard 4', 'onevm show 4 -x'])
         self.assertFalse(self.marker.exists())
 
+    def test_prepare_replaces_old_marker_and_accepts_existing_vms_and_template_clones(self):
+        self.marker.write_text('stale marker')
+        templates = ('<VMTEMPLATE_POOL><VMTEMPLATE><ID>5</ID><NAME>Alpine clone</NAME></VMTEMPLATE>'
+                     '<VMTEMPLATE><ID>0</ID><NAME>Alpine Linux</NAME></VMTEMPLATE></VMTEMPLATE_POOL>')
+        self.execute('prepare-alpine.sh', [self.pool(self.vm()), templates])
+        self.assertEqual(json.loads(self.marker.read_text()), {
+            'name': 'alpine', 'workflow_id': 'current', 'template_id': '0', 'previous_ids': ['4']})
+
     def test_cleanup_refuses_changed_template(self):
         with self.assertRaisesRegex(SystemExit, 'template does not match .*expected 0, found 99'):
             self.execute('cleanup-alpine.sh', [self.pool(self.vm()), self.vm(template='99')])
@@ -230,7 +238,7 @@ class AlpineCleanupTests(unittest.TestCase):
     def test_cleanup_refuses_full_record_without_template(self):
         with self.assertRaisesRegex(SystemExit, 'found None'):
             self.execute('cleanup-alpine.sh', [self.pool(self.vm()),
-                         '<VM><ID>4</ID><NAME>docs-screenshot-alpine</NAME></VM>'])
+                         '<VM><ID>4</ID><NAME>alpine</NAME></VM>'])
         self.assertTrue(self.marker.exists())
 
     def test_cleanup_refuses_vm_identity_change(self):
@@ -277,7 +285,7 @@ class AlpineRecoveryTests(unittest.TestCase):
         (self.run / 'state.json').write_text(json.dumps({'phase': 'ready', 'config': {}}))
         self.workflow_id = 'a' * 32
         self.marker = SimpleNamespace(returncode=0, stdout=json.dumps(
-            {'name': 'docs-screenshot-alpine', 'workflow_id': self.workflow_id}))
+            {'name': 'alpine', 'workflow_id': self.workflow_id}))
 
     def recover(self, results):
         with patch.object(self.module.lab, 'connect'), \

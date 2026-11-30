@@ -1,0 +1,422 @@
+{
+  "setup": [
+    {
+      "action": "goto",
+      "url": "${SUNSTONE_URL}"
+    },
+    {
+      "action": "fill",
+      "selector": "input[type='text']",
+      "value": "cloud-user"
+    },
+    {
+      "action": "fill",
+      "selector": "input[type='password']",
+      "value": "lab-only"
+    },
+    {
+      "action": "click",
+      "role": "button",
+      "name": "Sign In Now",
+      "exact": true
+    },
+    {
+      "action": "waitForSelector",
+      "selector": "[data-cy='sidebar-paper']:visible"
+    }
+  ],
+  "themeSteps": {
+    "light": [
+      {
+        "action": "waitTime",
+        "timeout": 1000
+      }
+    ],
+    "dark": [
+      {
+        "action": "waitTime",
+        "timeout": 1000
+      }
+    ]
+  },
+  "captures": [
+    {
+      "id": "dashboard",
+      "steps": [
+        {
+          "action": "hover",
+          "selector": "[data-cy='sidebar-paper']:visible .sidebar-header"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "[data-cy='dashboard-panel']:visible"
+        },
+        {
+          "action": "click",
+          "selector": "[data-cy='sidebar-fixed-toggle-button']:visible"
+        },
+        {
+          "action": "defocus"
+        }
+      ],
+      "screenshot": {
+        "selector": "body",
+        "clip": {
+          "bottomPercent": 50
+        }
+      }
+    },
+    {
+      "id": "create-vm",
+      "steps": [
+        {
+          "action": "goto",
+          "url": "${SUNSTONE_URL}/fireedge/sunstone/vm-template"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": ".list-item:visible:has(:text-is('Alpine 3.24'))"
+        },
+        {
+          "action": "click",
+          "selector": ".list-item:visible:has(:text-is('Alpine 3.24'))"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "[data-cy='action-instantiate_dialog']:visible"
+        },
+        {
+          "action": "click",
+          "selector": "[data-cy='action-instantiate_dialog']:visible"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "input[data-cy='information-name']"
+        },
+        {
+          "action": "fill",
+          "selector": "input[data-cy='information-name']",
+          "value": "Test VM"
+        },
+        {
+          "action": "defocus"
+        }
+      ],
+      "screenshot": {
+        "selector": "body"
+      }
+    },
+    {
+      "id": "ssh-key",
+      "steps": [
+        {
+          "action": "goto",
+          "url": "${SUNSTONE_URL}/fireedge/sunstone/settings"
+        },
+        {
+          "action": "hover",
+          "selector": "[data-cy='sidebar-paper']:visible .sidebar-header"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "[data-cy='setting-menu']:visible"
+        },
+        {
+          "action": "click",
+          "selector": "[data-cy='setting-security']:visible"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "[data-cy='settings-ui-SSH_PUBLIC_KEY']:visible"
+        },
+        {
+          "action": "defocus"
+        }
+      ],
+      "screenshot": {
+        "selector": "body"
+      }
+    },
+    {
+      "id": "vm-list",
+      "steps": [
+        {
+          "action": "goto",
+          "url": "${SUNSTONE_URL}/fireedge/sunstone/vm"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": ".list-item:visible:has(:text-is('Test VM'))"
+        },
+        {
+          "action": "defocus"
+        }
+      ],
+      "screenshot": {
+        "selector": "body"
+      }
+    },
+    {
+      "id": "vm-details",
+      "steps": [
+        {
+          "action": "click",
+          "selector": ".list-item:visible:has(:text-is('Test VM'))"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "[class^='detailsdrawer']:visible, [class*=' detailsdrawer']:visible"
+        },
+        {
+          "action": "defocus"
+        }
+      ],
+      "screenshot": {
+        "selector": "body"
+      }
+    },
+    {
+      "id": "persistent-template",
+      "steps": [
+        {
+          "action": "goto",
+          "url": "${SUNSTONE_URL}/fireedge/sunstone/vm-template"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": ".list-item:visible:has(:text-is('Alpine 3.24'))"
+        },
+        {
+          "action": "click",
+          "selector": ".list-item:visible:has(:text-is('Alpine 3.24'))"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "[data-cy='action-instantiate_dialog']:visible"
+        },
+        {
+          "action": "click",
+          "selector": "[data-cy='action-instantiate_dialog']:visible"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "input[data-cy='information-name']"
+        },
+        {
+          "action": "fill",
+          "selector": "input[data-cy='information-name']",
+          "value": "persistent-%i"
+        },
+        {
+          "action": "click",
+          "selector": "[data-cy='information-persistent']:visible"
+        },
+        {
+          "action": "defocus"
+        }
+      ],
+      "screenshot": {
+        "selector": "body",
+        "highlights": [
+          {
+            "selector": "[name='general.persistent']:visible",
+            "buffer": 10,
+            "color": "#f31b22",
+            "width": 3
+          }
+        ]
+      }
+    },
+    {
+      "id": "save-as-template",
+      "steps": [
+        {
+          "action": "guestCommand",
+          "command": "python3 /root/screenshot-lab/gui-views-workflow.py poweroff",
+          "timeout": 900
+        },
+        {
+          "action": "goto",
+          "url": "${SUNSTONE_URL}/fireedge/sunstone/vm"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": ".list-item:visible:has(:text-is('Test VM'))"
+        },
+        {
+          "action": "click",
+          "selector": ".list-item:visible:has(:text-is('Test VM'))"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "[class^='detailsdrawer']:visible, [class*=' detailsdrawer']:visible"
+        },
+        {
+          "action": "click",
+          "selector": "[aria-label='Save as Template']:visible"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "[role='dialog']:visible"
+        },
+        {
+          "action": "fill",
+          "selector": "input[data-cy='form-dg-name']",
+          "value": "saved-template"
+        },
+        {
+          "action": "defocus"
+        }
+      ],
+      "screenshot": {
+        "selector": "body"
+      }
+    },
+    {
+      "id": "new-template",
+      "steps": [
+        {
+          "action": "goto",
+          "url": "${SUNSTONE_URL}/fireedge/sunstone/vm-template"
+        },
+        {
+          "action": "guestCommand",
+          "command": "python3 /root/screenshot-lab/gui-views-workflow.py save-template",
+          "timeout": 900
+        },
+        {
+          "action": "goto",
+          "url": "${SUNSTONE_URL}/fireedge/sunstone/vm-template"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": ".list-item:visible:has(:text-is('saved-template'))"
+        },
+        {
+          "action": "defocus"
+        }
+      ],
+      "screenshot": {
+        "selector": "body"
+      }
+    },
+    {
+      "id": "manage-services",
+      "steps": [
+        {
+          "action": "goto",
+          "url": "${SUNSTONE_URL}/fireedge/sunstone/service"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": ".list-item:visible:has(:text-is('service'))"
+        },
+        {
+          "action": "defocus"
+        }
+      ],
+      "screenshot": {
+        "selector": "body"
+      }
+    },
+    {
+      "id": "service-details",
+      "steps": [
+        {
+          "action": "click",
+          "selector": ".list-item:visible:has(:text-is('service'))"
+        },
+        {
+          "action": "click",
+          "selector": "[data-cy='tab-roles']:visible"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "[data-cy='tab-content-roles']:visible"
+        },
+        {
+          "action": "defocus"
+        }
+      ],
+      "screenshot": {
+        "selector": "body"
+      }
+    },
+    {
+      "id": "user-settings",
+      "steps": [
+        {
+          "action": "goto",
+          "url": "${SUNSTONE_URL}/fireedge/sunstone/settings"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "[data-cy='setting-menu']:visible"
+        },
+        {
+          "action": "defocus"
+        }
+      ],
+      "screenshot": {
+        "selector": "body"
+      }
+    },
+    {
+      "id": "calculate-showback",
+      "steps": [
+        {
+          "action": "goto",
+          "url": "${SUNSTONE_URL}/fireedge/sunstone/user"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "[data-cy^='users-']:visible:has(:text-is('cloud-user'))"
+        },
+        {
+          "action": "click",
+          "selector": "[data-cy^='users-']:visible:has(:text-is('cloud-user'))"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "[data-cy='tab-showback']:visible"
+        },
+        {
+          "action": "click",
+          "selector": "[data-cy='tab-showback']:visible"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "[data-cy='tab-content-showback']:visible"
+        },
+        {
+          "action": "defocus"
+        }
+      ],
+      "screenshot": {
+        "selector": "body"
+      }
+    }
+  ],
+  "teardown": [
+    {
+      "action": "goto",
+      "url": "${SUNSTONE_URL}/fireedge/sunstone/dashboard"
+    },
+    {
+      "action": "waitForSelector",
+      "selector": "[data-cy='sidebar-user-menu']:visible"
+    },
+    {
+      "action": "click",
+      "selector": "[data-cy='sidebar-user-menu']:visible"
+    },
+    {
+      "action": "click",
+      "selector": "[data-cy='sidebar-logout-button']:visible"
+    },
+    {
+      "action": "waitForSelector",
+      "selector": "input[type='password']"
+    }
+  ]
+}

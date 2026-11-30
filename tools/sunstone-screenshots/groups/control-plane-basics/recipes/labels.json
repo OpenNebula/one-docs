@@ -49,6 +49,10 @@
         },
         {
           "action": "click",
+          "selector": "[data-cy='sidebar-fixed-toggle-button']:visible"
+        },
+        {
+          "action": "click",
           "selector": "[data-cy='networks']:visible"
         },
         {
@@ -76,7 +80,10 @@
         }
       ],
       "screenshot": {
-        "selector": "body"
+        "selector": "body",
+        "clip": {
+          "bottomPercent": 50
+        }
       }
     },
     {
@@ -88,7 +95,18 @@
         }
       ],
       "screenshot": {
-        "selector": "body"
+        "selector": "body",
+        "clip": {
+          "bottomPercent": 50
+        },
+        "highlights": [
+          {
+            "selector": "[data-cy='label-panel-create']:visible",
+            "buffer": 10,
+            "color": "#f31b22",
+            "width": 3
+          }
+        ]
       }
     },
     {
@@ -109,7 +127,9 @@
         }
       ],
       "screenshot": {
-        "selector": "[role='dialog']:visible"
+        "selector": "[role='dialog']:visible",
+        "omitBackground": false,
+        "buffer": "20"
       }
     }
   ],

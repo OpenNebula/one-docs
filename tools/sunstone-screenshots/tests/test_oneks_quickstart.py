@@ -22,8 +22,8 @@ DOC = 'content/getting_started/install_opennebula/evaluation/oneks_quickstart.md
 
 
 class OneKSManifestTests(unittest.TestCase):
-    def test_lab_configs_use_the_standard_public_74_installation(self):
-        expected = 'https://github.com/OpenNebula/minione/releases/download/v7.4.0/minione'
+    def test_lab_configs_use_the_preinstalled_742_baseline_and_retain_minione_settings(self):
+        expected = 'https://github.com/OpenNebula/minione/releases/download/v7.4.2/minione'
         configs = [BASE / 'provision.example.json',
                    BASE / 'groups/getting-started/provision.json',
                    BASE / 'groups/service-and-hosts/provision.json',
@@ -31,8 +31,11 @@ class OneKSManifestTests(unittest.TestCase):
         for config in configs:
             with self.subTest(config=config):
                 settings = json.loads(config.read_text())
+                self.assertEqual(settings['template_id'], 175)
+                self.assertEqual(settings['provision_mode'], 'preinstalled')
                 self.assertEqual(settings['minione_script'], expected)
-                self.assertEqual(settings['opennebula_version'], '7.4')
+                self.assertEqual(settings['opennebula_version'], '7.4.2')
+                self.assertEqual(settings['minione_token_env'], 'OPENNEBULA_EE_TOKEN')
                 self.assertNotIn('repo_base', settings)
                 self.assertFalse(settings['minione_force'])
 
@@ -306,7 +309,7 @@ class OneKSGuestTests(unittest.TestCase):
             with self.assertRaisesRegex(SystemExit, 'Timed out'):
                 self.ns['wait_for']('cluster', 1)
 
-    def test_prepare_records_baseline_and_refuses_resource_name_collisions(self):
+    def test_prepare_records_baseline_and_allows_existing_names_and_marker(self):
         self.marker.unlink()
         self.private = self.cluster = None
         actual_path = Path
@@ -320,11 +323,12 @@ class OneKSGuestTests(unittest.TestCase):
             saved = json.loads(self.marker.read_text())
             self.assertEqual(saved['previous_networks'], ['0'])
             self.assertIsNone(saved['private_id'])
-            self.marker.unlink()
             self.private = self.network('1', 'private-k8s')
-            with self.assertRaisesRegex(SystemExit, 'refusing to reuse'):
-                self.ns['prepare']()
-            self.assertFalse(self.marker.exists())
+            self.cluster = dict(ID=8, NAME='k8s-cluster-1')
+            self.ns['prepare']()
+            saved = json.loads(self.marker.read_text())
+            self.assertEqual(saved['previous_networks'], ['0', '1'])
+            self.assertEqual(saved['previous_clusters'], ['8'])
 
     def test_insufficient_capacity_fails_before_service_or_resource_changes(self):
         self.marker.unlink()

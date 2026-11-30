@@ -1,0 +1,241 @@
+{
+  "setup": [
+    {
+      "action": "goto",
+      "url": "${SUNSTONE_URL}"
+    },
+    {
+      "action": "fill",
+      "selector": "input[type='text']",
+      "value": "${SUNSTONE_USER}"
+    },
+    {
+      "action": "fill",
+      "selector": "input[type='password']",
+      "value": "${SUNSTONE_PASSWORD}"
+    },
+    {
+      "action": "click",
+      "role": "button",
+      "name": "Sign In Now",
+      "exact": true
+    },
+    {
+      "action": "waitForSelector",
+      "selector": "[data-cy='sidebar-paper']:visible"
+    }
+  ],
+  "themeSteps": {
+    "light": [
+      {
+        "action": "waitTime",
+        "timeout": 1000
+      }
+    ],
+    "dark": [
+      {
+        "action": "waitTime",
+        "timeout": 1000
+      }
+    ]
+  },
+  "captures": [
+    {
+      "id": "view-dropdown",
+      "steps": [
+        {
+          "action": "hover",
+          "selector": "[data-cy='sidebar-paper']:visible .sidebar-header"
+        },
+        {
+          "action": "click",
+          "selector": "[data-cy='sidebar-fixed-toggle-button']:visible"
+        },
+        {
+          "action": "defocus"
+        },
+        {
+          "action": "click",
+          "selector": "[data-cy='header-view-button']:visible"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "[data-cy='view-cloud']:visible"
+        },
+        {
+          "action": "defocus"
+        }
+      ],
+      "screenshot": {
+        "selector": "body"
+      }
+    },
+    {
+      "id": "preferences",
+      "steps": [
+        {
+          "action": "press",
+          "selector": "body",
+          "key": "Escape"
+        },
+        {
+          "action": "goto",
+          "url": "${SUNSTONE_URL}/fireedge/sunstone/settings"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "[data-cy='setting-menu']:visible"
+        },
+        {
+          "action": "defocus"
+        }
+      ],
+      "screenshot": {
+        "selector": "body"
+      }
+    },
+    {
+      "id": "admin-view",
+      "steps": [
+        {
+          "action": "goto",
+          "url": "${SUNSTONE_URL}/fireedge/sunstone/dashboard"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "[data-cy='dashboard-panel']:visible"
+        },
+        {
+          "action": "click",
+          "selector": "[data-cy='header-view-button']:visible"
+        },
+        {
+          "action": "click",
+          "selector": "[data-cy='view-admin']:visible"
+        },
+        {
+          "action": "click",
+          "selector": "[data-cy='header-view-button']:visible"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "[data-cy='dashboard-panel']:visible"
+        },
+        {
+          "action": "defocus"
+        }
+      ],
+      "screenshot": {
+        "selector": "body"
+      }
+    },
+    {
+      "id": "user-view",
+      "steps": [
+        {"action": "click","selector": "[data-cy='header-view-button']:visible"},
+        {"action": "click","selector": "[data-cy='view-user']:visible"},
+        {
+          "action": "click",
+          "selector": "[data-cy='header-view-button']:visible"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "[data-cy='dashboard-panel']:visible"
+        },
+        {
+          "action": "defocus"
+        }
+      ],
+      "screenshot": {
+        "selector": "body"
+      }
+    },
+    {
+      "id": "update-vnc-config",
+      "steps": [
+        {
+          "action": "click",
+          "selector": "[data-cy='header-view-button']:visible"
+        },
+        {
+          "action": "click",
+          "selector": "[data-cy='view-admin']:visible"
+        },
+        {
+          "action": "click",
+          "selector": "[data-cy='header-view-button']:visible"
+        },
+        {
+          "action": "guestCommand",
+          "command": "python3 /root/screenshot-lab/gui-views-workflow.py poweroff",
+          "timeout": 900
+        },
+        {
+          "action": "goto",
+          "url": "${SUNSTONE_URL}/fireedge/sunstone/vm"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": ".list-item:visible:has(:text-is('Test VM'))"
+        },
+        {
+          "action": "click",
+          "selector": ".list-item:visible:has(:text-is('Test VM'))"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "[class^='detailsdrawer']:visible, [class*=' detailsdrawer']:visible"
+        },
+        {
+          "action": "click",
+          "selector": "[data-cy='tab-configuration']:visible"
+        },
+        {
+          "action": "click",
+          "selector": "[title='Update configuration']:visible"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "[role='dialog']:visible:has(:text-is('Update configuration'))"
+        },
+        {
+          "action": "click",
+          "selector": "[data-text='Input / Output']:visible"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "[name='GRAPHICS.TYPE']:visible"
+        },
+        {
+          "action": "defocus"
+        }
+      ],
+      "screenshot": {
+        "selector": "[role='dialog']:visible:has(:text-is('Update configuration'))",
+        "buffer": 6
+      }
+    }
+  ],
+  "teardown": [
+    {
+      "action": "goto",
+      "url": "${SUNSTONE_URL}/fireedge/sunstone/dashboard"
+    },
+    {
+      "action": "waitForSelector",
+      "selector": "[data-cy='sidebar-user-menu']:visible"
+    },
+    {
+      "action": "click",
+      "selector": "[data-cy='sidebar-user-menu']:visible"
+    },
+    {
+      "action": "click",
+      "selector": "[data-cy='sidebar-logout-button']:visible"
+    },
+    {
+      "action": "waitForSelector",
+      "selector": "input[type='password']"
+    }
+  ]
+}
