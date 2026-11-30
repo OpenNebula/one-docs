@@ -168,6 +168,51 @@ onedatastore show <SYSTEM_DS_ID>
 Check that the datastore template reports `DS_MIGRATE=YES` and
 `DS_LIVE_MIGRATE=YES`.
 
+## VM Disk Migration between Image Datastores
+
+Use `--image-datastore` to move a KVM VM's disks to another LVM Image
+Datastore. The Host and System Datastore stay the same.
+
+```bash
+onevm migrate --image-datastore <VM_ID> <CURRENT_HOST_ID> <TARGET_IMAGE_DS_ID>
+onevm migrate --live --image-datastore <VM_ID> <CURRENT_HOST_ID> <TARGET_IMAGE_DS_ID>
+```
+
+Use `--live` for a running VM when you want to keep it running. Without
+`--live`, OpenNebula saves and restores the session by default. Use `--poff`
+or `--poff-hard` instead to shut down the guest and boot it again. VMs that
+are already powered off or suspended remain in that state.
+
+The current Host must have access to the source and destination volume
+groups. The destination must be different from every source Image Datastore.
+The VM must have writable, image-backed LVM OS or DATABLOCK disks. Volatile
+disks, CD-ROMs, VM or disk snapshots, multiple disks from the same image or
+nonpersistent base, and persistent images used by other VMs or with active
+clones are not supported. Permissions, datastore capacity, and quotas apply.
+
+Persistent images keep their IDs. For nonpersistent disks, OpenNebula leaves
+the source base in place and creates or reuses a compatible destination base
+owned by the requester. A new copy appears in `oneimage list` as
+`migrated-base-<ORIGINAL_IMAGE_ID>-ds<TARGET_IMAGE_DS_ID>`. OpenNebula checks
+the recorded origin, not just the name. If the copy is still being prepared
+by another migration, wait for that migration to finish and retry. Renaming
+the copy frees the name, so a later migration may create another copy.
+
+Cold migration copies persistent disks sparsely. For nonpersistent disks,
+install `thin_delta` on the Host to copy only blocks allocated to the VM's
+private disk. Without it, OpenNebula copies the entire disk. Cold migration
+verifies the full contents before switching disk links.
+
+After verifying the destination and recording the new location, OpenNebula
+removes the old persistent LV or private nonpersistent LV and its thin pool
+if empty. Shared image bases are not removed. Cleanup failures are logged
+without failing the migration. If saving or shutting down the VM fails before
+the transfer starts, OpenNebula releases its reservations so you can retry.
+If the transfer or the update of the recorded disk locations fails, inspect
+the VM log, disk links, and both sets of volumes before attempting recovery.
+During a failed live migration some disks may already be in use at the
+destination; do not delete either set of volumes without checking.
+
 ## Changing Persistency Mode
 
 Persistent and non-persistent images use different Logical Volume layouts in the LVM SAN datastore. Changing the `PERSISTENT` attribute directly does not convert the underlying LVM layout.
