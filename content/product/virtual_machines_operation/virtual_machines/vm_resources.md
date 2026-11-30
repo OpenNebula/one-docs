@@ -265,7 +265,7 @@ On FreeBSD, automatic expansion of the root filesystem is disabled in the Contex
 
 To change a VM's configuration after creating it, use `onevm updateconf`. This command supports these VM Template attributes:
 
-| **Attribute**       | **Sub-attributes**                                                                                                           |
+| **Attribute**   | **Sub-attributes**                                                                                                       |
 |-----------------|--------------------------------------------------------------------------------------------------------------------------|
 | `OS`            | `ARCH`, `MACHINE`, `KERNEL`, `INITRD`, `BOOTLOADER`, `BOOT`,<br/>`KERNEL_CMD`, `ROOT`, `SD_DISK_BUS`, `UUID`, `FIRMWARE`, `FIRMWARE_FORMAT` |
 | `FEATURES`      | `ACPI`, `PAE`, `APIC`, `LOCALTIME`, `HYPERV`, `GUEST_AGENT`,<br/>`VIRTIO_SCSI_QUEUES`, `VIRTIO_BLK_QUEUES`, `IOTHREADS`, `GIC`, `RAS`,<br/>`MIGRATE_AUTO_CONVERGE`, `MIGRATE_COMPRESSED` |
@@ -273,9 +273,9 @@ To change a VM's configuration after creating it, use `onevm updateconf`. This c
 | `GRAPHICS`      | `TYPE`, `LISTEN`, `PASSWD`, `KEYMAP`, `COMMAND`                                                                          |
 | `VIDEO`         | `TYPE`, `IOMMU`, `ATS`, `VRAM`, `RESOLUTION`                                                                             |
 | `RAW`           | `DATA`, `TYPE`, `VALIDATE`                                                                                               |
-| `CPU_MODEL`     | `MODEL`, `FEATURES`                                                                                                      |
+| `CPU_MODEL`     | `MODEL`, `FEATURES`, `FEATURES_DISABLED`                                                                                 |
 | `BACKUP_CONFIG` | `FS_FREEZE`, `KEEP_LAST`, `BACKUP_VOLATILE`, `MODE`,<br/>`INCREMENT_MODE`, `DISK_IDS`, `INTERACTIVE`                     |
-| `CONTEXT`       | Any value, except `ETH*` by default. Variable substitution applies.                                                       |
+| `CONTEXT`       | Any value, except `ETH*` by default. Variable substitution applies.                                                      |
 
 Manual overrides of generated `ETH*` network context require `CONTEXT_ALLOW_ETH_UPDATES=YES` in `oned.conf`; the default is `NO`. Prefer updating the NIC configuration to keep it consistent with the generated network context.
 

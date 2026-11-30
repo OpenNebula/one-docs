@@ -33,7 +33,7 @@ INPUT     = ["TYPE", "BUS"]
 GRAPHICS  = ["TYPE", "LISTEN", "PASSWD", "KEYMAP", "COMMAND" ]
 VIDEO     = ["TYPE", "IOMMU", "ATS", "VRAM", "RESOLUTION"]
 RAW       = ["DATA", "DATA_VMX", "TYPE", "VALIDATE"]
-CPU_MODEL = ["MODEL", "FEATURES"]
+CPU_MODEL = ["MODEL", "FEATURES", "FEATURES_DISABLED"]
 BACKUP_CONFIG = ["FS_FREEZE", "KEEP_LAST", "BACKUP_VOLATILE", "MODE", "INCREMENT_MODE", "DISK_IDS"]
 CONTEXT (any value, except ETH*, **variable substitution will be made**)
 ```
@@ -60,7 +60,7 @@ There are some attributes required for KVM to boot a VM. You can set a suitable 
 - `VCPU_MAX`
 - `MEMORY_SLOTS`
 - `FEATURES`: attributes `ACPI`, `PAE`, `APIC`, `HEPRV`, `LOCALTIME`, `GUEST_AGENT`, `VIRTIO_SCSI_QUEUES`, `VIRTIO_BLK_QUEUES`, `IOTHREADS`.
-- `CPU_MODEL`: attribute `MODEL`, `FEATURES`.
+- `CPU_MODEL`: attributes `MODEL`, `FEATURES`, and `FEATURES_DISABLED`.
 - `DISK`: attributes `DRIVER`, `CACHE`, `IO`, `DISCARD`, `TOTAL_BYTES_SEC`, `TOTAL_BYTES_SEC_MAX`, `TOTAL_BYTES_SEC_MAX_LENGTH`, `TOTAL_IOPS_SEC`, `TOTAL_IOPS_SEC_MAX`, `TOTAL_IOPS_SEC_MAX_LENGTH`, `READ_BYTES_SEC`, `READ_BYTES_SEC_MAX`, `READ_BYTES_SEC_MAX_LENGTH`, `WRITE_BYTES_SEC`, `WRITE_BYTES_SEC_MAX`, `WRITE_BYTES_SEC_MAX_LENGTH`, `READ_IOPS_SEC`, `READ_IOPS_SEC_MAX`, `READ_IOPS_SEC_MAX_LENGTH`, `WRITE_IOPS_SEC`, `WRITE_IOPS_SEC_MAX`, `WRITE_IOPS_SEC_MAX_LENGTH`, `SIZE_IOPS_SEC`.
 - `NIC`: attribute `FILTER`, `MODEL`.
 - `GRAPHICS`: attributes `TYPE`, `LISTEN`, `PASSWD`, `KEYMAP`, `RANDOM_PASSWD`. The VM instance must have at least empty `GRAPHICS = []` section to read these default attributes from the config file and to generate cluster unique `PORT` attribute.
