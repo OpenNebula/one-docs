@@ -44,6 +44,8 @@ This page will contain the list of new features in OpenNebula 7.6.0.
 
 Additionally, the following functionalities are present that were not in OpenNebula 7.4.0, although they debuted in subsequent maintenance releases of the 7.4.x series:
 
+* Add a [OneKS Application Catalog]({{% relref "platform_services/oneks/management/k8s_cluster_lifecycle_management/#managing-applications" %}}) to install, inspect, and uninstall managed Helm applications through Sunstone, the CLI, or the REST API. Application management requires monitor support enabled when the Kubernetes Cluster is created. This feature was backported to 7.4.2 [#7302](https://github.com/OpenNebula/one/issues/7302).
+* Support [manually imported OneKS appliances]({{% relref "platform_services/oneks/management/configuration/#air-gapped-environments" %}}) when the Front-end cannot access the OpenNebula Marketplace. Administrators can disable automatic appliance import and identify imported images with `ONEKS_APPLIANCE_ID`. This feature was backported to 7.4.1 [#7984](https://github.com/OpenNebula/one/issues/7984).
 - Log HA hearbeat and replication messages at log level 5
 - Option to configure network lease policy for internal Address Ranges. The policy can be set globally in [oned.conf]({{% relref "oned#virtual-networks" %}}) or [overridden for each Virtual Network]({{% relref "manage_vnets#lease-allocation-policy" %}}).
 - Added a dedicated [FINISH frame to gracefully finalize interactive restore transfers]({{% relref "product/integration_references/infrastructure_drivers_development/interactive_backup.md#restoring-interactive-backups" %}}), eliminating the need to manually terminate the OneBEX writer process
@@ -61,6 +63,13 @@ List of new issues solved in OpenNebula 7.6.
 * Fix Host monitoring and driver failures caused by inconsistent remote script paths and cleanup of `/var/tmp/one` [#7899](https://github.com/OpenNebula/one/issues/7899).
 * Fix deployment failures for KVM VMs with `FIRMWARE="UEFI"` on ARM64 and x86_64 hosts running SUSE Linux Enterprise Server [#8315](https://github.com/OpenNebula/one/issues/8315).
 * Fix KVM Hosts going into `ERROR` state after several months of libvirt daemon uptime. The KVM monitoring probes opened a new libvirt connection for every `virsh` call, eventually exhausting an internal libvirt counter. The probes now use the libvirt Ruby bindings with a single connection per probe run [#8209](https://github.com/OpenNebula/one/issues/8209).
+* Fix `onezone serversync` omitting OneForm, OneKS, and FireEdge configuration files and the corresponding service restarts when those files change [#8039](https://github.com/OpenNebula/one/issues/8039).
+
+### OneKS
+
+* Fix OneKS Kubernetes Cluster provisioning failures on shared Virtual Networks when the user has `USE` permission but does not own the networks [#8128](https://github.com/OpenNebula/one/issues/8128), [#8254](https://github.com/OpenNebula/one/issues/8254), [#8271](https://github.com/OpenNebula/one/issues/8271).
+* Fix OneKS deployment failures when the appliance uses an image datastore other than the default datastore [#8081](https://github.com/OpenNebula/one/issues/8081).
+* Fix Sunstone displaying `Cluster: Unknown (0)` for OneKS worker VMs instead of their OpenNebula Cluster [#8189](https://github.com/OpenNebula/one/issues/8189).
 
 ### OneSwap
 
