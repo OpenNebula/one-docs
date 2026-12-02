@@ -30,6 +30,7 @@ The following issues have been solved in 7.4.3:
 * Fix slow OneBEX backups caused by limited parallel reads and per-request process startup [#8265](https://github.com/OpenNebula/one/issues/8265).
 * Fix slow LogDB purges that block Raft replication in high-availability deployments [#8260](https://github.com/OpenNebula/one/issues/8260).
 * Fix incremental backups failing when a VM has an unselected RAW disk [#8281](https://github.com/OpenNebula/one/issues/8281).
+* Fix OpenNebula accepting and exposing passwords for LDAP and SAML accounts [#7394](https://github.com/OpenNebula/one/issues/7394).
 * Fix Ceph datastore monitoring reporting the metadata pool capacity instead of the erasure-coded data pool capacity [#8234](https://github.com/OpenNebula/one/issues/8234).
 * Fix OneBEX TM client connection issues when an HTTP proxy is configured or the server listens on a wildcard address [#8298](https://github.com/OpenNebula/one/issues/8298).
 * Fix concurrent LVM backups and storage operations interfering with each other [#8282](https://github.com/OpenNebula/one/issues/8282).
