@@ -40,3 +40,4 @@ The following issues have been solved in 7.4.3:
 * Fix a race condition in the KVM driver disk detach action [#8325](https://github.com/OpenNebula/one/issues/8325).
 * Fix OpenNebula packages for SUSE Linux Enterprise Server 15 to use Ruby 3.4 instead of the distribution default Ruby 2.5 (see the [Compatibility Guide]({{% relref "compatibility#sles15-ruby34" %}})).
 * Fix KVM host memory exhaustion caused by duplicate TProxy daemons during repeated VM lifecycle operations [#8328](https://github.com/OpenNebula/one/issues/8328).
+* Fix VMs inherit template labels on instantiation [#8301](https://github.com/OpenNebula/one/issues/8301).
