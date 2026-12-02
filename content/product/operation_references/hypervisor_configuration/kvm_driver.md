@@ -399,7 +399,14 @@ The communication channel with guest agent is enabled in the domain XML when the
 
 You can enable and extend the VM monitoring information gathered by the guest agent by setting `:enabled` to **true** on the file `/var/lib/one/remotes/etc/im/kvm-probes.d/guestagent.conf`. Execute `onehost sync --force` afterwards.
 
-When enabled, the QEMU Guest Agent will by default monitor the non-loopback IPv4 and IPv6 addresses reported by the guest network interfaces. These values are stored in the `MONITORING/GUEST_IP_ADDRESSES` attribute and will be displayed in the Sunstone interface.
+When enabled, the QEMU Guest Agent reports guest operating system and network information in the VM's `MONITORING` section:
+
+* `OS_ID`, `OS_TYPE`, `OS_VERSION`, and `OS_MACHINE`: operating system identifier, type, version, and architecture.
+* `OS_NAME`, `OS_PRETTY_NAME`, and `OS_KERNEL_RELEASE`: operating system name, descriptive name, and kernel release.
+* `GUEST_IP_ADDRESSES`: comma-separated IPv4 and IPv6 addresses, also displayed in Sunstone.
+* `GUEST_INTERFACES`: guest interface names, MAC addresses, and IP addresses. Interfaces are separated by semicolons; each interface uses the format `name/MAC/IP1/IP2/...`. A missing MAC is represented by an empty field.
+
+The reported IP addresses exclude loopback and link-local addresses. For example, `GUEST_INTERFACES` can contain `eth0/02:00:00:00:00:01/192.0.2.10/2001:db8::10;eth1/02:00:00:00:00:02`.
 
 ### Custom QEMU Guest Agent Commands
 
