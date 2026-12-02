@@ -16,6 +16,11 @@ The following new features have been backported to 7.4.3:
 * Add [Ceph VM disk provisioning options]({{% relref "/product/cluster_configuration/storage_system/ceph_ds#tune-vm-disk-provisioning" %}}) to create independent copies of non-persistent RBD format 2 disks and configure concurrent RBD management operations. Administrators can tune disk provisioning for their storage setup using the `CEPH_FULL_COPY` and `CEPH_RBD_CONCURRENT_MANAGEMENT_OPS` VM template attributes.
 * Add Sunstone [profiles]({{% relref "/product/virtual_machines_operation/guest_operating_systems/os_profile" %}}) for NVIDIA GB200 and H100 configurations with one, two, or four GPUs. These profiles pre-fill VM template settings for GPU passthrough, simplifying the creation of GPU-enabled VMs.
 * Update `onevm list` output to have VCPU as a configurable column option.
+* Add end-to-end [NetApp Shift migrations]({{% relref "software/migration_from_vmware/oneswap.md#migrating-with-netapp-shift" %}}) to OneSwap. OneSwap creates the Shift sites, resource group and blueprint for each batch of VMs through the Shift API, converts the whole batch in one Shift execution and imports the VMs, with no need to use the Shift UI.
+* Add [`--dry-run` support for OneSwap Shift migrations]({{% relref "software/migration_from_vmware/oneswap.md#checking-a-batch-with-dry-run" %}}). It checks OpenNebula, vCenter, the Shift sites, VM discovery, the ONTAP export and `--shift-mount`, and shows the blueprint it would create.
+* Add the OneSwap [`--shift-cleanup`]({{% relref "software/migration_from_vmware/oneswap.md#converting-a-vm-again" %}}) option to delete the Shift blueprint, its resource groups and the leftover converted disks after a successful import, so the same VMs can be converted again. The new [`shift_reset.rb` and `shift_logs.rb` scripts]({{% relref "software/migration_from_vmware/oneswap.md#shift-scripts" %}}) empty a Shift appliance and download its logs for troubleshooting.
+* Add the OneSwap [`--shift-verify-cert`]({{% relref "software/migration_from_vmware/oneswap.md#shift-options" %}}) option to verify the Shift appliance's TLS certificate against the system trust store, and `--shift-strict-morph` to fail a VM whose OS morph fails instead of importing it unmorphed with a warning.
+
 
 ## Resolved Issues
 
@@ -42,3 +47,7 @@ The following issues have been solved in 7.4.3:
 * Fix a race condition in the KVM driver disk detach action [#8325](https://github.com/OpenNebula/one/issues/8325).
 * Fix OpenNebula packages for SUSE Linux Enterprise Server 15 to use Ruby 3.4 instead of the distribution default Ruby 2.5 (see the [Compatibility Guide]({{% relref "compatibility#sles15-ruby34" %}})).
 * Fix KVM host memory exhaustion caused by duplicate TProxy daemons during repeated VM lifecycle operations [#8328](https://github.com/OpenNebula/one/issues/8328).
+* Fix OneSwap Shift migrations failing with `Converted disk(s) not found` after the blueprint ran [#8240](https://github.com/OpenNebula/one/issues/8240).
+* Fix OneSwap Shift migrations failing at Image creation, after the conversion had already run, when the Image Datastore's `SAFE_DIRS` did not include `--shift-mount`. [#8241](https://github.com/OpenNebula/one/issues/8241).
+* Fix unclear OneSwap Shift import failures when the NFS export squashes root. [#8242](https://github.com/OpenNebula/one/issues/8242).
+* Fix missing validation of `--shift-mount` in OneSwap Shift migrations. [#8244](https://github.com/OpenNebula/one/issues/8244).
