@@ -273,7 +273,7 @@ To change a VM's configuration after creating it, use `onevm updateconf`. This c
 | `GRAPHICS`      | `TYPE`, `LISTEN`, `PASSWD`, `RANDOM_PASSWD`, `KEYMAP`, `COMMAND`                                                         |
 | `VIDEO`         | `TYPE`, `IOMMU`, `ATS`, `VRAM`, `RESOLUTION`                                                                             |
 | `RAW`           | `DATA`, `TYPE`, `VALIDATE`                                                                                               |
-| `CPU_MODEL`     | `MODEL`, `FEATURES`                                                                                                      |
+| `CPU_MODEL`     | `MODEL`, `FEATURES`, `FEATURES_DISABLED`                                                                                 |
 | `BACKUP_CONFIG` | `FS_FREEZE`, `KEEP_LAST`, `BACKUP_VOLATILE`, `MODE`, `INCREMENT_MODE`, `DISK_IDS`, `INTERACTIVE`                         |
 | `CONTEXT`       | Any value. `ETH*` values can be updated when `NETWORK` is unset or disabled, or when `CONTEXT_ALLOW_ETH_UPDATES` is enabled. Variable substitution applies. |
 
