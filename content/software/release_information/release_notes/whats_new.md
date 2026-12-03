@@ -10,10 +10,13 @@ weight: "1"
 
 <a id="whats-new"></a>
 
+The OpenNebula team is delighted to announce the release of **OpenNebula 7.6**! This release introduces OneLLM, which brings powerful AI inference managment tools into OpenNebula. Administrators can define reusable GPU hardware profiles and curate access-controlled model catalogs, while tenants can select a model and deploy an inference endpoint with an OpenAI-compatible API.
+
 OpenNebula 7.6 introduces new Sunstone workflows, expanded NVIDIA GPU VM profiles, finer Ceph provisioning controls, and configurable OneBEX read concurrency. It also improves authentication, storage operations, and backup integration.
 
 ## Highlights
 
+- **[Managed AI Inference with OneLLM]({{% relref "solutions/engineering_blueprints/ai_poc/ai_inference/" %}}):** Deploy models from curated catalogs to GPU-backed inference endpoints through Sunstone, with an OpenAI-compatible API.
 - **[NVIDIA GPU VM Profiles](#sunstone):** Deploy VMs with new profiles for NVIDIA GB200 and H100 GPUs.
 - **[Ceph Provisioning Controls](#opennebula-core):** Choose independent disk copies and configure RBD management concurrency per VM.
 - **[Parallel OneBEX Reads](#integrations):** Configure backup read concurrency and reuse NBD connections for disk reads.
