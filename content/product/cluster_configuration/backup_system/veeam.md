@@ -188,7 +188,7 @@ To install the oVirtAPI module, configure the OpenNebula repository on the serve
 
 The configuration file can be found at `/etc/one/ovirtapi-server.yml`. Change the following variables before starting the service:
 
-* `public_ip`: (Required) IP address that Veeam will use to reach the oVirtAPI server. Set this to the address of the Front-end or the separate server running oVirtAPI, as appropriate. The oVirtAPI service cannot start until this value is configured.
+* `public_ip`: (Required) Address oVirtAPI advertises to Veeam Workers in HTTPS restore upload URLs. Use an address of the OpenNebula Front-end or the separate oVirtAPI server that Workers can reach on TCP port 443. If restore uploads use a dedicated backup network, set `public_ip` to the oVirtAPI address on that network. The service requires this setting at startup. To route backup downloads over a dedicated network, see [Route Backup Downloads over a Dedicated Network](#42-route-backup-downloads-over-a-dedicated-network).
 * `endpoint_port`: Port used by the OpenNebula RPC endpoint (defaults to 2633).
 * `backup_freeze`: (Optional) Controls which filesystem freeze mode OpenNebula requests when performing backups initiated via the oVirtAPI/Veeam integration. Valid values are `NONE`, `AGENT`, and `SUSPEND`. For details on each mode see the Backup Modes section in the backup guide: [Backup Modes]({{% relref "product/virtual_machines_operation/virtual_machine_backups/operations/#backup-modes" %}}).
 
@@ -299,6 +299,18 @@ server {
 
 Finally, start/restart nginx to load the configuration file. You will need to repeat this workflow for each host.
 
+#### 4.2 Route Backup Downloads over a Dedicated Network
+
+If you use a separate backup network, run `onehost update <HOST_ID>` for each Host that can run protected Virtual Machines. Add the Host's backup-network fully qualified domain name (FQDN) to its template.
+
+```default
+VEEAM_FQDN="kvm01.backup.example.com"
+```
+
+Ensure that the Veeam Workers can resolve this name to the Host's backup-network address and reach the configured OneBEX transfer port. If you use HTTPS, include this name as a DNS subject alternative name in the Host's TLS certificate for OneBEX.
+
+oVirtAPI uses `VEEAM_FQDN` in the transfer and proxy URLs for backup downloads. If the attribute is unset, invalid, or unavailable, oVirtAPI uses the Host name recorded in the Virtual Machine's history. OneBEX control requests use the management address, and restore uploads use `public_ip`.
+
 ### 5. Add OpenNebula to Veeam
 
 This section will address the necessary steps to add OpenNebula as a Virtualization Platform into Veeam and deploy the necessary workers.
@@ -307,7 +319,7 @@ This section will address the necessary steps to add OpenNebula as a Virtualizat
 
 First you need to add OpenNebula as an oVirt platform. To do so, follow the [Adding oVirt KVM Manager to Backup Infrastructure](https://helpcenter.veeam.com/docs/vbr/userguide/ovirt_add_rhv_manager.html?ver=13) Veeam guide with the following considerations:
 
-- When selecting the DNS name or the IP address, it should match the `public_ip` configured in the ovirtapi module.
+- Enter the oVirtAPI DNS name or IP address that the Veeam Server and Workers can reach for management requests. If management requests and restore uploads share an endpoint, use the same address for Veeam registration and `public_ip`.
 - On the **Credentials** tab, set the user and password used to access the OpenNebula Front-end. Use the `oneadmin` user or another OpenNebula user with equivalent privileges. This is an OpenNebula user, not a system user. The user should be listed in the System/Users tab of FireEdge or through the CLI with `oneuser list`.
 - If the default certificate is used, Veeam may show an untrusted certificate warning. This is expected and will not affect the integration.
 
