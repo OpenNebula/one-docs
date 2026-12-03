@@ -12,6 +12,7 @@ A complete list of solved issues for 7.4.3 are listed in the [project developmen
 
 The following new features have been backported to 7.4.3:
 
+* Add PuLP 4 support to [OneDRS]({{% relref "product/cloud_system_administration/scheduler/drs#solver-configuration" %}}), allowing its optimizer to use the newer library version. OneDRS supports PuLP 3.3.2 and 4.x; PuLP 3.3.1 and earlier are no longer supported.
 * Add guest operating system and network interface reporting to the oVirt API using [QEMU Guest Agent monitoring]({{% relref "/product/operation_references/hypervisor_configuration/kvm_driver#qemu-guest-agent-monitoring" %}}). Veeam can discover guest operating system details and associate guest IP addresses with the corresponding VM NICs.
 * Add [Ceph VM disk provisioning options]({{% relref "/product/cluster_configuration/storage_system/ceph_ds#tune-vm-disk-provisioning" %}}) to create independent copies of non-persistent RBD format 2 disks and configure concurrent RBD management operations. Administrators can tune disk provisioning for their storage setup using the `CEPH_FULL_COPY` and `CEPH_RBD_CONCURRENT_MANAGEMENT_OPS` VM template attributes.
 * Add Sunstone [profiles]({{% relref "/product/virtual_machines_operation/guest_operating_systems/os_profile" %}}) for NVIDIA GB200 and H100 configurations with one, two, or four GPUs. These profiles pre-fill VM template settings for GPU passthrough, simplifying the creation of GPU-enabled VMs.
@@ -27,6 +28,7 @@ The following new features have been backported to 7.4.3:
 
 The following issues have been solved in 7.4.3:
 
+* Fix OneDRS parsing failing when `PREDICTIVE` is missing from the Cluster's `ONE_DRS` configuration [#8324](https://github.com/OpenNebula/one/issues/8324).
 * Fix limited visibility of CPU models for non-admin users during VM template creation [#7723](https://github.com/OpenNebula/one/issues/7723).
 * Fix disable option for estricted attributes [#8248](https://github.com/OpenNebula/one/issues/8248).
 * Fix pagination in VM list mode [#8046](https://github.com/OpenNebula/one/issues/8046).
