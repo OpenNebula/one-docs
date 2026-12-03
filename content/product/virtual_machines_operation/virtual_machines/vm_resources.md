@@ -265,17 +265,19 @@ On FreeBSD, automatic expansion of the root filesystem is disabled in the Contex
 
 To change a VM's configuration after creating it, use `onevm updateconf`. This command supports these VM Template attributes:
 
-| **Attribute**       | **Sub-attributes**                                                                                                           |
+| **Attribute**   | **Sub-attributes**                                                                                                       |
 |-----------------|--------------------------------------------------------------------------------------------------------------------------|
-| `OS`            | `ARCH`, `MACHINE`, `KERNEL`, `INITRD`, `BOOTLOADER`, `BOOT`,<br/>`KERNEL_CMD`, `ROOT`, `SD_DISK_BUS`, `UUID`, `FIRMWARE`, `FIRMWARE_FORMAT` |
-| `FEATURES`      | `ACPI`, `PAE`, `APIC`, `LOCALTIME`, `HYPERV`, `GUEST_AGENT`,<br/>`VIRTIO_SCSI_QUEUES`, `VIRTIO_BLK_QUEUES`, `IOTHREADS`, `GIC`, `RAS`,<br/>`MIGRATE_AUTO_CONVERGE`, `MIGRATE_COMPRESSED` |
+| `OS`            | `ARCH`, `MACHINE`, `KERNEL`, `INITRD`, `BOOTLOADER`, `BOOT`, `KERNEL_CMD`, `ROOT`, `SD_DISK_BUS`, `UUID`, `FIRMWARE`, `FIRMWARE_FORMAT`, `FIRMWARE_SECURE` |
+| `FEATURES`      | `ACPI`, `PAE`, `APIC`, `LOCALTIME`, `HYPERV`, `GUEST_AGENT`, `VIRTIO_SCSI_QUEUES`, `VIRTIO_BLK_QUEUES`, `IOTHREADS`, `PCIHOLE64`, `GIC`, `RAS`, `MIGRATE_AUTO_CONVERGE`, `MIGRATE_COMPRESSED` |
 | `INPUT`         | `TYPE`, `BUS`                                                                                                            |
-| `GRAPHICS`      | `TYPE`, `LISTEN`, `PASSWD`, `KEYMAP`, `COMMAND`                                                                          |
+| `GRAPHICS`      | `TYPE`, `LISTEN`, `PASSWD`, `RANDOM_PASSWD`, `KEYMAP`, `COMMAND`                                                         |
 | `VIDEO`         | `TYPE`, `IOMMU`, `ATS`, `VRAM`, `RESOLUTION`                                                                             |
 | `RAW`           | `DATA`, `TYPE`, `VALIDATE`                                                                                               |
 | `CPU_MODEL`     | `MODEL`, `FEATURES`                                                                                                      |
-| `BACKUP_CONFIG` | `FS_FREEZE`, `KEEP_LAST`, `BACKUP_VOLATILE`, `MODE`,<br/>`INCREMENT_MODE`, `DISK_IDS`, `INTERACTIVE`                     |
-| `CONTEXT`       | Any value, except `ETH*` by default. Variable substitution applies.                                                       |
+| `BACKUP_CONFIG` | `FS_FREEZE`, `KEEP_LAST`, `BACKUP_VOLATILE`, `MODE`, `INCREMENT_MODE`, `DISK_IDS`, `INTERACTIVE`                         |
+| `CONTEXT`       | Any value. `ETH*` values can be updated when `NETWORK` is unset or disabled, or when `CONTEXT_ALLOW_ETH_UPDATES` is enabled. Variable substitution applies. |
+
+`onevm updateconf` uses replace mode by default. Use `--append` to update individual settings while keeping omitted settings and sections.
 
 Manual overrides of generated `ETH*` network context require `CONTEXT_ALLOW_ETH_UPDATES=YES` in `oned.conf`; the default is `NO`. Prefer updating the NIC configuration to keep it consistent with the generated network context.
 
