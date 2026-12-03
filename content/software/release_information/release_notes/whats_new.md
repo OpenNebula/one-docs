@@ -104,6 +104,7 @@ Thank you to our incredible community and partners for your continued support in
 * Added Windows OS Profile/Best practices VM template options to OneSwap Windows conversion.
 * OneSwap [batch VM conversion]({{% relref "software/migration_from_vmware/oneswap/#batch-conversion" %}}) enables the migration of multiple VMs in a single execution.
 * OneSwap hybrid migrations can now use [striped transfers]({{% relref "software/migration_from_vmware/oneswap/#striped-transfers" %}}) with `--download-stripes`, splitting datastore downloads across multiple HTTP range requests to improve transfer throughput.
+* Add end-to-end [NetApp Shift migrations]({{% relref "software/migration_from_vmware/oneswap.md#migrating-with-netapp-shift" %}}) to OneSwap. OneSwap creates the Shift sites, resource group and blueprint for each batch of VMs, converts the batch in one Shift execution and imports the VMs, moving the converted disks into their Images when the datastore is on the Shift mount. It also adds [`--dry-run` checks]({{% relref "software/migration_from_vmware/oneswap.md#checking-a-batch-with-dry-run" %}}), `--shift-cleanup`, and [scripts]({{% relref "software/migration_from_vmware/oneswap.md#shift-scripts" %}}) to reset a Shift appliance and collect its logs.
 
 ## AI Factories
 
