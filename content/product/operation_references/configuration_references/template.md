@@ -183,10 +183,17 @@ This section (`CPU_MODEL`) configures the hardware configuration of the CPU expo
 {{< alert title="Note" type="info" >}}
 The hypervisor column states that the attribute is **O**ptional or `-` not supported for that hypervisor.{{< /alert >}}
 
-| Sub-Attribute   | Description                                                                                                                                                                                                             | KVM   | LXC   |
-|-----------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------|-------|
-| `MODEL`         | The CPU model exposed to the guest. Host-passthrough is the same model as the Host. Available modes are stored in the Host information and obtained through monitor.                                            | O     | -     | -     |
-| `FEATURES`      | The CPU features required by the guest. This a comma-separated list of values of the CPU features in a Virtual Machine. Available features are stored in the Host information and obtained through monitor. | O     | -         | -     |
+| Sub-Attribute       | Description                                                  | KVM   | LXC   |
+|---------------------|--------------------------------------------------------------|-------|-------|
+| `MODEL`             | The CPU model exposed to the guest. Host-passthrough is the same model as the Host. Available modes are stored in the Host information and obtained through monitor. | O     | -     |
+| `FEATURES`          | Comma-separated list of CPU features required by the guest.  | O     | -     |
+| `FEATURES_DISABLED` | Comma-separated list of CPU features to hide from the guest. | O     | -     |
+
+This example exposes the `Haswell` CPU model to the guest, requires `aes`, and disables `hle` and `rtm`.
+
+```text
+CPU_MODEL = [ MODEL = "Haswell", FEATURES = "aes", FEATURES_DISABLED = "hle, rtm" ]
+```
 
 <a id="template-features"></a>
 
