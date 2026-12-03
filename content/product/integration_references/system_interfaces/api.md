@@ -1162,19 +1162,7 @@ DISK=[IMAGE_ID=42, TYPE=RBD, DEV_PREFIX=vd, SIZE=123456, TARGET=vdc]
 | OUT    | Int         | Error code.                                                                                      |
 | OUT    | Int         | ID of the Virtual Machine that caused the error.                                                 |
 
-The supported attributes are:
-
-| Attribute       | Sub-attributes                                                                                                           |
-|-----------------|--------------------------------------------------------------------------------------------------------------------------|
-| `OS`            | `ARCH`, `MACHINE`, `KERNEL`, `INITRD`, `BOOTLOADER`, `BOOT`,<br/>`KERNEL_CMD`, `ROOT`, `SD_DISK_BUS`, `UUID`, `FIRMWARE`, `FIRMWARE_FORMAT` |
-| `CPU_MODEL`     | `MODEL`, `FEATURES`                                                                                                      |
-| `FEATURES`      | `ACPI`, `PAE`, `APIC`, `LOCALTIME`, `HYPERV`, `GUEST_AGENT`,<br/>`VIRTIO_SCSI_QUEUES`, `VIRTIO_BLK_QUEUES`, `IOTHREADS`  |
-| `INPUT`         | `TYPE`, `BUS`                                                                                                            |
-| `GRAPHICS`      | `TYPE`, `LISTEN`, `PASSWD`, `KEYMAP`, `COMMAND`                                                                          |
-| `VIDEO`         | `TYPE`, `IOMMU`, `ATS`, `VRAM`, `RESOLUTION`                                                                             |
-| `RAW`           | `DATA`, `DATA_VMX`, `TYPE`, `VALIDATE`                                                                                   |
-| `CONTEXT`       | Any value, except `ETH*`. **Variable substitution will be made**                                                         |
-| `BACKUP_CONFIG` | `FS_FREEZE`, `KEEP_LAST`, `BACKUP_VOLATILE`, `MODE`, `INCREMENT_MODE`, `DISK_IDS`                                        |
+For supported attributes, see [Updating the Virtual Machine Configuration]({{% relref "vm_resources.md#vm-updateconf" %}}).
 
 {{< alert title="Note" type="info" >}}
 Visit the [Virtual Machine Template reference]({{% relref "../../../product/operation_references/configuration_references/template#template" %}}) for a complete description of each attribute{{< /alert >}} 
