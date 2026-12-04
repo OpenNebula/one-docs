@@ -2,7 +2,7 @@
 title: "OneKS Application Catalog"
 linkTitle: "Catalog"
 date: "2026-10-01"
-description: ""
+description:
 categories:
 pageintoc: "13"
 tags:

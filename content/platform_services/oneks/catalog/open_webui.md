@@ -2,12 +2,10 @@
 title: "Open WebUI"
 linkTitle: "Open WebUI"
 date: "2026-12-03"
-description: ""
+description:
 weight: "6"
 type: docs
 ---
-
-## Description and Purpose
 
 **Open WebUI** provides a web interface for model endpoints. The OneKS application installs one Open WebUI instance with SQLite and persistent Longhorn storage. Connect it to an existing inference endpoint or a configured gateway such as [LiteLLM]({{% relref "platform_services/oneks/catalog/litellm.md" %}}).
 

@@ -2,13 +2,11 @@
 title: "OneLLM Ready"
 linkTitle: "OneLLM Ready"
 date: "2026-12-03"
-description: ""
+description:
 aliases: ["/platform_services/oneks/catalog/kserve_llmisvc_platform/"]
 weight: "1"
 type: docs
 ---
-
-## Description and Purpose
 
 **OneLLM Ready** prepares a OneKS Kubernetes Cluster for [OneLLM Model Deployments]({{% relref "platform_services/onellm/getting_started/overview.md" %}}). It installs the shared serving platform; individual Model Deployments create their own inference workloads on that platform.
 

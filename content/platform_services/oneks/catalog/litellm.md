@@ -2,12 +2,10 @@
 title: "LiteLLM"
 linkTitle: "LiteLLM"
 date: "2026-12-03"
-description: ""
+description:
 weight: "5"
 type: docs
 ---
-
-## Description and Purpose
 
 **LiteLLM** installs an LLM gateway and administration interface with a managed PostgreSQL database and persistent Longhorn storage. Configure model endpoints after installation to provide a gateway to your inference services, including OneLLM deployments.
 
