@@ -11,7 +11,7 @@ type: swagger
 
 The OpenNebula OneKS API manages Kubernetes infrastructure, managed applications, and OneLLM Models and Model Deployments. It provides Cluster and node-group lifecycle operations, model registration, manifest previews, and independent model deployment on prepared Clusters. OneLLM uses the same service and authentication as OneKS.
 
-This reference is intended for developers and integrators. For command-line workflows, see the [OneKS CLI]({{% relref "platform_services/oneks/references/oneks_cli.md" %}}). For model registration, prerequisites, and serving workflows, see [OneLLM]({{% relref "platform_services/onellm/overview.md" %}}).
+This reference is intended for developers and integrators. For command-line workflows, see the [OneKS CLI]({{% relref "platform_services/oneks/references/oneks_cli.md" %}}) or [OneLLM CLI]({{% relref "platform_services/onellm/references/onellm_cli.md" %}}).
 
 ## API Authentication
 
