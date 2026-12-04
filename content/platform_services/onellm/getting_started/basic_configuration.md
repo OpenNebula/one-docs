@@ -272,9 +272,14 @@ Models and Model Deployments have their own owners, groups, and permissions. Gra
 Users deploy Models within the worker capacity already prepared on the Cluster. Operators who create Clusters or worker groups also need the [OneKS infrastructure permissions]({{% relref "platform_services/oneks/getting_started/basic_configuration.md#user-permissions" %}}), access to the appliance, networks, and datastores, and sufficient quotas for the infrastructure VMs.
 
 {{< alert title="Note" type="info" >}}
-To enable the combined OneKS and OneLLM workflows in Sunstone, assign **AI Operator view** (`aioperator`) to the intended user group through the [Sunstone view configuration]({{% relref "product/cloud_system_administration/multitenancy/fireedge_sunstone_views.md" %}}).
+To enable the combined OneKS and OneLLM workflows in Sunstone, assign **AI Operator view** to the intended user group through the [Sunstone view configuration]({{% relref "product/cloud_system_administration/multitenancy/fireedge_sunstone_views.md" %}}).
 
-> **Sunstone screenshot placeholder:** Group view configuration with the AI Operator view assigned.
+The AI Operator view provides access to **Kubernetes -> K8s Clusters** and **OneLLM -> Models / Deployments**:
+
+{{< image path="/images/onellm/light/ai_operator_view.png"
+          pathDark="/images/onellm/dark/ai_operator_view.png"
+alt="AI Operator view with Kubernetes and OneLLM navigation and the Models list" align="center" width="90%" mb="20px" >}}
+
 {{< /alert >}}
 
 ## Verify the Configuration
