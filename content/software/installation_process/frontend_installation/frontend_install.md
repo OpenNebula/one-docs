@@ -55,14 +55,8 @@ rpm -ivh https://dl.fedoraproject.org/pub/epel/epel-release-latest-$(rpm -E %rhe
 
 <a id="frontend-ruby-el9"></a>
 
-On AlmaLinux 9 and RHEL 9 the default Ruby version (3.0) is too old for OpenNebula, which requires Ruby 3.3 from the `ruby:3.3` module stream. Enable the stream before installing the packages:
-
-```shell
-dnf -y module enable ruby:3.3
-```
-
 {{< alert title="Note" type="info" >}}
-This step is not needed on AlmaLinux 10 and RHEL 10. The same applies to the hypervisor Nodes running AlmaLinux 9 or RHEL 9.{{< /alert >}}
+On AlmaLinux 9 and RHEL 9 OpenNebula requires Ruby 3.3 instead of the distribution default Ruby 3.0. The OpenNebula repository enables the `ruby:3.3` module stream automatically when the packages are installed, no manual step is needed.{{< /alert >}}
 
 ## Step 3. Installing the Software
 
