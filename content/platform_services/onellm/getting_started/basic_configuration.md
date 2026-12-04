@@ -208,7 +208,7 @@ alt="OneLLM Ready application in ready state with its managed dependencies" alig
 {{% /tab %}}
 
 {{% tab header="CLI"%}}
-Starting from a OneKS Cluster with ready OneLLM Workers, find its ID with `oneks list clusters`. Then use `oneks install app` to install OneLLM Ready, completing the interactive form as shown below. This example uses Cluster ID `7`.
+Starting from a OneKS Cluster with ready OneLLM Workers, find its ID with `oneks list clusters`. Then use `oneks install app` to install the **OneLLM Ready** application with catalog ID `159f4bdb-b793-45f0-8fa1-6ef99fa40742`, completing the interactive form as shown below. This example uses Cluster ID `7`.
 
 ```shell
 oneks install app 159f4bdb-b793-45f0-8fa1-6ef99fa40742 --cluster-id 7
