@@ -1,10 +1,10 @@
 ---
-title: "Model Deployment Lifecycle Management"
-linkTitle: "Model Deployment Lifecycle Management"
+title: "Model Deployments Management"
+linkTitle: "Model Deployments Management"
 date: "2026-12-01"
 description:
 type: docs
-aliases: ["/platform_services/onellm/deployments/"]
+aliases: ["/platform_services/onellm/deployments/", "/platform_services/onellm/management/model_deployment_lifecycle_management/"]
 weight: 2
 ---
 

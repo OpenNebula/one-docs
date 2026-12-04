@@ -4,7 +4,7 @@ linkTitle: "Service Architecture"
 date: "2026-12-03"
 description:
 type: docs
-weight: 7
+weight: 1
 ---
 
 OneLLM adds model registration and inference deployment management to the OneKS service. Users manage Models and Model Deployments through Sunstone, the `onellm` CLI, or the shared REST API. OneKS supplies the Kubernetes infrastructure on which these inference workloads run.

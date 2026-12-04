@@ -4,10 +4,10 @@ linkTitle: "Deployment Engines"
 date: "2026-12-04"
 description:
 type: docs
-weight: 5
+weight: 4
 ---
 
-A deployment engine loads the Model and serves inference requests. Select the engine when [creating a Model Deployment]({{% relref "platform_services/onellm/management/model_deployment_lifecycle_management.md#create-a-model-deployment" %}}), together with a [deployment orchestrator]({{% relref "platform_services/onellm/references/deployment_orchestrators.md" %}}).
+A deployment engine loads the Model and serves inference requests. Select the engine when [creating a Model Deployment]({{% relref "platform_services/onellm/management/model_deployments_management.md#create-a-model-deployment" %}}), together with a [deployment orchestrator]({{% relref "platform_services/onellm/references/deployment_orchestrators.md" %}}).
 
 | **Engine** | **Identifier** | **Purpose** |
 | --- | --- | --- |

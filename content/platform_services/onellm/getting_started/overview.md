@@ -16,16 +16,14 @@ OneLLM is designed for teams that need a repeatable way to provide model inferen
 
 If you have not used OneLLM before, start with [Basic Configuration]({{% relref "platform_services/onellm/getting_started/basic_configuration.md" %}}) to prepare a OneKS Kubernetes Cluster, OneLLM workers, the shared platform, and user access. Then follow the [Quick Start]({{% relref "platform_services/onellm/getting_started/quick_start.md" %}}) to register a Model and create your first inference deployment.
 
-After completing the introductory documentation, you can find more information about managing Models and Model Deployments with OneLLM in the following guides and references:
+After completing the introductory documentation, use the following guides and references:
 
-* [Models Management]({{% relref "platform_services/onellm/management/models_management.md" %}})
-* [Model Deployment Lifecycle Management]({{% relref "platform_services/onellm/management/model_deployment_lifecycle_management.md" %}})
-* [Monitoring and Troubleshooting]({{% relref "platform_services/onellm/management/monitoring_and_troubleshooting.md" %}})
-* [Configuration]({{% relref "platform_services/oneks/management/configuration.md" %}})
-* [Customizing Deployments]({{% relref "platform_services/onellm/references/customizing_model_deployments.md" %}})
-* [Service Architecture]({{% relref "platform_services/onellm/references/architecture.md" %}})
-* [OneLLM REST API]({{% relref "platform_services/oneks/references/oneks_api.md" %}})
-* [OneLLM CLI]({{% relref "platform_services/onellm/references/onellm_cli.md" %}})
+* [Service Architecture]({{% relref "platform_services/onellm/references/architecture.md" %}}).
+* [Models Management]({{% relref "platform_services/onellm/management/models_management.md" %}}).
+* [Model Deployments Management]({{% relref "platform_services/onellm/management/model_deployments_management.md" %}}).
+* [Monitoring and Troubleshooting]({{% relref "platform_services/onellm/management/monitoring_and_troubleshooting.md" %}}).
+* [Configuration]({{% relref "platform_services/oneks/management/configuration.md" %}}) and [Customizing Deployments]({{% relref "platform_services/onellm/references/customizing_model_deployments.md" %}}).
+* [OneLLM CLI]({{% relref "platform_services/onellm/references/onellm_cli.md" %}}) and [OneLLM REST API]({{% relref "platform_services/oneks/references/oneks_api.md" %}}).
 
 ## Models and Model Deployments
 
@@ -35,17 +33,31 @@ A **Model Deployment** runs a registered Model on a selected Kubernetes Cluster.
 
 Model registration and deployment are separate operations. Register a Model once, then select it when creating a deployment.
 
-### Supported Sources, Engines and Orchestrators
+### Supported Components
 
-OneLLM currently supports the following options. See each reference for requirements and available parameters:
-
-| **Component** | **Supported Options** |
-| --- | --- |
-| [Model Sources]({{% relref "platform_services/onellm/references/model_sources.md" %}}) | Hugging Face |
-| [Deployment Engines]({{% relref "platform_services/onellm/references/deployment_engines.md" %}}) | vLLM |
-| [Deployment Orchestrators]({{% relref "platform_services/onellm/references/deployment_orchestrators.md" %}}) | KServe |
+<div class="reference-cards">
+{{< cardpane >}}
+{{< card header="Model Sources" >}}
+<span class="reference-card-description">A source identifies where model files come from and how to retrieve them.</span>
+<span class="reference-card-label">Hugging Face</span>
+<a class="reference-card-link" href="{{< relref "platform_services/onellm/references/model_sources.md" >}}">View model sources&nbsp;<span aria-hidden="true">→</span></a>
+{{< /card >}}
+{{< card header="Deployment Engines" >}}
+<span class="reference-card-description">An engine loads a model and serves inference requests.</span>
+<span class="reference-card-label">vLLM</span>
+<a class="reference-card-link" href="{{< relref "platform_services/onellm/references/deployment_engines.md" >}}">View deployment engines&nbsp;<span aria-hidden="true">→</span></a>
+{{< /card >}}
+{{< card header="Deployment Orchestrators" >}}
+<span class="reference-card-description">An orchestrator deploys and manages inference workloads.</span>
+<span class="reference-card-label">KServe</span>
+<a class="reference-card-link" href="{{< relref "platform_services/onellm/references/deployment_orchestrators.md" >}}">View deployment orchestrators&nbsp;<span aria-hidden="true">→</span></a>
+{{< /card >}}
+{{< /cardpane >}}
+</div>
 
 ## How OneLLM Runs Inference
+
+OneLLM deploys your model on a OneKS cluster and manages its lifecycle. Once the deployment is ready, your application sends inference requests directly to its endpoint.
 
 {{< alert title="Diagram placeholder" type="info" >}}
 OneLLM inference diagram to be added.
@@ -58,9 +70,8 @@ OneLLM uses the following components:
 | [OneKS]({{% relref "platform_services/oneks/getting_started/overview.md" %}}) | Provisions and manages the Kubernetes Cluster, including [OneLLM Workers]({{% relref "platform_services/onellm/getting_started/basic_configuration.md#add-onellm-workers" %}}) node groups and managed applications. |
 | [OneLLM Ready]({{% relref "platform_services/oneks/catalog/onellm_ready.md" %}}) | Prepares the shared serving platform, including controllers, model caching, gateway routing, storage integration, GPU support, and monitoring. |
 | [Model source]({{% relref "platform_services/onellm/references/model_sources.md" %}}) | Resolves the model reference and supplies the information needed to retrieve its files. |
-| [Model Deployment]({{% relref "platform_services/onellm/management/model_deployment_lifecycle_management.md" %}}) | Runs a registered Model using an [orchestrator]({{% relref "platform_services/onellm/references/deployment_orchestrators.md" %}}) to manage Kubernetes serving resources and an [inference engine]({{% relref "platform_services/onellm/references/deployment_engines.md" %}}) to load the model and serve inference requests. |
-
-Model Deployments run on OneLLM Workers and use the shared services provided by OneLLM Ready. Follow [Basic Configuration]({{% relref "platform_services/onellm/getting_started/basic_configuration.md" %}}) to prepare the target Cluster for inference workloads.
+| [Model Deployment]({{% relref "platform_services/onellm/management/model_deployments_management.md" %}}) | Runs a registered Model using an [orchestrator]({{% relref "platform_services/onellm/references/deployment_orchestrators.md" %}}) to manage Kubernetes serving resources and an [inference engine]({{% relref "platform_services/onellm/references/deployment_engines.md" %}}) to load the model and serve inference requests. |
+| [Inference Endpoint]({{% relref "platform_services/onellm/management/model_deployments_management.md#accessing-a-model-deployment" %}}) | The URL your application uses to send inference requests to the deployed Model on the OneKS Cluster. |
 
 ## What OneLLM Manages
 
@@ -104,7 +115,7 @@ Source credentials are managed separately from the serving manifest. An existing
 
 Deleting a Model Deployment removes its `LLMInferenceService` and the serving resources managed beneath it. OneLLM waits for monitor confirmation before completing deletion of the deployment record.
 
-The shared model cache, its credential resources, the gateway, and the OneLLM Ready application remain available for other deployments. The OneKS Cluster and worker groups also remain in place. See [Model Deployment Lifecycle Management]({{% relref "platform_services/onellm/management/model_deployment_lifecycle_management.md#deleting-a-model-deployment" %}}) for deletion and recovery operations.
+The shared model cache, its credential resources, the gateway, and the OneLLM Ready application remain available for other deployments. The OneKS Cluster and worker groups also remain in place. See [Model Deployments Management]({{% relref "platform_services/onellm/management/model_deployments_management.md#deleting-a-model-deployment" %}}) for deletion and recovery operations.
 
 ## Interfaces
 

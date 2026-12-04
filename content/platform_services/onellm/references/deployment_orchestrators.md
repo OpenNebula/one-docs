@@ -4,10 +4,10 @@ linkTitle: "Deployment Orchestrators"
 date: "2026-12-04"
 description:
 type: docs
-weight: 4
+weight: 3
 ---
 
-A deployment orchestrator manages the serving resources on the target Cluster. Select the orchestrator when [creating a Model Deployment]({{% relref "platform_services/onellm/management/model_deployment_lifecycle_management.md#create-a-model-deployment" %}}), together with an [inference engine]({{% relref "platform_services/onellm/references/deployment_engines.md" %}}).
+A deployment orchestrator manages the serving resources on the target Cluster. Select the orchestrator when [creating a Model Deployment]({{% relref "platform_services/onellm/management/model_deployments_management.md#create-a-model-deployment" %}}), together with an [inference engine]({{% relref "platform_services/onellm/references/deployment_engines.md" %}}).
 
 | **Orchestrator** | **Identifier** | **Purpose** |
 | --- | --- | --- |

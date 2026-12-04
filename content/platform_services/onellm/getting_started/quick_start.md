@@ -7,7 +7,7 @@ type: docs
 weight: 3
 ---
 
-This quick-start guide uses the Sunstone Web UI to register a Model and deploy it on a prepared OneKS Kubernetes Cluster. CLI and API workflows are covered in [Models Management]({{% relref "platform_services/onellm/management/models_management.md" %}}) and [Model Deployment Lifecycle Management]({{% relref "platform_services/onellm/management/model_deployment_lifecycle_management.md" %}}). Before beginning, complete [Basic Configuration]({{% relref "platform_services/onellm/getting_started/basic_configuration.md" %}}).
+This quick-start guide uses the Sunstone Web UI to register a Model and deploy it on a prepared OneKS Kubernetes Cluster. CLI and API workflows are covered in [Models Management]({{% relref "platform_services/onellm/management/models_management.md" %}}) and [Model Deployments Management]({{% relref "platform_services/onellm/management/model_deployments_management.md" %}}).
 
 Quick-start workflow:
 
@@ -16,6 +16,14 @@ Quick-start workflow:
 * **Create a Model Deployment**: Select the Model, target Cluster, and inference resources.
 * **Wait for the Deployment**: Follow progress until the deployment reaches `RUNNING`.
 * **Retrieve the Inference URL**: Open the deployment details and copy its endpoint for use by an inference client.
+
+{{< alert title="Important" type="warning" >}}
+Before beginning, complete [Basic Configuration]({{% relref "platform_services/onellm/getting_started/basic_configuration.md" %}}) to prepare your OneKS Cluster. The following steps assume that this environment is ready and accessible from Sunstone.
+{{< /alert >}}
+
+{{< alert title="Note" type="info" >}}
+The Front-end needs network access to the selected model source for registration. Cluster workers need access to the model source and container registries to download model files and runtime images.
+{{< /alert >}}
 
 ## Register a Model
 
@@ -99,6 +107,6 @@ Make sure the inference URL is reachable from the machine or application you wil
 
 ## Next Steps
 
-After completing this guide, use [Models Management]({{% relref "platform_services/onellm/management/models_management.md" %}}) to manage and share registered Models, and [Model Deployment Lifecycle Management]({{% relref "platform_services/onellm/management/model_deployment_lifecycle_management.md" %}}) to manage access, recover operations, or delete deployments.
+After completing this guide, use [Models Management]({{% relref "platform_services/onellm/management/models_management.md" %}}) to manage and share registered Models, and [Model Deployments Management]({{% relref "platform_services/onellm/management/model_deployments_management.md" %}}) to manage access, recover operations, or delete deployments.
 
 For deployment settings beyond the standard form, see [Customizing Deployments]({{% relref "platform_services/onellm/references/customizing_model_deployments.md" %}}).

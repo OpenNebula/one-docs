@@ -4,7 +4,7 @@ linkTitle: "Model Sources"
 date: "2026-12-04"
 description:
 type: docs
-weight: 3
+weight: 2
 ---
 
 A Model source identifies where OneLLM retrieves the model files. Select the source when [registering a Model]({{% relref "platform_services/onellm/management/models_management.md#register-a-model" %}}) and provide the settings for that source.

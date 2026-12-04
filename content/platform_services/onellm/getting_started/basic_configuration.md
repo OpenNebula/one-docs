@@ -10,7 +10,7 @@ weight: 2
 
 Before users create Model Deployments, prepare a OneKS Kubernetes Cluster with monitoring, OneLLM workers, and the OneLLM Ready application. Complete this preparation for each target Cluster before following the [Quick Start]({{% relref "platform_services/onellm/getting_started/quick_start.md" %}}).
 
-## Prepare OneKS
+## Prepare a Kubernetes Cluster with OneKS
 
 Complete the [OneKS Basic Configuration]({{% relref "platform_services/oneks/getting_started/basic_configuration.md" %}}), including OneGate, networking, the OneKS service, and user permissions. Follow the [Managed Kubernetes Quick Start]({{% relref "platform_services/oneks/getting_started/quick_start.md" %}}) to create and access a Kubernetes Cluster.
 
@@ -18,12 +18,7 @@ The target Cluster must:
 
 * Be in the `RUNNING` state.
 * Have its [OneKS monitor enabled and able to report to the OneKS service]({{% relref "platform_services/oneks/management/configuration.md#monitor-configuration" %}}).
-* Have at least one running, ready [node group of family `onellm`, containing worker VMs]({{% relref "platform_services/oneks/management/k8s_cluster_lifecycle_management.md#scaling-worker-capacity" %}}).
-* Have a completed [installation of OneLLM Ready]({{% relref "platform_services/oneks/management/k8s_cluster_lifecycle_management.md#managing-applications" %}}).
 
-{{< alert title="Note" type="info" >}}
-The Front-end needs network access to the selected model source for registration. Cluster workers need access to the model source and container registries to download model files and runtime images.
-{{< /alert >}}
 
 ## Add OneLLM Workers
 
@@ -33,9 +28,6 @@ Add a node group from the **OneLLM Workers** family to the target OneKS Cluster.
 For OneLLM, allocating at least **8 GiB of RAM to each control-plane VM** is recommended to accommodate the shared platform services.
 {{< /alert >}}
 
-{{< alert title="Note" type="info" >}}
-The flavour and worker count shown in the examples are suggestions; select values that suit the Models you plan to deploy and the capacity available in your environment.
-{{< /alert >}}
 
 {{< tabpane text=true right=false >}}
 {{% tab header="**Interfaces**:" disabled=true /%}}
@@ -292,4 +284,6 @@ Before creating the first Model Deployment, check the following:
 * **User access**: Confirm that the intended users can access the target Cluster and have permission to register Models and create Model Deployments. When using an existing Model, they also need access to its registration. See [Configure User Access](#configure-user-access) for the required permissions and Sunstone view settings.
 * **GPUs, when required**: Confirm that the GPUs assigned to the worker VMs are available as Kubernetes GPU resources. The GPU count requested by a Model Deployment must fit the devices available on a suitable worker. This check is only needed for deployments that use GPUs.
 
-Use the [Quick Start]({{% relref "platform_services/onellm/getting_started/quick_start.md" %}}) to create the first deployment. See [Configuration]({{% relref "platform_services/oneks/management/configuration.md" %}}) for shared service settings and [Shared Model Caches]({{% relref "platform_services/onellm/references/customizing_model_deployments.md#shared-model-caches" %}}) for cache settings and [Monitoring and Troubleshooting]({{% relref "platform_services/onellm/management/monitoring_and_troubleshooting.md" %}}) if the Cluster is unavailable for deployment.
+## Next Steps
+
+Once you’ve verified your configuration, follow the [Quick Start]({{% relref "platform_services/onellm/getting_started/quick_start.md" %}}) to register a Model, create your first Model Deployment, and get its inference endpoint.

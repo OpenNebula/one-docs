@@ -17,7 +17,7 @@ Model registration has no serving lifecycle: it resolves the source metadata and
 <div class="col-12 col-lg-5">
 
 {{< alert title="Diagram placeholder" type="info" >}}
-Model Deployment lifecycle diagram to be added: creation, readiness, runtime failure and recovery, deletion, and failure states.
+Model Deployment lifecycle diagram to be added
 {{< /alert >}}
 
 </div>
@@ -50,7 +50,7 @@ Model Deployment lifecycle diagram to be added: creation, readiness, runtime fai
 
 The monitor must remain able to reach the OneKS service throughout deployment and deletion. A Kubernetes workload may be ready while OneLLM is still waiting for its event. Check both layers before making a manual recovery decision.
 
-See [Model Deployment Lifecycle Management]({{% relref "platform_services/onellm/management/model_deployment_lifecycle_management.md#recovering-a-model-deployment" %}}) for recovery actions and their effects.
+See [Model Deployments Management]({{% relref "platform_services/onellm/management/model_deployments_management.md#recovering-a-model-deployment" %}}) for recovery actions and their effects.
 
 ## Inspect Status and Lifecycle Logs
 
@@ -207,4 +207,4 @@ Keep the OneKS monitor and serving controllers available until cleanup completes
 
 Do not remove the shared OneLLM application or Cluster before deleting the deployments that use them. A custom manifest must retain the managed serving identity and monitoring metadata described in [Customizing Deployments]({{% relref "platform_services/onellm/references/customizing_model_deployments.md#preserve-managed-identities" %}}).
 
-After resolving the cause, use [Recovering a Model Deployment]({{% relref "platform_services/onellm/management/model_deployment_lifecycle_management.md#recovering-a-model-deployment" %}}). Database-only recovery removes the management record and leaves Kubernetes resources untouched; it does not complete serving-resource cleanup.
+After resolving the cause, use [Recovering a Model Deployment]({{% relref "platform_services/onellm/management/model_deployments_management.md#recovering-a-model-deployment" %}}). Database-only recovery removes the management record and leaves Kubernetes resources untouched; it does not complete serving-resource cleanup.

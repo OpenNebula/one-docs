@@ -4,7 +4,7 @@ linkTitle: "CLI"
 date: "2026-12-03"
 description:
 type: docs
-weight: 2
+weight: 6
 ---
 
 The OneLLM CLI is provided by the `onellm` binary. It uses the same service connection and OpenNebula credentials as the OneKS CLI.
@@ -60,7 +60,7 @@ onellm create model
 onellm create deployment --wait
 ```
 
-Alternatively, pass a JSON document through `--file` using the request fields described in the [OneKS REST API Reference]({{% relref "platform_services/oneks/references/oneks_api.md" %}}). See [Models Management]({{% relref "platform_services/onellm/management/models_management.md" %}}) and [Create a Model Deployment]({{% relref "platform_services/onellm/management/model_deployment_lifecycle_management.md#create-a-model-deployment" %}}) for the interactive forms.
+Alternatively, pass a JSON document through `--file` using the request fields described in the [OneKS REST API Reference]({{% relref "platform_services/oneks/references/oneks_api.md" %}}). See [Models Management]({{% relref "platform_services/onellm/management/models_management.md" %}}) and [Create a Model Deployment]({{% relref "platform_services/onellm/management/model_deployments_management.md#create-a-model-deployment" %}}) for the interactive forms.
 
 List and inspect resources:
 
@@ -110,7 +110,7 @@ onellm recover deployment 42
 onellm recover deployment 42 --retry
 ```
 
-Retry is the default recovery action. The CLI also supports `--success`, `--failure`, and `--delete-db`; choose one action. Database-only deletion leaves Kubernetes resources untouched. See [Recovering a Model Deployment]({{% relref "platform_services/onellm/management/model_deployment_lifecycle_management.md#recovering-a-model-deployment" %}}) for the action semantics.
+Retry is the default recovery action. The CLI also supports `--success`, `--failure`, and `--delete-db`; choose one action. Database-only deletion leaves Kubernetes resources untouched. See [Recovering a Model Deployment]({{% relref "platform_services/onellm/management/model_deployments_management.md#recovering-a-model-deployment" %}}) for the action semantics.
 
 Delete a Model Deployment, then remove its Model registration when no longer needed:
 
@@ -119,7 +119,7 @@ onellm delete deployment 42
 onellm delete model 12
 ```
 
-Wait for deployment cleanup to complete before removing its Model registration or Cluster. See [Deleting a Model Deployment]({{% relref "platform_services/onellm/management/model_deployment_lifecycle_management.md#deleting-a-model-deployment" %}}).
+Wait for deployment cleanup to complete before removing its Model registration or Cluster. See [Deleting a Model Deployment]({{% relref "platform_services/onellm/management/model_deployments_management.md#deleting-a-model-deployment" %}}).
 
 Administrative resource operations:
 
