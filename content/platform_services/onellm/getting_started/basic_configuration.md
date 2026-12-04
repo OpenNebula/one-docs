@@ -176,11 +176,11 @@ From **Kubernetes -> K8S Clusters**, open the target K8s Cluster. Select the **A
           pathDark="/images/onellm/dark/cluster_applications.png"
 alt="OneKS Cluster Applications tab and Install Application action" align="center" width="90%" mb="20px" >}}
 
-The application installation wizard guides you through the required configuration steps. In **Application**, select **OneLLM Ready v0.1.0** from the catalog:
+The application installation wizard guides you through the required configuration steps. In **Application**, select **OneLLM Ready** from the catalog:
 
 {{< image path="/images/onellm/light/install_application_select.png"
           pathDark="/images/onellm/dark/install_application_select.png"
-alt="OneLLM Ready v0.1.0 selected in the application catalog" align="center" width="90%" mb="20px" >}}
+alt="OneLLM Ready selected in the application catalog" align="center" width="90%" mb="20px" >}}
 
 In **Configuration**, keep **onellm-ready** as the release name, **kserve** as the target namespace, and namespace creation enabled:
 
@@ -212,8 +212,8 @@ Starting from a OneKS Cluster with ready OneLLM Workers, find its ID with `oneks
 
 ```shell
 oneks install app 159f4bdb-b793-45f0-8fa1-6ef99fa40742 --cluster-id 7
-Application: OneLLM Ready v0.2.0
-Version:     v0.20.0
+Application: OneLLM Ready
+Version:     v0.2.0
 Cluster:     7
 
 There are some parameters that require user input.
