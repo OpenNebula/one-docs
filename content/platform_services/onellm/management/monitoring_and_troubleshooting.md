@@ -50,7 +50,7 @@ Model Deployment lifecycle diagram to be added: creation, readiness, runtime fai
 
 The monitor must remain able to reach the OneKS service throughout deployment and deletion. A Kubernetes workload may be ready while OneLLM is still waiting for its event. Check both layers before making a manual recovery decision.
 
-See [Model Deployment Lifecycle Management]({{% relref "platform_services/onellm/management/model_deployment_lifecycle_management.md#recover-a-deployment" %}}) for recovery actions and their effects.
+See [Model Deployment Lifecycle Management]({{% relref "platform_services/onellm/management/model_deployment_lifecycle_management.md#recovering-a-model-deployment" %}}) for recovery actions and their effects.
 
 ## Inspect Status and Lifecycle Logs
 
@@ -140,7 +140,7 @@ For startup failures, configuration loading errors, or failures affecting severa
 
 Check the source repository and revision, the Front-end's access to Hugging Face, and any required token or gated-repository approval. Registration resolves model metadata from the Front-end before storing the Model. Worker connectivity is a separate requirement used later when downloading the files.
 
-A successful registration does not establish runtime compatibility or sufficient worker capacity. See [Model Sources]({{% relref "platform_services/onellm/management/models_management.md#model-sources" %}}).
+A successful registration does not establish runtime compatibility or sufficient worker capacity. See [Model Sources]({{% relref "platform_services/onellm/references/model_sources.md" %}}) and [Deployment Engines]({{% relref "platform_services/onellm/references/deployment_engines.md" %}}).
 
 ## Cluster Is Missing or Rejected
 
@@ -205,6 +205,6 @@ Check gateway readiness, route status, name resolution when applicable, and rout
 
 Keep the OneKS monitor and serving controllers available until cleanup completes. Check whether `onellm-<DEPLOYMENT_ID>` still exists and whether it has a deletion timestamp or pending finalizers. Inspect its events and the service logs before retrying.
 
-Do not remove the shared OneLLM application or Cluster before deleting the deployments that use them. A custom manifest must retain the managed serving identity and monitoring metadata described in [Customizing Model Deployments]({{% relref "platform_services/onellm/references/customizing_model_deployments.md#preserve-managed-identities" %}}).
+Do not remove the shared OneLLM application or Cluster before deleting the deployments that use them. A custom manifest must retain the managed serving identity and monitoring metadata described in [Customizing Deployments]({{% relref "platform_services/onellm/references/customizing_model_deployments.md#preserve-managed-identities" %}}).
 
-After resolving the cause, use [Recover a Deployment]({{% relref "platform_services/onellm/management/model_deployment_lifecycle_management.md#recover-a-deployment" %}}). Database-only recovery removes the management record and leaves Kubernetes resources untouched; it does not complete serving-resource cleanup.
+After resolving the cause, use [Recovering a Model Deployment]({{% relref "platform_services/onellm/management/model_deployment_lifecycle_management.md#recovering-a-model-deployment" %}}). Database-only recovery removes the management record and leaves Kubernetes resources untouched; it does not complete serving-resource cleanup.

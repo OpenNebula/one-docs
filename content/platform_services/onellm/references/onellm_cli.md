@@ -60,7 +60,7 @@ onellm create model
 onellm create deployment --wait
 ```
 
-Alternatively, pass a JSON document through `--file` using the request fields described in the [OneKS REST API Reference]({{% relref "platform_services/oneks/references/oneks_api.md" %}}). See [Models Management]({{% relref "platform_services/onellm/management/models_management.md" %}}) and [Create a Deployment]({{% relref "platform_services/onellm/management/model_deployment_lifecycle_management.md#create-a-deployment" %}}) for the interactive forms.
+Alternatively, pass a JSON document through `--file` using the request fields described in the [OneKS REST API Reference]({{% relref "platform_services/oneks/references/oneks_api.md" %}}). See [Models Management]({{% relref "platform_services/onellm/management/models_management.md" %}}) and [Create a Model Deployment]({{% relref "platform_services/onellm/management/model_deployment_lifecycle_management.md#create-a-model-deployment" %}}) for the interactive forms.
 
 List and inspect resources:
 
@@ -77,7 +77,7 @@ Prepare a deployment document by completing the interactive form without creatin
 onellm create deployment --dry --output prepared-deployment.yaml
 ```
 
-See [Customizing Model Deployments]({{% relref "platform_services/onellm/references/customizing_model_deployments.md" %}}) for editing and submitting the generated YAML. `--output` requires `--dry`, and `--dry` cannot be combined with `--wait`. Alternatively, pass the structured settings as JSON through `--file`, following the request fields in the [OneKS REST API Reference]({{% relref "platform_services/oneks/references/oneks_api.md" %}}), and supply the Kubernetes YAML through `--manifest`.
+See [Customizing Deployments]({{% relref "platform_services/onellm/references/customizing_model_deployments.md" %}}) for editing and submitting the generated YAML. `--output` requires `--dry`, and `--dry` cannot be combined with `--wait`. Alternatively, pass the structured settings as JSON through `--file`, following the request fields in the [OneKS REST API Reference]({{% relref "platform_services/oneks/references/oneks_api.md" %}}), and supply the Kubernetes YAML through `--manifest`.
 
 Export the saved manifest:
 
@@ -110,7 +110,7 @@ onellm recover deployment 42
 onellm recover deployment 42 --retry
 ```
 
-Retry is the default recovery action. The CLI also supports `--success`, `--failure`, and `--delete-db`; choose one action. Database-only deletion leaves Kubernetes resources untouched. See [Recover a Deployment]({{% relref "platform_services/onellm/management/model_deployment_lifecycle_management.md#recover-a-deployment" %}}) for the action semantics.
+Retry is the default recovery action. The CLI also supports `--success`, `--failure`, and `--delete-db`; choose one action. Database-only deletion leaves Kubernetes resources untouched. See [Recovering a Model Deployment]({{% relref "platform_services/onellm/management/model_deployment_lifecycle_management.md#recovering-a-model-deployment" %}}) for the action semantics.
 
 Delete a Model Deployment, then remove its Model registration when no longer needed:
 
@@ -119,7 +119,7 @@ onellm delete deployment 42
 onellm delete model 12
 ```
 
-Wait for deployment cleanup to complete before removing its Model registration or Cluster. See [Delete a Deployment]({{% relref "platform_services/onellm/management/model_deployment_lifecycle_management.md#delete-a-deployment" %}}).
+Wait for deployment cleanup to complete before removing its Model registration or Cluster. See [Deleting a Model Deployment]({{% relref "platform_services/onellm/management/model_deployment_lifecycle_management.md#deleting-a-model-deployment" %}}).
 
 Administrative resource operations:
 

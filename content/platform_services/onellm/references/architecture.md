@@ -4,7 +4,7 @@ linkTitle: "Service Architecture"
 date: "2026-12-03"
 description:
 type: docs
-weight: 4
+weight: 7
 ---
 
 OneLLM adds model registration and inference deployment management to the OneKS service. Users manage Models and Model Deployments through Sunstone, the `onellm` CLI, or the shared REST API. OneKS supplies the Kubernetes infrastructure on which these inference workloads run.
@@ -25,7 +25,7 @@ The shared service authenticates OpenNebula users and stores Models and Model De
 | Inference engine | Supplies the runtime image, command, arguments, and environment that load the Model and serve requests. |
 | OneKS Cluster monitor | Reports readiness, runtime failures, and deletion progress to the shared service. |
 
-The supplied implementations are **Hugging Face** for model sources, **KServe** for orchestration, and **vLLM** for inference. Registering a Model contacts the source for metadata; it does not deploy a runtime or download model files to workers.
+The supplied implementations are [Hugging Face]({{% relref "platform_services/onellm/references/model_sources.md#hugging-face" %}}) for model sources, [KServe]({{% relref "platform_services/onellm/references/deployment_orchestrators.md#kserve" %}}) for orchestration, and [vLLM]({{% relref "platform_services/onellm/references/deployment_engines.md#vllm" %}}) for inference. Registering a Model contacts the source for metadata; it does not deploy a runtime or download model files to workers.
 
 ## Deployed Infrastructure Architecture
 

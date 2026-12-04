@@ -101,4 +101,4 @@ Make sure the inference URL is reachable from the machine or application you wil
 
 After completing this guide, use [Models Management]({{% relref "platform_services/onellm/management/models_management.md" %}}) to manage and share registered Models, and [Model Deployment Lifecycle Management]({{% relref "platform_services/onellm/management/model_deployment_lifecycle_management.md" %}}) to manage access, recover operations, or delete deployments.
 
-For deployment settings beyond the standard form, see [Customizing Model Deployments]({{% relref "platform_services/onellm/references/customizing_model_deployments.md" %}}).
+For deployment settings beyond the standard form, see [Customizing Deployments]({{% relref "platform_services/onellm/references/customizing_model_deployments.md" %}}).

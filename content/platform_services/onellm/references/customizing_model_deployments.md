@@ -1,11 +1,11 @@
 ---
-title: "Customizing Model Deployments"
-linkTitle: "Customizing Model Deployments"
+title: "Customizing Deployments"
+linkTitle: "Customizing Deployments"
 date: "2026-12-01"
 description:
 type: docs
 aliases: ["/platform_services/onellm/advanced_configuration/"]
-weight: 3
+weight: 6
 ---
 
 Use advanced configuration when you need Kubernetes settings beyond the standard deployment form. Start with the generated manifest so that the custom workload retains the identities and integrations OneLLM needs to manage it.
@@ -147,7 +147,7 @@ env:
 
 This is an excerpt to merge into the generated container configuration. Preserve its other environment entries, command, arguments, and model/cache integration. Review any new runtime arguments together with the generated command, since that command starts `vllm serve` and handles the runtime TLS settings.
 
-For GPU memory utilization, prefer the supported `engine.gpu_memory_utilization` field described in [vLLM]({{% relref "platform_services/onellm/management/model_deployment_lifecycle_management.md#vllm" %}}) when generating the manifest. Replacing the complete YAML is useful for settings outside the standard form, but also makes the supplied workload configuration your responsibility.
+For GPU memory utilization, prefer the supported `engine.gpu_memory_utilization` field described in [Deployment Engines]({{% relref "platform_services/onellm/references/deployment_engines.md#vllm" %}}) when generating the manifest. Replacing the complete YAML is useful for settings outside the standard form, but also makes the supplied workload configuration your responsibility.
 
 ## Validation and Preview Limits
 
