@@ -108,6 +108,7 @@ The following issues are fixed in OpenNebula 7.6:
 * Represent the connected OpenNebula Zone as the oVirt datacenter instead of reporting each Cluster as a separate datacenter [#8323](https://github.com/OpenNebula/one/issues/8323).
 * Retry KVM disk-detach verification while libvirt completes asynchronous unplugging, avoiding false detach failures [#8325](https://github.com/OpenNebula/one/issues/8325).
 * Fix KVM host memory exhaustion caused by duplicate TProxy daemons during repeated VM lifecycle operations [#8328](https://github.com/OpenNebula/one/issues/8328).
+* Fix OneKS cluster creation failures when images owned by other users share the same router or node image names [#8255](https://github.com/OpenNebula/one/issues/8255).
 
 ### OneSwap
 
