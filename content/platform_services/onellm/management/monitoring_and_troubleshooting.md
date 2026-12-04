@@ -4,7 +4,7 @@ linkTitle: "Monitoring and Troubleshooting"
 date: "2026-12-03"
 description:
 type: docs
-weight: 3
+weight: 4
 ---
 
 OneLLM follows Model Deployment progress through lifecycle operations and events from the OneKS Cluster monitor. Use the deployment state, recorded error, and lifecycle logs together with Kubernetes resource status to diagnose a failed or stalled deployment.
@@ -188,7 +188,7 @@ KUBECONFIG=./kubeconfig kubectl -n onellm-system get localmodelnamespacecaches
 KUBECONFIG=./kubeconfig kubectl -n kserve-localmodel-jobs get jobs,pods
 ```
 
-Select the affected cache or downloader Pod and inspect its description, events, and logs. See [Shared Model Caches]({{% relref "platform_services/onellm/references/customizing_model_deployments.md#shared-model-caches" %}}) for cache lifetime and credential handling.
+Select the affected cache or downloader Pod and inspect its description, events, and logs. See [Shared Model Caches]({{% relref "platform_services/onellm/management/customizing_model_deployments.md#shared-model-caches" %}}) for cache lifetime and credential handling.
 
 ## Inference URL Is Unreachable
 
@@ -205,6 +205,6 @@ Check gateway readiness, route status, name resolution when applicable, and rout
 
 Keep the OneKS monitor and serving controllers available until cleanup completes. Check whether `onellm-<DEPLOYMENT_ID>` still exists and whether it has a deletion timestamp or pending finalizers. Inspect its events and the service logs before retrying.
 
-Do not remove the shared OneLLM application or Cluster before deleting the deployments that use them. A custom manifest must retain the managed serving identity and monitoring metadata described in [Customizing Deployments]({{% relref "platform_services/onellm/references/customizing_model_deployments.md#preserve-managed-identities" %}}).
+Do not remove the shared OneLLM application or Cluster before deleting the deployments that use them. A custom manifest must retain the managed serving identity and monitoring metadata described in [Customizing Deployments]({{% relref "platform_services/onellm/management/customizing_model_deployments.md#preserve-managed-identities" %}}).
 
 After resolving the cause, use [Recovering a Model Deployment]({{% relref "platform_services/onellm/management/model_deployments_management.md#recovering-a-model-deployment" %}}). Database-only recovery removes the management record and leaves Kubernetes resources untouched; it does not complete serving-resource cleanup.

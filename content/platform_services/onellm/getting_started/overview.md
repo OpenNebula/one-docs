@@ -22,7 +22,7 @@ After completing the introductory documentation, use the following guides and re
 * [Models Management]({{% relref "platform_services/onellm/management/models_management.md" %}}).
 * [Model Deployments Management]({{% relref "platform_services/onellm/management/model_deployments_management.md" %}}).
 * [Monitoring and Troubleshooting]({{% relref "platform_services/onellm/management/monitoring_and_troubleshooting.md" %}}).
-* [Configuration]({{% relref "platform_services/oneks/management/configuration.md" %}}) and [Customizing Deployments]({{% relref "platform_services/onellm/references/customizing_model_deployments.md" %}}).
+* [Configuration]({{% relref "platform_services/oneks/management/configuration.md" %}}) and [Customizing Deployments]({{% relref "platform_services/onellm/management/customizing_model_deployments.md" %}}).
 * [OneLLM CLI]({{% relref "platform_services/onellm/references/onellm_cli.md" %}}) and [OneLLM REST API]({{% relref "platform_services/oneks/references/oneks_api.md" %}}).
 
 ## Models and Model Deployments
@@ -109,7 +109,7 @@ When a Model Deployment is created with the KServe orchestrator, OneLLM prepares
 
 KServe reconciles these resources to prepare the model cache and start the inference workload on eligible workers. The workload runs the selected inference engine in Kubernetes Pods, while model download jobs populate the cache. The engine loads the cached model from `/mnt/models`, and inference requests reach the workload through the shared gateway.
 
-Source credentials are managed separately from the serving manifest. An existing cache and its credential resources are reused rather than overwritten by each new deployment. See [Shared Model Caches]({{% relref "platform_services/onellm/references/customizing_model_deployments.md#shared-model-caches" %}}) for cache lifetime and credential handling.
+Source credentials are managed separately from the serving manifest. An existing cache and its credential resources are reused rather than overwritten by each new deployment. See [Shared Model Caches]({{% relref "platform_services/onellm/management/customizing_model_deployments.md#shared-model-caches" %}}) for cache lifetime and credential handling.
 
 ### Resource Cleanup
 

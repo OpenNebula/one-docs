@@ -4,8 +4,10 @@ linkTitle: "Customizing Deployments"
 date: "2026-12-01"
 description:
 type: docs
-aliases: ["/platform_services/onellm/advanced_configuration/"]
-weight: 5
+aliases:
+  - "/platform_services/onellm/advanced_configuration/"
+  - "/platform_services/onellm/references/customizing_model_deployments/"
+weight: 3
 ---
 
 OneLLM generates a Kubernetes manifest from the selected Model, orchestrator, inference engine, and resource settings. Edit the generated YAML during creation to customize Model Deployment settings beyond the options available in the standard form.

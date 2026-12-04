@@ -36,7 +36,7 @@ In **Configuration**, select the prepared **K8s Cluster** and set the deployment
           pathDark="/images/onellm/dark/create_deployment_configuration.png"
 alt="Deployment configuration with the target Cluster, CPU, memory, GPU, and engine settings" align="center" width="90%" mb="20px" >}}
 
-In **Advanced Configuration**, leave **Enable advanced YAML configuration** disabled to use the generated manifest. For custom YAML edits before creation, follow [Customizing Deployments]({{% relref "platform_services/onellm/references/customizing_model_deployments.md" %}}):
+In **Advanced Configuration**, leave **Enable advanced YAML configuration** disabled to use the generated manifest. For custom YAML edits before creation, follow [Customizing Deployments]({{% relref "platform_services/onellm/management/customizing_model_deployments.md" %}}):
 
 {{< image path="/images/onellm/light/create_deployment_advanced.png"
           pathDark="/images/onellm/dark/create_deployment_advanced.png"
@@ -92,7 +92,7 @@ Edit the generated YAML for advanced or custom configuration? [y/N] n
 ID: 48
 ```
 
-Press Enter to leave the optional GPU memory utilization setting empty. Answer `n` to use the generated YAML. For custom edits, see [Customizing Deployments]({{% relref "platform_services/onellm/references/customizing_model_deployments.md" %}}).
+Press Enter to leave the optional GPU memory utilization setting empty. Answer `n` to use the generated YAML. For custom edits, see [Customizing Deployments]({{% relref "platform_services/onellm/management/customizing_model_deployments.md" %}}).
 
 The returned ID, `48` in this example, identifies the new Model Deployment. Add `--wait` to follow lifecycle logs after creation, or inspect its state with `onellm show deployment 48`.
 
@@ -134,7 +134,7 @@ curl -u "$(cat /var/lib/one/.one/one_auth)" \
 
 Creation returns `201 Created` with the new deployment ID and starts an asynchronous operation. Use that ID to inspect the deployment and wait for `RUNNING` before accessing its inference URL.
 
-Omit `manifest` to use the generated Kubernetes YAML. For custom manifests, see [Customizing Deployments]({{% relref "platform_services/onellm/references/customizing_model_deployments.md" %}}). For further details about the API, see the [OneKS REST API Reference]({{% relref "platform_services/oneks/references/oneks_api.md" %}}).
+Omit `manifest` to use the generated Kubernetes YAML. For custom manifests, see [Customizing Deployments]({{% relref "platform_services/onellm/management/customizing_model_deployments.md" %}}). For further details about the API, see the [OneKS REST API Reference]({{% relref "platform_services/oneks/references/oneks_api.md" %}}).
 {{% /tab %}}
 
 {{< /tabpane >}}

@@ -77,7 +77,7 @@ Prepare a deployment document by completing the interactive form without creatin
 onellm create deployment --dry --output prepared-deployment.yaml
 ```
 
-See [Customizing Deployments]({{% relref "platform_services/onellm/references/customizing_model_deployments.md" %}}) for editing and submitting the generated YAML. `--output` requires `--dry`, and `--dry` cannot be combined with `--wait`. Alternatively, pass the structured settings as JSON through `--file`, following the request fields in the [OneKS REST API Reference]({{% relref "platform_services/oneks/references/oneks_api.md" %}}), and supply the Kubernetes YAML through `--manifest`.
+See [Customizing Deployments]({{% relref "platform_services/onellm/management/customizing_model_deployments.md" %}}) for editing and submitting the generated YAML. `--output` requires `--dry`, and `--dry` cannot be combined with `--wait`. Alternatively, pass the structured settings as JSON through `--file`, following the request fields in the [OneKS REST API Reference]({{% relref "platform_services/oneks/references/oneks_api.md" %}}), and supply the Kubernetes YAML through `--manifest`.
 
 Export the saved manifest:
 
