@@ -12,7 +12,7 @@ Before users create Model Deployments, prepare a OneKS Kubernetes Cluster with m
 
 ## Prepare a Kubernetes Cluster with OneKS
 
-Complete the [OneKS Basic Configuration]({{% relref "platform_services/oneks/getting_started/basic_configuration.md" %}}), including OneGate, networking, the OneKS service, and user permissions. Follow the [Managed Kubernetes Quick Start]({{% relref "platform_services/oneks/getting_started/quick_start.md" %}}) to create and access a Kubernetes Cluster.
+Complete the [OneKS Basic Configuration]({{% relref "platform_services/oneks/getting_started/basic_configuration.md" %}}), then follow the [Managed Kubernetes Quick Start]({{% relref "platform_services/oneks/getting_started/quick_start.md" %}}) to create and access a Kubernetes Cluster.
 
 The target Cluster must:
 
@@ -154,7 +154,7 @@ For further details about the API, see the [OneKS REST API Reference]({{% relref
 
 For GPU inference, the administrator must also expose suitable NVIDIA GPUs to the worker VMs and make them available as Kubernetes GPU resources. Selecting a worker flavour does not assign a physical GPU. See [NVIDIA GPU Passthrough]({{% relref "product/cluster_configuration/pci_passthrough_sriov/nvidia_gpu_passthrough.md" %}}) for infrastructure preparation.
 
-## Install OneLLM Ready
+## Install OneLLM Ready Application
 
 Install [**OneLLM Ready**]({{% relref "platform_services/oneks/catalog/onellm_ready.md" %}}) on the target OneKS Cluster after the OneLLM Workers are ready. The application prepares the shared services used by Model Deployments, including model caching and inference routing.
 

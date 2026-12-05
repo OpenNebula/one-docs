@@ -59,9 +59,9 @@ Model registration and deployment are separate operations. Register a Model once
 
 OneLLM deploys your model on a OneKS cluster and manages its lifecycle. Once the deployment is ready, your application sends inference requests directly to its endpoint.
 
-{{< alert title="Diagram placeholder" type="info" >}}
-OneLLM inference diagram to be added.
-{{< /alert >}}
+{{< image path="/images/onellm/diagrams/how_inference_works.png"
+          alt="How OneLLM deploys models and routes client inference requests to the inference engine on a OneKS Kubernetes Cluster"
+          align="center" width="100%" mb="20px" border="false" roundBorder="false" shadow="false" >}}
 
 OneLLM uses the following components:
 
@@ -109,7 +109,7 @@ When a Model Deployment is created with the KServe orchestrator, OneLLM prepares
 
 KServe reconciles these resources to prepare the model cache and start the inference workload on eligible workers. The workload runs the selected inference engine in Kubernetes Pods, while model download jobs populate the cache. The engine loads the cached model from `/mnt/models`, and inference requests reach the workload through the shared gateway.
 
-Source credentials are managed separately from the serving manifest. An existing cache and its credential resources are reused rather than overwritten by each new deployment. See [Shared Model Caches]({{% relref "platform_services/onellm/management/customizing_model_deployments.md#shared-model-caches" %}}) for cache lifetime and credential handling.
+Source credentials are managed separately from the serving manifest. An existing cache and its credential resources are reused rather than overwritten by each new deployment. See [Shared Model Caches]({{% relref "platform_services/onellm/references/deployment_orchestrators.md#shared-model-caches" %}}) for cache lifetime and credential handling.
 
 ### Resource Cleanup
 

@@ -244,7 +244,7 @@ For further details about the API, see the [OneKS REST API Reference]({{% relref
 
 ## Deleting a Model
 
-Delete Model Deployments that still need the Model before removing its registration: deployment and retry operations retrieve the registered source. Deleting a Model registration does not delete a Kubernetes serving workload or clear its cached files.
+Deleting a Model removes its registration from OpenNebula.
 
 {{< tabpane text=true right=false >}}
 {{% tab header="**Interfaces**:" disabled=true /%}}

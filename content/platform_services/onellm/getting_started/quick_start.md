@@ -16,30 +16,32 @@ Quick-start workflow:
 * **Create a Model Deployment**: Select the Model, target Cluster, and inference resources.
 * **Wait for the Deployment**: Follow progress until the deployment reaches `RUNNING`.
 * **Retrieve the Inference URL**: Open the deployment details and copy its endpoint for use by an inference client.
+* **Send an Inference Request**: Send a short prompt and check the Model's response.
 
 {{< alert title="Important" type="warning" >}}
 Before beginning, complete [Basic Configuration]({{% relref "platform_services/onellm/getting_started/basic_configuration.md" %}}) to prepare your OneKS Cluster. The following steps assume that this environment is ready and accessible from Sunstone.
 {{< /alert >}}
 
-{{< alert title="Note" type="info" >}}
-The Front-end needs network access to the selected model source for registration. Cluster workers need access to the model source and container registries to download model files and runtime images.
-{{< /alert >}}
-
 ## Register a Model
 
-From the left-hand navigation menu in Sunstone, go to **OneLLM -> Models** and select **Create Model**.
+From the left-hand navigation menu in Sunstone, go to **OneLLM -> Models** and click **Create Model**:
 
-{{< alert title="Sunstone screenshot placeholder" type="info" >}}
-OneLLM Models list with the Create Model action.
-{{< /alert >}}
+{{< image path="/images/onellm/light/quick_start_models_list.png"
+          pathDark="/images/onellm/dark/quick_start_models_list.png"
+alt="Empty OneLLM Models list with the Create Model action" align="center" width="90%" mb="20px" >}}
 
-This guide uses [SmolLM2-135M-Instruct](https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct), a compact public model with 135 million parameters, available from Hugging Face. Enter `smollm2-135m-instruct` as the Model name and select **Hugging Face** as the source. Publisher and description are optional.
+This guide uses **SmolLM2-135M-Instruct**, a compact public model with 135 million parameters, available from [Hugging Face]({{% relref "platform_services/onellm/references/model_sources.md#hugging-face" %}}). In **General**, complete the fields as shown below:
 
-{{< alert title="Sunstone screenshot placeholder" type="info" >}}
-Create Model wizard showing the name, publisher, description, and source selection.
-{{< /alert >}}
+* **Name**: `smollm2-135m-instruct`.
+* **Publisher** (optional): `HuggingFaceTB`.
+* **Description** (optional): `A lightweight and instruction-tuned model with 135M parameters.`
+* **Source**: **Huggingface**.
 
-Complete the source settings with these values:
+{{< image path="/images/onellm/light/quick_start_create_model_general.png"
+          pathDark="/images/onellm/dark/quick_start_create_model_general.png"
+alt="Create Model General step with the SmolLM2 name, publisher, description, and Huggingface source" align="center" width="90%" mb="20px" >}}
+
+Click **Next** to open **Source Configuration**, then complete the source settings:
 
 * **Model Repository**: `HuggingFaceTB/SmolLM2-135M-Instruct`.
 * **Repository Revision**: `main`.
@@ -47,66 +49,117 @@ Complete the source settings with these values:
 
 OneLLM resolves `main` to a specific commit when registering the Model. Ensure that the target workers have sufficient memory and cache storage for the deployment.
 
-{{< alert title="Sunstone screenshot placeholder" type="info" >}}
-Hugging Face source fields with repository HuggingFaceTB/SmolLM2-135M-Instruct, revision main, and an empty access token.
-{{< /alert >}}
+{{< image path="/images/onellm/light/quick_start_create_model_source.png"
+          pathDark="/images/onellm/dark/quick_start_create_model_source.png"
+alt="Source Configuration with HuggingFaceTB/SmolLM2-135M-Instruct, revision main, and an empty Access Token" align="center" width="90%" mb="20px" >}}
 
-Submit the form. OneLLM resolves the source metadata and creates the Model registration. Open the new Model to inspect its resolved revision and size.
+Click **Finish** to register the Model. OneLLM resolves the source metadata and creates the registration. Open the new Model's **Info** tab to inspect its resolved **Revision** and **Size**. The screenshots show Model ID `49`; the assigned ID may differ in another environment:
 
-{{< alert title="Sunstone screenshot placeholder" type="info" >}}
-Registered Model details showing its source, resolved revision, and size.
-{{< /alert >}}
+{{< image path="/images/onellm/light/quick_start_model_info.png"
+          pathDark="/images/onellm/dark/quick_start_model_info.png"
+alt="Registered smollm2-135m-instruct Model with ID 49, resolved revision, and size" align="center" width="90%" mb="20px" >}}
 
 Registration makes the Model available for deployment. The model files are downloaded to the Cluster when needed for inference. The registered revision is fixed to the resolved commit; later changes to the source branch do not change this Model.
 
 ## Create a Model Deployment
 
-Go to **OneLLM -> Deployments** and select **Create Deployment**.
+Go to **OneLLM -> Deployments** and click **Create Deployment**:
 
-The wizard guides you through the deployment settings:
+{{< image path="/images/onellm/light/quick_start_deployments_list.png"
+          pathDark="/images/onellm/dark/quick_start_deployments_list.png"
+alt="Empty OneLLM Deployments list with the Create Deployment action" align="center" width="90%" mb="20px" >}}
 
-* **General**: Deployment name, optional description, registered Model, inference engine, and orchestrator.
-* **Configuration**: Target Kubernetes Cluster and CPU, memory, and GPU resources.
-* **Advanced Configuration**: Optional editing of the generated Kubernetes manifest. Keep this disabled for the Quick Start.
+The wizard guides you through the deployment settings. In **General**, complete the fields as follows:
 
-In **General**, enter a deployment name and select the Model you registered. Choose **vLLM** as the inference engine and **KServe** as the orchestrator.
+* **Name**: `smollm2-135m-demo`.
+* **Description** (optional): Leave empty.
+* **Model**: Select the registered **smollm2-135m-instruct** Model.
+* **Engine**: **vllm**.
+* **Orchestrator**: **kserve**.
 
-{{< alert title="Sunstone screenshot placeholder" type="info" >}}
-Create Deployment General step with the registered Model, vLLM engine, and KServe orchestrator selected.
-{{< /alert >}}
+Once completed, click **Next**:
 
-In **Configuration**, select the prepared OneKS Cluster and set CPU and memory resources. Set GPU to `0` to run this example without a GPU.
+{{< image path="/images/onellm/light/quick_start_create_deployment_general.png"
+          pathDark="/images/onellm/dark/quick_start_create_deployment_general.png"
+alt="Create Deployment General step with smollm2-135m-demo, Model 49, vllm, and kserve" align="center" width="90%" mb="20px" >}}
 
-{{< alert title="Sunstone screenshot placeholder" type="info" >}}
-Create Deployment Configuration step showing the Cluster selector and CPU, memory, and GPU fields.
-{{< /alert >}}
+In **Configuration**, complete the fields as follows:
 
-Keep advanced YAML configuration disabled and submit the form to start deployment.
+* **K8s Cluster**: Select the Cluster prepared in [Basic Configuration]({{% relref "platform_services/onellm/getting_started/basic_configuration.md" %}}). The screenshots use **example-ks-cluster**, with ID `20`.
+* **Deployment Capacity**:
+  * **CPU**: `2`.
+  * **Memory**: `8`, with **GB** selected as the unit.
+  * **GPU**: `0`, to run this example without a GPU.
+
+Leave the optional **GPU Memory Utilization** field empty, then click **Next**:
+
+{{< image path="/images/onellm/light/quick_start_create_deployment_configuration.png"
+          pathDark="/images/onellm/dark/quick_start_create_deployment_configuration.png"
+alt="Deployment Configuration with example-ks-cluster, 2 CPUs, 8 GB of memory, and 0 GPUs" align="center" width="90%" mb="20px" >}}
+
+In **Advanced Configuration**, leave **Enable advanced YAML configuration** disabled to use the generated manifest. Click **Finish** to start deployment:
+
+{{< image path="/images/onellm/light/quick_start_create_deployment_advanced.png"
+          pathDark="/images/onellm/dark/quick_start_create_deployment_advanced.png"
+alt="Advanced Configuration with advanced YAML editing disabled and the Finish action" align="center" width="90%" mb="20px" >}}
 
 ## Wait for the Deployment
 
-Follow progress in the deployment's **Logs** view. The deployment enters `DEPLOYING` while OneLLM prepares the serving resources and waits for inference readiness. The first deployment of a Model may also need to download model files and the runtime image.
+After submission, Sunstone opens the **Deployment Logs** view for **smollm2-135m-demo**. The deployment enters `DEPLOYING` while OneLLM prepares the serving resources and waits for inference readiness. The first deployment of a Model may also need to download model files and the runtime image.
 
-{{< alert title="Sunstone screenshot placeholder" type="info" >}}
-Deployment Logs view showing provisioning progress while the deployment is in DEPLOYING state.
-{{< /alert >}}
+{{< image path="/images/onellm/light/quick_start_create_deployment_logs.png"
+          pathDark="/images/onellm/dark/quick_start_create_deployment_logs.png"
+alt="Deployment Logs view showing provisioning and inference readiness for smollm2-135m-demo" align="center" width="90%" mb="20px" >}}
 
-Wait until the deployment reaches `RUNNING`. For the state descriptions and diagnostic steps, see [Monitoring and Troubleshooting]({{% relref "platform_services/onellm/management/monitoring_and_troubleshooting.md" %}}).
+Wait until the deployment reaches `RUNNING`. **Run in background** returns to the deployments list while creation continues. After completion, click **Close**.
 
 ## Retrieve the Inference URL
 
-Open the running deployment in **OneLLM -> Deployments**. Its details show the selected Model and Cluster, resource settings, lifecycle state, and inference URL.
+Open the running **smollm2-135m-demo** deployment in **OneLLM -> Deployments**. In the **Info** tab, locate **Endpoint** in the **Information** panel. The screenshots show deployment ID `50`:
 
-{{< alert title="Sunstone screenshot placeholder" type="info" >}}
-Deployment details in RUNNING state with the inference URL visible.
-{{< /alert >}}
+{{< image path="/images/onellm/light/quick_start_deployment_info.png"
+          pathDark="/images/onellm/dark/quick_start_deployment_info.png"
+alt="Running smollm2-135m-demo deployment with ID 50 and the inference Endpoint copy action" align="center" width="90%" mb="20px" >}}
 
-Copy the inference URL and use it in your inference client. The generated runtime serves the Model as `onellm-<DEPLOYMENT_ID>`; the Model and deployment display names are independent of this serving name.
+Use the copy icon next to **Endpoint** to copy the inference URL for an inference client. The generated runtime serves the Model as `onellm-<DEPLOYMENT_ID>`, which is `onellm-50` in this example. The Model and deployment display names are independent of this serving name.
 
 Make sure the inference URL is reachable from the machine or application you will use to send requests to the Model.
 
+## Send an Inference Request
+
+The vLLM runtime used in this example provides an [OpenAI-compatible chat API](https://docs.vllm.ai/en/v0.30.0/serving/online_serving/openai_compatible_server/). From a machine with access to the inference endpoint, send a simple prompt using `curl`.
+
+Replace `<ENDPOINT_URL>` with the URL copied from **Endpoint**, including any path it contains. The `model` value below identifies deployment `50` in the KServe gateway; replace `50` with the actual deployment ID if it differs:
+
+```shell
+INFERENCE_URL="<ENDPOINT_URL>"
+
+curl --fail-with-body --silent --show-error \
+  "${INFERENCE_URL%/}/v1/chat/completions" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "publishers/onellm-system/models/onellm-50",
+    "messages": [
+      {"role": "user", "content": "What is 2 + 2?"}
+    ],
+    "max_tokens": 32,
+    "temperature": 0
+  }'
+```
+
+The response is a JSON document containing the generated answer in `choices[0].message.content`, for example `"2 + 2 = 4."`. The exact wording may vary. Receiving an answer confirms that the client can reach the serving workload and the Model can process inference requests.
+
 ## Next Steps
 
-After completing this guide, use [Models Management]({{% relref "platform_services/onellm/management/models_management.md" %}}) to manage and share registered Models, and [Model Deployments Management]({{% relref "platform_services/onellm/management/model_deployments_management.md" %}}) to manage access, recover operations, or delete deployments.
+Once you have completed this quick-start guide, you can move on to deploying Models for real use cases. Next, read the [Service Architecture Guide]({{% relref "platform_services/onellm/references/architecture.md" %}}) to familiarize yourself with the OneLLM components and deployment lifecycle. Then consult the following references for more specific operation details:
 
-For deployment settings beyond the standard form, see [Customizing Deployments]({{% relref "platform_services/onellm/management/customizing_model_deployments.md" %}}).
+* [Models Management]({{% relref "platform_services/onellm/management/models_management.md" %}})
+* [Model Deployments Management]({{% relref "platform_services/onellm/management/model_deployments_management.md" %}})
+* [Customizing Deployments]({{% relref "platform_services/onellm/management/customizing_model_deployments.md" %}})
+* [Monitoring and Troubleshooting]({{% relref "platform_services/onellm/management/monitoring_and_troubleshooting.md" %}})
+* [Configuration]({{% relref "platform_services/oneks/management/configuration.md" %}})
+
+The deployed Model can also be connected to additional tools for managing access or chatting through a web browser. The [OneKS Application Catalog]({{% relref "platform_services/oneks/catalog/_index.md" %}}) includes the following optional applications:
+
+* [**LiteLLM**]({{% relref "platform_services/oneks/catalog/litellm.md" %}}): Adds an LLM gateway and administration interface to manage and route requests to inference endpoints.
+* [**Open WebUI**]({{% relref "platform_services/oneks/catalog/open_webui.md" %}}): Provides a web chat interface that connects to the Model's inference endpoint directly or through LiteLLM.

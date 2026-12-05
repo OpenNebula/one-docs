@@ -57,4 +57,4 @@ KUBECONFIG=./kubeconfig kubectl get localmodelnodegroup onellm-local-model-worke
 
 Keep the application installed while Model Deployments use it. Deleting an individual Model Deployment preserves the shared platform and model cache. Delete those deployments before uninstalling the platform or removing the Cluster.
 
-Some namespace and storage resources are retained by the application hooks. Application removal is not a request to purge every cached model or retained volume. See [Shared Model Caches]({{% relref "platform_services/onellm/management/customizing_model_deployments.md#shared-model-caches" %}}) for cache lifetime and credentials.
+Some namespace and storage resources are retained by the application hooks. Application removal is not a request to purge every cached model or retained volume. See [Shared Model Caches]({{% relref "platform_services/onellm/references/deployment_orchestrators.md#shared-model-caches" %}}) for cache lifetime and credentials.
