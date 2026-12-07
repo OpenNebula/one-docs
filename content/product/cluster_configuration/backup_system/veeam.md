@@ -199,6 +199,8 @@ In the same configuration file, configure the OneBEX port and the port range res
 * `port_min` and `port_max`: Range of available ports reserved for interactive restores.
 * `ports_path`: File where the oVirtAPI Server tracks ports used for interactive restores.
 
+To override backup and restore defaults, see [Tune oVirtAPI Timeouts and Retries (Optional)](#tune-ovirtapi-timeouts-and-retries-optional).
+
 During installation a self-signed certificate is generated at `/etc/one/ovirtapi-ssl.crt` for encryption. You can replace this certificate with your own and change the `cert_path` configuration variable.
 
 The listening addresses, the certificate files, and the number of request threads are set in `/etc/one/ovirtapi-puma.rb`. The default values are suitable for most deployments.
@@ -364,3 +366,23 @@ The oVirtAPI server writes its logs to `/var/log/one/ovirtapi.log` on the server
 Additional logs for interactive backups are available on the hypervisors:
 
 * OneBEX logs: `/var/log/one/onebex.log`
+
+## Tune oVirtAPI Timeouts and Retries (Optional)
+
+To override a default, add the setting as an integer under the existing `app` section in `/etc/one/ovirtapi-server.yml`. oVirtAPI uses the defaults in the table for any settings you omit.
+
+| Setting | Default | Description |
+|---------|---------|-------------|
+| `slow_finalize_warning` | 300 seconds | Interval between log warnings while a restore upload is still finalizing. |
+| `transfer_inactivity_timeout` | 3,600 seconds | Idle time before a transfer expires and time to retain a finished transfer record. Uploads that are finalizing are exempt from expiry. |
+| `onebex_export_timeout` | 30 seconds | Time to wait for the requested disk export to appear in OneBEX. |
+| `onebex_http_open_timeout` | 2 seconds | Time to establish a connection for a OneBEX HTTP request. |
+| `onebex_http_read_timeout` | 5 seconds | Time to wait for data on each read of a OneBEX HTTP response. |
+| `onebex_writer_connect_timeout` | 1 second | Time to connect to the OneBEX restore writer when checking upload readiness or deleting a pending restore disk. |
+| `onebex_writer_close_timeout` | 1 second | Time to wait for the writer to close its connection after receiving the finish message during disk deletion. |
+| `first_disk_setup_timeout` | 210 seconds | Time to wait for the Virtual Machine to reach the powered-off state during first-disk setup. |
+| `disk_delete_unlock_timeout` | 5 seconds | Time allowed for a pending restore image to unlock before oVirtAPI force-deletes it. The timer starts before oVirtAPI attempts to close the writer. |
+| `backup_phase_max_retries` | 30 retries | Number of times oVirtAPI checks an unknown backup phase again, at 5-second intervals. |
+| `backup_id_max_retries` | 15 retries | Number of times oVirtAPI checks the Virtual Machine metadata again for the latest backup ID, at 2-second intervals. |
+
+After saving changes, run `systemctl restart opennebula-ovirtapi` to apply them.
