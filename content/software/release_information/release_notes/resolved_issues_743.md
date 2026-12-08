@@ -56,3 +56,4 @@ The following issues have been solved in 7.4.3:
 * Fix OneSwap Shift migrations failing at Image creation, after the conversion had already run, when the Image Datastore's `SAFE_DIRS` did not include `--shift-mount`. [#8241](https://github.com/OpenNebula/one/issues/8241).
 * Fix unclear OneSwap Shift import failures when the NFS export squashes root. [#8242](https://github.com/OpenNebula/one/issues/8242).
 * Fix missing validation of `--shift-mount` in OneSwap Shift migrations. [#8244](https://github.com/OpenNebula/one/issues/8244).
+* Fix `onedb fsck` to properly handle shared address ranges [#8355](https://github.com/OpenNebula/one/issues/8355).
