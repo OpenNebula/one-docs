@@ -60,3 +60,4 @@ The following issues have been solved in 7.4.3:
 * Fix missing validation of `--shift-mount` in OneSwap Shift migrations. [#8244](https://github.com/OpenNebula/one/issues/8244).
 * Fix `onedb fsck` to properly handle shared address ranges [#8355](https://github.com/OpenNebula/one/issues/8355).
 * Fix VMs inherit template labels on instantiation [#8301](https://github.com/OpenNebula/one/issues/8301).
+* Fix leftover mounts when the LXC client failed to create a container [#8365](https://github.com/OpenNebula/one/issues/8365).
