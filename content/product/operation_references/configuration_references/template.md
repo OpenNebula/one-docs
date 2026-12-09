@@ -183,10 +183,17 @@ This section (`CPU_MODEL`) configures the hardware configuration of the CPU expo
 {{< alert title="Note" type="info" >}}
 The hypervisor column states that the attribute is **O**ptional or `-` not supported for that hypervisor.{{< /alert >}}
 
-| Sub-Attribute   | Description                                                                                                                                                                                                             | KVM   | LXC   |
-|-----------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------|-------|
-| `MODEL`         | The CPU model exposed to the guest. Host-passthrough is the same model as the Host. Available modes are stored in the Host information and obtained through monitor.                                            | O     | -     | -     |
-| `FEATURES`      | The CPU features required by the guest. This a comma-separated list of values of the CPU features in a Virtual Machine. Available features are stored in the Host information and obtained through monitor. | O     | -         | -     |
+| Sub-Attribute       | Description                                                  | KVM   | LXC   |
+|---------------------|--------------------------------------------------------------|-------|-------|
+| `MODEL`             | The CPU model exposed to the guest. Host-passthrough is the same model as the Host. Available modes are stored in the Host information and obtained through monitor. | O     | -     |
+| `FEATURES`          | Comma-separated list of CPU features required by the guest.  | O     | -     |
+| `FEATURES_DISABLED` | Comma-separated list of CPU features to hide from the guest. | O     | -     |
+
+This example exposes the `Haswell` CPU model to the guest, requires `aes`, and disables `hle` and `rtm`.
+
+```text
+CPU_MODEL = [ MODEL = "Haswell", FEATURES = "aes", FEATURES_DISABLED = "hle, rtm" ]
+```
 
 <a id="template-features"></a>
 
@@ -208,6 +215,7 @@ The hypervisor column states that the attribute is **O**ptional, **M**andatory, 
 | `VIRTIO_SCSI_QUEUES` | Number of queues for the virtio-scsi controller.                                                                                                                                                       | O     | -  |
 | `VIRTIO_BLK_QUEUES`  | Number of dispatch queues for the virtio-blk driver.                                                                                                                                                   | O     | -   |
 | `IOTHREADS`          | Number of iothreads for virtio disks. By default threads will be assigned to disk by round robin algorithm. Disk thread id can be forced by disk `IOTHREAD` attribute.                         | O     | -         |
+| `PCIHOLE64`          | Size of the 64-bit PCI memory aperture in KiB for Q35 machine types and AArch64 guests. | O | - |
 | `MIGRATE_AUTO_CONVERGE` | Auto-converge configuration for live migration. Format: `<initial>[,<increment>]` with values ranging from 0 to 100. When defined, implicitly enables the `--auto-converge` option during migration. Maps to the `virsh migrate --auto-converge-initial` and `--auto-converge-increment` options. | O     | -  |
 | `MIGRATE_COMPRESSED` | Enable compression during live migration. When set to `yes`, the VM memory will be compressed during migration to reduce bandwidth usage. Maps to the `virsh migrate --compressed` option.                                               | O     | -  |
 
