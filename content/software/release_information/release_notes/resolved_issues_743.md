@@ -28,6 +28,7 @@ The following new features have been backported to 7.4.3:
 
 The following issues have been solved in 7.4.3:
 
+* Fix OneDRS optimization failing when thin-provisioned disk sizes exceed shared datastore capacity and storage migrations are disabled [#8277](https://github.com/OpenNebula/one/issues/8277).
 * Fix OneDRS parsing failing when `PREDICTIVE` is missing from the Cluster's `ONE_DRS` configuration [#8324](https://github.com/OpenNebula/one/issues/8324).
 * Fix limited visibility of CPU models for non-admin users during VM template creation [#7723](https://github.com/OpenNebula/one/issues/7723).
 * Fix disable option for estricted attributes [#8248](https://github.com/OpenNebula/one/issues/8248).
