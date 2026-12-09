@@ -247,3 +247,9 @@ RAW = [
   TYPE = "lxc",
   DATA = "lxc.apparmor.profile=unconfined" ]
 ```
+
+If deployment reports that the compute host's LXC build lacks AppArmor support, remove the
+reported `lxc.apparmor.*` setting from the VM template's `RAW` section or from the included LXC
+profile. Linux Containers marketplace templates can include `lxc.apparmor.profile=unconfined`.
+Edit the exported VM template before instantiating the appliance on a host without AppArmor support.
+If the appliance requires the setting, deploy it on a host whose LXC build supports AppArmor.
