@@ -90,7 +90,7 @@ More information: [one-apps wiki](https://github.com/OpenNebula/one-apps/wiki)
 | NFS       | v4.2                                       | [NFS/NAS Datastore]({{% relref "product/cluster_configuration/storage_system/nas_ds#nas-ds" %}})     |
 | iSCSI     | Version included in the Linux distribution | [LVM Drivers]({{% relref "product/cluster_configuration/lvm" %}})                                   |
 | LVM2      | Version included in the Linux distribution | [LVM Drivers]({{% relref "product/cluster_configuration/lvm" %}})                                   |
-| Ceph      | Reef v18.2.x<br/>Squid   v19.2.x           | [The Ceph Datastore]({{% relref "product/cluster_configuration/storage_system/ceph_ds#ceph-ds" %}}) |
+| Ceph      | Squid v19.2.x<br/>Tentacle v20.2.x         | [The Ceph Datastore]({{% relref "product/cluster_configuration/storage_system/ceph_ds#ceph-ds" %}}) |
 | NetApp    | ONTAP 9.16.1P1.                            | [NetApp ONTAP Drivers]({{% relref "product/cluster_configuration/san_storage/netapp" %}})           |
 | Everpure    | 6.7.2              | [Everpure SAN Datastore]({{% relref "product/cluster_configuration/san_storage/everpure" %}})           |
 | LVM-thin  | NetApp ONTAP 9.16.1P1 | [LVM Thin]({{% relref "product/cluster_configuration/lvm" %}})                                      |
