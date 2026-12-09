@@ -165,3 +165,4 @@ Additionally, the following functionalities are present that were not in OpenNeb
 * Fix PCI device and PCI NIC quota accounting when instantiating VMs from templates [#7922](https://github.com/OpenNebula/one/issues/7922).
 * Fix OneForm not restarting after a leader change in HA configurations [#7562](https://github.com/OpenNebula/one/issues/7562).
 * Fix OneGate TProxy connectivity failing when the Host uses strict ARP policies [#7691](https://github.com/OpenNebula/one/issues/7691).
+* Fix Automatically determine Boot Disk ID [#8366](https://github.com/OpenNebula/one/issues/8366).
