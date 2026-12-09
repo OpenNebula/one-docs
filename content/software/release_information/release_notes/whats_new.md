@@ -10,7 +10,7 @@ weight: "1"
 
 <a id="whats-new"></a>
 
-The OpenNebula team is delighted to announce the release of **OpenNebula 7.6 "Lighthouse**! This release introduces **OneLLM**, OpenNebula's powerful new tool for AI inference management. OneLLM streamlines the deployment and management of LLMs for high-performance inference, administrators can define reusable GPU hardware profiles and curate access-controlled model catalogs, while tenants can select a model and deploy an inference endpoint. OneLLM also includes integrations with LiteLLM and 
+The OpenNebula team is delighted to announce the release of **OpenNebula 7.6 "Lighthouse**! This release introduces **OneLLM**, OpenNebula's powerful new tool for AI inference orchestration. OneLLM streamlines the deployment and management of LLMs for high-performance inference, administrators can define reusable GPU hardware profiles and curate access-controlled model catalogs, while tenants can select a model and deploy an inference endpoint. OneLLM also includes integrations with LiteLLM and 
 
 OpenNebula 7.6 also introduces new Sunstone workflows, expanded NVIDIA GPU VM profiles, finer Ceph provisioning controls, and configurable OneBEX read concurrency. It also improves authentication, storage operations, and backup integration.
 
@@ -93,6 +93,10 @@ The following issues are fixed in OpenNebula 7.6:
 * Fix driver synchronization and monitoring by moving synchronized scripts to `/var/lib/one-remotes` and removing `SCRIPTS_REMOTE_DIR` [#7899](https://github.com/OpenNebula/one/issues/7899).
 * Fix Sunstone VM list pagination reverting to the first page after a page change [#8046](https://github.com/OpenNebula/one/issues/8046).
 * Prevent scheduler deadlocks caused by starting placement while holding a plan lock [#8083](https://github.com/OpenNebula/one/issues/8083).
+* Fix groupadmin vm configuration file [#7766](https://github.com/OpenNebula/one/issues/7766).
+* Fix Host monitoring and driver failures caused by inconsistent remote script paths and cleanup of `/var/tmp/one` [#7899](https://github.com/OpenNebula/one/issues/7899).
+* Fix VM Group ID must be a string type error for empty value [#8250](https://github.com/OpenNebula/one/issues/8250).
+* Fix deployment failures for KVM VMs with `FIRMWARE="UEFI"` on ARM64 and x86_64 hosts running SUSE Linux Enterprise Server [#8315](https://github.com/OpenNebula/one/issues/8315).
 * Fix KVM Hosts going into `ERROR` state after several months of libvirt daemon uptime. The KVM monitoring probes opened a new libvirt connection for every `virsh` call, eventually exhausting an internal libvirt counter. The probes now use the libvirt Ruby bindings with a single connection per probe run [#8209](https://github.com/OpenNebula/one/issues/8209).
 * Report Ceph datastore capacity from `EC_POOL_NAME` when an erasure-coded data pool is configured [#8234](https://github.com/OpenNebula/one/issues/8234).
 * Fix Sunstone incorrectly disabling disk detach for regular users when restricted attributes appear only in the extended VM Template [#8248](https://github.com/OpenNebula/one/issues/8248).
