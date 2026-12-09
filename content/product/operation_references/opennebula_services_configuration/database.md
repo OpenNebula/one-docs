@@ -420,12 +420,7 @@ Example, new content:
 oneadmin:NewPass123!
 ```
 
-3. Run `onedb passwd` and confirm operation:
-
-```
-Synchronize password stored in one_auth to the Database? [Y/N]: Y
-
-```
+3. Run `onedb passwd` 
 
 4. Start OpenNebula:
 
