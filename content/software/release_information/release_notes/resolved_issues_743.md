@@ -16,13 +16,13 @@ The following new features have been backported to 7.4.3:
 * Add guest operating system and network interface reporting to the oVirt API using [QEMU Guest Agent monitoring]({{% relref "/product/operation_references/hypervisor_configuration/kvm_driver#qemu-guest-agent-monitoring" %}}). Veeam can discover guest operating system details and associate guest IP addresses with the corresponding VM NICs.
 * Add [Ceph VM disk provisioning options]({{% relref "/product/cluster_configuration/storage_system/ceph_ds#tune-vm-disk-provisioning" %}}) to create independent copies of non-persistent RBD format 2 disks and configure concurrent RBD management operations. Administrators can tune disk provisioning for their storage setup using the `CEPH_FULL_COPY` and `CEPH_RBD_CONCURRENT_MANAGEMENT_OPS` VM template attributes.
 * Add Sunstone [profiles]({{% relref "/product/virtual_machines_operation/guest_operating_systems/os_profile" %}}) for NVIDIA GB200 and H100 configurations with one, two, or four GPUs. These profiles pre-fill VM template settings for GPU passthrough, simplifying the creation of GPU-enabled VMs.
-* Update `onevm list` output to have VCPU as a configurable column option.
+* Add vCPU counts in Sunstone VM cards, lists, and Host VM tables [#8278](https://github.com/OpenNebula/one/issues/8278).
+* Add VCPU as a configurable column option for `onevm list`.
 * Add [`CPU_MODEL/FEATURES_DISABLED`]({{% relref "template#cpu-model-options-section" %}}) to hide selected CPU features from KVM guests. This helps keep the guest CPU compatible across Hosts with different feature sets during live migration.
 * Add end-to-end [NetApp Shift migrations]({{% relref "software/migration_from_vmware/oneswap.md#migrating-with-netapp-shift" %}}) to OneSwap. OneSwap creates the Shift sites, resource group and blueprint for each batch of VMs through the Shift API, converts the whole batch in one Shift execution and imports the VMs, with no need to use the Shift UI.
 * Add [`--dry-run` support for OneSwap Shift migrations]({{% relref "software/migration_from_vmware/oneswap.md#checking-a-batch-with-dry-run" %}}). It checks OpenNebula, vCenter, the Shift sites, VM discovery, the ONTAP export and `--shift-mount`, and shows the blueprint it would create.
 * Add the OneSwap [`--shift-cleanup`]({{% relref "software/migration_from_vmware/oneswap.md#converting-a-vm-again" %}}) option to delete the Shift blueprint, its resource groups and the leftover converted disks after a successful import, so the same VMs can be converted again. The new [`shift_reset.rb` and `shift_logs.rb` scripts]({{% relref "software/migration_from_vmware/oneswap.md#shift-scripts" %}}) empty a Shift appliance and download its logs for troubleshooting.
 * Add the OneSwap [`--shift-verify-cert`]({{% relref "software/migration_from_vmware/oneswap.md#shift-options" %}}) option to verify the Shift appliance's TLS certificate against the system trust store, and `--shift-strict-morph` to fail a VM whose OS morph fails instead of importing it unmorphed with a warning.
-
 
 ## Resolved Issues
 
