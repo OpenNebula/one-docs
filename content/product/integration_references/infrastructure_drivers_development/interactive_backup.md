@@ -137,7 +137,7 @@ $ onehost sync -f
 OneBEX logs are written on each hypervisor to `/var/log/one/onebex.log`.
 {{< /alert >}}
 
-The configuration file defines the OneBEX listen address, logging settings, and Puma web server concurrency limits.
+The configuration file defines the OneBEX listen address, logging settings, per-disk read concurrency, and Puma web server concurrency limits.
 
 ### Server Configuration
 
@@ -158,9 +158,53 @@ The configuration file defines the OneBEX listen address, logging settings, and 
 | **Parameter** | **Default value** | **Description** |
 |-----------|---------------|-------------|
 | `:puma: :min_threads:` | `1` | Minimum number of Puma threads used to handle concurrent OneBEX HTTP requests. |
-| `:puma: :max_threads:` | `4` | Maximum number of Puma threads used to handle concurrent OneBEX HTTP requests. |
+| `:puma: :max_threads:` | `15` | Maximum number of OneBEX HTTP requests that can be handled concurrently across all VM sessions and disks on the hypervisor. Additional requests are queued until a thread is available. |
 
 These limits apply to HTTP requests, not to the number of VM sessions or exported disks.
+
+### Read Concurrency
+
+| **Parameter** | **Default value** | **Description** |
+|-----------|---------------|-------------|
+| `:max_readers:` | `5` | Number of parallel disk-read requests (`GET /images/:TRANSFER_ID`) supported per disk transfer. The exporters return this value as `max_readers` in the `OPTIONS /images/:TRANSFER_ID` response. |
+
+For example, the default concurrency settings in `onebex-server.conf` are:
+
+```yaml
+:puma:
+  :min_threads: 1
+  :max_threads: 15
+
+:max_readers: 5
+```
+
+Set `max_readers` to the number of parallel reads the backup application should issue per disk.
+
+Size `max_threads` for all VM backups that can run simultaneously on the same hypervisor.
+
+**If each VM backup reads multiple disks in parallel**
+
+Multiply the number of simultaneous VM backups by the number of disks read concurrently per VM and by `max_readers`:
+
+```text
+max_threads >= simultaneous VM backups × disks read concurrently per VM × max_readers
+```
+
+For example, if two VM backups each read three disks in parallel and `max_readers` is `5`, set `max_threads` to at least `2 × 3 × 5 = 30`.
+
+**If each VM backup reads one disk at a time**
+
+Multiply the number of simultaneous VM backups by `max_readers`:
+
+```text
+max_threads >= simultaneous VM backups × max_readers
+```
+
+For example, if three VM backups run simultaneously and `max_readers` is `5`, set `max_threads` to at least `3 × 5 = 15`.
+
+{{< alert title="Note" type="info" >}}
+If all threads are busy, additional read requests wait in a queue until a thread becomes available. Backups continue with fewer reads running in parallel. If only one thread is available for reads, requests are served one at a time.
+{{< /alert >}}
 
 ## Integration Datastore
 
@@ -238,7 +282,7 @@ The OneBEX API is consumed by backup integrations. The current API is:
 | `/exporters` | `GET` | Lists the exporter backends available in OneBEX. | `200` |
 | `/export` | `POST` | Starts one or more disk exports for a VM. Requires `VM_ID`, `DS_ID`, and `BACKUP_DIR`. `DISKS` is optional. | `200`, `400`, `404`, `409`, `500`, `503` |
 | `/transfers/:TRANSFER_ID/info` | `GET` | Returns size and format information for a transfer. | `200`, `404`, `500` |
-| `/images/:TRANSFER_ID` | `OPTIONS` | Returns supported image transfer features and concurrency limits. | `200` |
+| `/images/:TRANSFER_ID` | `OPTIONS` | Returns the transfer exporter's supported features and per-disk concurrency limits. | `200`, `404`, `500` |
 | `/images/:TRANSFER_ID/extents` | `GET` | Returns block extent information for a transfer. | `200`, `404`, `500` |
 | `/images/:TRANSFER_ID` | `GET` | Reads a byte range from a transfer. Requires an HTTP `Range` header. | `206`, `400`, `404`, `416`, `500` |
 | `/images/:TRANSFER_ID` | `PUT` | Image write operation. Currently not implemented. | `501` |
@@ -472,8 +516,18 @@ Example for an NBD transfer:
     "flush",
     "zero"
   ],
-  "max_readers": 1,
+  "max_readers": 5,
   "max_writers": 1
+}
+```
+
+The `:max_readers:` value advertises how many `GET /images/:TRANSFER_ID` requests the backup application can issue in parallel for this disk. It is independent of the server-wide `:puma: :max_threads:` limit. See [Read Concurrency](#read-concurrency) for sizing guidance and request queuing behavior.
+
+**`404 Not Found`**
+
+```json
+{
+  "error": "Transfer not found"
 }
 ```
 
@@ -731,7 +785,7 @@ To implement and register another storage backend, see [Developing OneBEX Export
 | `rbd` | Ceph RBD disks | Direct RBD reads | Exposes the prepared Ceph RBD snapshot directly. Full backups return the full image extent, while incremental backups return the changed extents between RBD snapshots. |
 
 {{< alert title="Note" type="info" >}}
-The `nbd` exporter reads disk data with the `nbdsh` tool from the `python3-libnbd` package. This package is installed automatically as a dependency of `opennebula-node-kvm` on all supported platforms except SLES 15, where it is not available in the SUSE repositories. To use the `nbd` exporter on SLES 15 hosts, install `python3-libnbd` manually, for example from the openSUSE Leap 15.6 repositories, together with the matching `libnbd0` package. {{< /alert >}}
+The `nbd` and `rbd` exporter reads disk data with the `nbdsh` tool from the `python3-libnbd` package. This package is installed automatically as a dependency of `opennebula-node-kvm` on all supported platforms except SLES 15, where it is not available in the SUSE repositories. To use the `nbd` or `rbd` exporter on SLES 15 hosts, install `python3-libnbd` manually, for example from the openSUSE Leap 15.6 repositories, together with the matching `libnbd0` package. {{< /alert >}}
 
 ## Example: Backing Up and Restoring a VM with OneBEX
 
@@ -926,11 +980,22 @@ For additional configuration details, see the [OpenNebula VM Backup Operations](
     onebex://<IMAGE_DS_ID>:<PORT_ID>
     ```
 
-    For example, using an available restore port `49001` and Image Datastore `1`:
+    For example, using an available restore port `4007` and Image Datastore `1`, create an Image template named `restored_image.tmpl`:
+
+    ```text
+    NAME="restored_image"
+    PATH="onebex://1:4007"
+    TYPE="OS"
+    SIZE="4096"
+    FROM_BACKUP_DS="100"
+    ```
+
+    `SIZE` specifies the expected restored virtual size in MiB: `4096` MiB (4 GiB) in this example. `FROM_BACKUP_DS` identifies the interactive Backup Datastore, here `100`. Backup Datastore `100` does not store the restored disk: disk data arrives over TCP and is stored in the destination Image Datastore.
+
+    Create the Image using this template:
 
     ```shell
-    oneimage create --datastore 1 --name restored-vm132-disk0 \
-      --type OS --path 'onebex://1:49001'
+    oneimage create restored_image.tmpl --datastore 1
     ```
 
     The port must be available and assigned to this restore session. Inspect the newly created Image with `oneimage show <IMAGE_ID>` to confirm its `PATH` and restore port. OpenNebula starts a TCP restore writer on the **Front-end**; the Image remains `LOCKED` while data is being received.

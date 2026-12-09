@@ -24,19 +24,7 @@ Try to use [virtio]({{% relref "#kvmg-virtio" %}}) whenever possible for both ne
 
 When **updating the VM configuration live** by using `one.vm.updateconf`, although all of the VM configuration will be updated on the VM instance template, only the CONTEXT and BACKUP_CONFIG will take effect immediately. The rest of the configuration will not take effect until the next VM reboot because it changes the VM virtual hardware.
 
-The full list of configuration attributes are:
-
-```default
-OS        = ["ARCH", "MACHINE", "KERNEL", "INITRD", "BOOTLOADER", "BOOT", "KERNEL_CMD", "ROOT", "SD_DISK_BUS", "UUID", "FIRMWARE", "FIRMWARE_FORMAT"]
-FEATURES  = ["ACPI", "PAE", "APIC", "LOCALTIME", "HYPERV", "GUEST_AGENT", "VIRTIO_SCSI_QUEUES", "VIRTIO_BLK_QUEUES", "IOTHREADS"]
-INPUT     = ["TYPE", "BUS"]
-GRAPHICS  = ["TYPE", "LISTEN", "PASSWD", "KEYMAP", "COMMAND" ]
-VIDEO     = ["TYPE", "IOMMU", "ATS", "VRAM", "RESOLUTION"]
-RAW       = ["DATA", "DATA_VMX", "TYPE", "VALIDATE"]
-CPU_MODEL = ["MODEL", "FEATURES"]
-BACKUP_CONFIG = ["FS_FREEZE", "KEEP_LAST", "BACKUP_VOLATILE", "MODE", "INCREMENT_MODE", "DISK_IDS"]
-CONTEXT (any value, except ETH*, **variable substitution will be made**)
-```
+For supported attributes, see [Updating the Virtual Machine Configuration]({{% relref "vm_resources.md#vm-updateconf" %}}).
 
 ## Configuration
 
@@ -55,12 +43,12 @@ The KVM driver is enabled by default in OpenNebula `/etc/one/oned.conf` on your 
 There are some attributes required for KVM to boot a VM. You can set a suitable default for them so all the VMs get the required values. These attributes are set in `/etc/one/vmm_exec/vmm_exec_kvm.conf`. Default values from the configuration file can be overriden in the Cluster, Host, or VM template. The following attributes can be set for KVM:
 
 - `EMULATOR`: path to the KVM executable.
-- `OS`: attributes `KERNEL`, `INITRD`, `ROOT`, `KERNEL_CMD`, `MACHINE`, `ARCH`, `SD_DISK_BUS`, `FIRMWARE`, `FIRMWARE_FORMAT`, `FIMRWARE_SECURE` and `BOOTLOADER`.
+- `OS`: attributes `KERNEL`, `INITRD`, `ROOT`, `KERNEL_CMD`, `MACHINE`, `ARCH`, `SD_DISK_BUS`, `FIRMWARE`, `FIRMWARE_FORMAT`, `FIRMWARE_SECURE` and `BOOTLOADER`.
 - `VCPU`
 - `VCPU_MAX`
 - `MEMORY_SLOTS`
 - `FEATURES`: attributes `ACPI`, `PAE`, `APIC`, `HEPRV`, `LOCALTIME`, `GUEST_AGENT`, `VIRTIO_SCSI_QUEUES`, `VIRTIO_BLK_QUEUES`, `IOTHREADS`.
-- `CPU_MODEL`: attribute `MODEL`, `FEATURES`.
+- `CPU_MODEL`: attributes `MODEL`, `FEATURES`, and `FEATURES_DISABLED`.
 - `DISK`: attributes `DRIVER`, `CACHE`, `IO`, `DISCARD`, `TOTAL_BYTES_SEC`, `TOTAL_BYTES_SEC_MAX`, `TOTAL_BYTES_SEC_MAX_LENGTH`, `TOTAL_IOPS_SEC`, `TOTAL_IOPS_SEC_MAX`, `TOTAL_IOPS_SEC_MAX_LENGTH`, `READ_BYTES_SEC`, `READ_BYTES_SEC_MAX`, `READ_BYTES_SEC_MAX_LENGTH`, `WRITE_BYTES_SEC`, `WRITE_BYTES_SEC_MAX`, `WRITE_BYTES_SEC_MAX_LENGTH`, `READ_IOPS_SEC`, `READ_IOPS_SEC_MAX`, `READ_IOPS_SEC_MAX_LENGTH`, `WRITE_IOPS_SEC`, `WRITE_IOPS_SEC_MAX`, `WRITE_IOPS_SEC_MAX_LENGTH`, `SIZE_IOPS_SEC`.
 - `NIC`: attribute `FILTER`, `MODEL`.
 - `GRAPHICS`: attributes `TYPE`, `LISTEN`, `PASSWD`, `KEYMAP`, `RANDOM_PASSWD`. The VM instance must have at least empty `GRAPHICS = []` section to read these default attributes from the config file and to generate cluster unique `PORT` attribute.
@@ -399,7 +387,14 @@ The communication channel with guest agent is enabled in the domain XML when the
 
 You can enable and extend the VM monitoring information gathered by the guest agent by setting `:enabled` to **true** on the file `/var/lib/one/remotes/etc/im/kvm-probes.d/guestagent.conf`. Execute `onehost sync --force` afterwards.
 
-When enabled, the QEMU Guest Agent will by default monitor the non-loopback IPv4 and IPv6 addresses reported by the guest network interfaces. These values are stored in the `MONITORING/GUEST_IP_ADDRESSES` attribute and will be displayed in the Sunstone interface.
+When enabled, the QEMU Guest Agent reports guest operating system and network information in the VM's `MONITORING` section:
+
+* `OS_ID`, `OS_TYPE`, `OS_VERSION`, and `OS_MACHINE`: operating system identifier, type, version, and architecture.
+* `OS_NAME`, `OS_PRETTY_NAME`, and `OS_KERNEL_RELEASE`: operating system name, descriptive name, and kernel release.
+* `GUEST_IP_ADDRESSES`: comma-separated IPv4 and IPv6 addresses, also displayed in Sunstone.
+* `GUEST_INTERFACES`: guest interface names, MAC addresses, and IP addresses. Interfaces are separated by semicolons; each interface uses the format `name/MAC/IP1/IP2/...`. A missing MAC is represented by an empty field.
+
+The reported IP addresses exclude loopback and link-local addresses. For example, `GUEST_INTERFACES` can contain `eth0/02:00:00:00:00:01/192.0.2.10/2001:db8::10;eth1/02:00:00:00:00:02`.
 
 ### Custom QEMU Guest Agent Commands
 

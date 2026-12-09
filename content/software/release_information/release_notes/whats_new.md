@@ -19,17 +19,32 @@ This page will contain the list of new features in OpenNebula 7.6.0.
 
 ## Sunstone
 - Redesigned multi-step creation forms with a responsive layout, adaptive step navigation, and a dedicated creation header with progress and cancellation controls [#8038](https://github.com/OpenNebula/one/issues/8038).
+- Add [**Copy link**]({{% relref "fireedge_sunstone#sharing-resource-links" %}}) to Sunstone resource drawers. Users can share a direct link that preserves the target resource and zone through sign-in [#8144](https://github.com/OpenNebula/one/issues/8144).
 
 ## API and CLI
 - New parameter `--keep-ha` for CLI command `onezone serversync`, which keeps local [RAFT configuration]({{% relref "frontend_ha.md#server-sync-ha" %}}). Usefull for asymmetric HA deployments.
+- IP and VCPU are listed now as default columns in the output of `onevm list`
 
 ## OpenNebula Form
 
 * Improved control of Provision lifecycle actions. OneForm now tracks Terraform and Ansible executions across service restarts, enables recovery of interrupted operations, and allows users to [cancel an active Provision operation]({{% relref "product/cluster_provisioning/cluster_operations/provision_operations.md#cancelling-an-active-operation" %}}).
 
+## Integrations
+
+- Added [BlueCat IPAM integration]({{% relref "solutions/integration_blueprints/bluecat_ipam" %}}) using BlueCat Address Manager REST API v2. The integration enables OpenNebula to allocate, reserve, and release IP addresses through BlueCat, supporting both dynamic and explicit IP allocation [#7668](https://github.com/OpenNebula/one/issues/7668).
+
 ## OneSwap
 
 - Add [OpenVDDK support]({{% relref "software/migration_from_vmware/oneswap.md#vddk-transfer-support" %}}) as an open-source alternative to VMware VDDK, reducing vendor lock-in. Introduce `--vddk-config` to enable custom VDDK tuning for both implementations, including Delta base disk transfers [#8159](https://github.com/OpenNebula/one/issues/8159).
+- Add end-to-end [NetApp Shift migrations]({{% relref "software/migration_from_vmware/oneswap.md#migrating-with-netapp-shift" %}}). OneSwap creates the Shift sites, resource group and blueprint for each batch of VMs through the Shift API, converts the whole batch in one Shift execution and imports the VMs, with no need to use the Shift UI [#8253](https://github.com/OpenNebula/one/issues/8253).
+- Add direct-to-datastore imports for NetApp Shift migrations. When the Image Datastore directory is on the Shift NFS mount, the converted disks are moved into their Images instead of copied, so even large VMs are imported without transferring their disk data [#8253](https://github.com/OpenNebula/one/issues/8253).
+- Add [`--dry-run` support for NetApp Shift migrations]({{% relref "software/migration_from_vmware/oneswap.md#checking-a-batch-with-dry-run" %}}). It checks OpenNebula, vCenter, the Shift sites, VM discovery, the ONTAP export and `--shift-mount`, and shows the blueprint it would create, without changing anything on the appliance [#8253](https://github.com/OpenNebula/one/issues/8253).
+- Add [`--shift-cleanup`]({{% relref "software/migration_from_vmware/oneswap.md#converting-a-vm-again" %}}) to delete the Shift blueprint, its resource groups and the leftover converted disks after a successful import, and the [`shift_reset.rb` and `shift_logs.rb` scripts]({{% relref "software/migration_from_vmware/oneswap.md#shift-scripts" %}}) to empty a Shift appliance and download its logs for troubleshooting [#8253](https://github.com/OpenNebula/one/issues/8253).
+- Add [`--shift-verify-cert`]({{% relref "software/migration_from_vmware/oneswap.md#shift-options" %}}) to verify the Shift appliance's TLS certificate against the system trust store, and `--shift-strict-morph` to fail a VM whose OS morph fails instead of importing it unmorphed with a warning [#8253](https://github.com/OpenNebula/one/issues/8253).
+
+## Packaging
+
+- OpenNebula packages for SUSE Linux Enterprise Server 15 now use Ruby 3.4 instead of the distribution default Ruby 2.5 (see the [Compatibility Guide]({{% relref "compatibility#sles15-ruby34" %}})).
 
 ## Features Backported to 7.4.x
 
@@ -51,9 +66,18 @@ List of new issues solved in OpenNebula 7.6.
 * Fix groupadmin vm configuration file [#7766](https://github.com/OpenNebula/one/issues/7766).
 * Fix Host monitoring and driver failures caused by inconsistent remote script paths and cleanup of `/var/tmp/one` [#7899](https://github.com/OpenNebula/one/issues/7899).
 * Fix VM Group ID must be a string type error for empty value [#8250](https://github.com/OpenNebula/one/issues/8250).
+* Fix deployment failures for KVM VMs with `FIRMWARE="UEFI"` on ARM64 and x86_64 hosts running SUSE Linux Enterprise Server [#8315](https://github.com/OpenNebula/one/issues/8315).
+* Fix KVM Hosts going into `ERROR` state after several months of libvirt daemon uptime. The KVM monitoring probes opened a new libvirt connection for every `virsh` call, eventually exhausting an internal libvirt counter. The probes now use the libvirt Ruby bindings with a single connection per probe run [#8209](https://github.com/OpenNebula/one/issues/8209).
+* Fix KVM host memory exhaustion caused by duplicate TProxy daemons during repeated VM lifecycle operations [#8328](https://github.com/OpenNebula/one/issues/8328).
+* Fix OneKS cluster creation failures when images owned by other users share the same router or node image names [#8255](https://github.com/OpenNebula/one/issues/8255).
 
 ### OneSwap
 
 * Fix intermittent `SSL_read: unexpected eof while reading` errors during VDDK migrations by retrieving the vCenter certificate directly after the TLS handshake, without unnecessary HTTP operations [#8105](https://github.com/OpenNebula/one/issues/8105).
 * Add TLS certificate chain and hostname verification for automatic VDDK thumbprint discovery, using the system CA trust store. Preserve `--accept-cert` for unverified connections and support DNS SNI and IP-based certificate validation [#8258](https://github.com/OpenNebula/one/issues/8258).
 * Fix insecure TLS handling in OneSwap single-stream datastore downloads by enabling certificate and hostname verification by default. Preserve `--accept-cert` for explicitly unverified connections [#8261](https://github.com/OpenNebula/one/issues/8261).
+* Fix insecure TLS handling in OneSwap hybrid striped datastore downloads by enabling certificate and hostname verification by default for HTTP Range probes and parallel download workers. Preserve `--accept-cert` for explicitly unverified connections [#8263](https://github.com/OpenNebula/one/issues/8263).
+* Fix OneSwap Shift migrations failing with `Converted disk(s) not found` after the blueprint ran, because Shift wrote the disks to a different path than the one OneSwap expected. OneSwap now sets the destination volume in the blueprints it creates and waits for the disks to appear on `--shift-mount` [#8240](https://github.com/OpenNebula/one/issues/8240).
+* Fix OneSwap Shift migrations failing at Image creation, after the conversion had already run, when the Image Datastore's `SAFE_DIRS` did not include `--shift-mount`. OneSwap now checks `SAFE_DIRS` and `RESTRICTED_DIRS` before starting the conversion, and imports into local `fs` datastores without the datastore driver's copy [#8241](https://github.com/OpenNebula/one/issues/8241).
+* Fix unclear OneSwap Shift import failures when the NFS export squashes root. OneSwap now gives the imported disks to `oneadmin` itself and, when the export maps root to an unprivileged user, reports the export policy change needed [#8242](https://github.com/OpenNebula/one/issues/8242).
+* Fix missing validation of `--shift-mount` in OneSwap Shift migrations. `--dry-run` now reports when it is not a mount point or not the export Shift writes to, and the documentation states that the datastore must be mounted beforehand [#8244](https://github.com/OpenNebula/one/issues/8244).

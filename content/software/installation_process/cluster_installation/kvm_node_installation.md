@@ -61,6 +61,12 @@ rpm -ivh https://dl.fedoraproject.org/pub/epel/epel-release-latest-$(rpm -E %rhe
 {{% /tab %}}
 {{< /tabpane >}}
 
+On AlmaLinux 9 and RHEL 9 the default Ruby version (3.0) is too old for OpenNebula, which requires Ruby 3.3 from the `ruby:3.3` module stream. Enable the stream before installing the package:
+
+```shell
+dnf -y module enable ruby:3.3
+```
+
 #### Install OpenNebula KVM Node Package
 
 Execute the following command to install the OpenNebula KVM Node package:
@@ -70,7 +76,9 @@ yum -y install opennebula-node-kvm
 ```
 
 {{< alert title="Note" type="info" >}}
-On AlmaLinux/RHEL 9 and 10, OpenNebula uses the modular libvirt daemons with systemd socket activation. The package configures `/etc/libvirt/virtqemud.conf` and `/etc/libvirt/qemu.conf`, disables the monolithic `libvirtd` service and sockets, enables and starts the modular daemon sockets, and restarts `virtqemud` if its configuration changed, so no manual restart is needed. If you later modify the libvirt configuration, apply it with `systemctl restart virtqemud`.{{< /alert >}}
+On AlmaLinux/RHEL 9 and 10, OpenNebula uses the modular libvirt daemons with systemd socket activation. The package configures `/etc/libvirt/virtqemud.conf` and `/etc/libvirt/qemu.conf`, disables the monolithic `libvirtd` service and sockets, enables and starts the modular daemon sockets, and restarts `virtqemud` when needed, so no manual restart is required. If you later modify `virtqemud.conf` or `qemu.conf`, apply the changes with `systemctl restart virtqemud`.
+
+Read-write access to `virtqemud` is limited to the `oneadmin` group by the systemd drop-in `/usr/lib/systemd/system/virtqemud.socket.d/50-opennebula.conf`. With socket activation, the `unix_sock_group`, `unix_sock_ro_perms` and `unix_sock_rw_perms` options in `virtqemud.conf` have no effect. To change the socket ownership or permissions, override `SocketGroup` and `SocketMode` with `systemctl edit virtqemud.socket` and apply the change with `systemctl restart virtqemud.socket virtqemud.service`. Read-only access stays open to all local users, as in the libvirt defaults.{{< /alert >}}
 
 For further configuration, check the specific [guide]({{% relref "kvm_driver#kvmg" %}}).
 
@@ -84,6 +92,9 @@ apt-get -y install opennebula-node-kvm
 systemctl restart libvirtd
 ```
 
+{{< alert title="Note" type="info" >}}
+On Debian/Ubuntu, OpenNebula uses the monolithic `libvirtd` daemon. Read-write access to libvirt is limited to the `libvirt` group by the distribution's `libvirtd.socket` unit, and the package adds `oneadmin` to this group. Read-only access stays open to all local users, as in the distribution defaults.{{< /alert >}}
+
 For further configuration check the specific [guide]({{% relref "kvm_driver#kvmg" %}}).
 
 ### Installing on SLES/openSUSE
@@ -95,7 +106,9 @@ zypper install opennebula-node-kvm
 ```
 
 {{< alert title="Note" type="info" >}}
-On SLES/openSUSE, OpenNebula uses the modular libvirt daemons with systemd socket activation. The package configures `/etc/libvirt/virtqemud.conf` and `/etc/libvirt/qemu.conf`, disables the monolithic `libvirtd` service and sockets, enables and starts the modular daemon sockets, and restarts `virtqemud` if its configuration changed, so no manual restart is needed. If you later modify the libvirt configuration, apply it with `systemctl restart virtqemud`.{{< /alert >}}
+On SLES/openSUSE, OpenNebula uses the modular libvirt daemons with systemd socket activation. The package configures `/etc/libvirt/virtqemud.conf` and `/etc/libvirt/qemu.conf`, disables the monolithic `libvirtd` service and sockets, enables and starts the modular daemon sockets, and restarts `virtqemud` when needed, so no manual restart is required. If you later modify `virtqemud.conf` or `qemu.conf`, apply the changes with `systemctl restart virtqemud`.
+
+Read-write access to `virtqemud` is limited to the `oneadmin` group by the systemd drop-in `/usr/lib/systemd/system/virtqemud.socket.d/50-opennebula.conf`. With socket activation, the `unix_sock_group`, `unix_sock_ro_perms` and `unix_sock_rw_perms` options in `virtqemud.conf` have no effect. To change the socket ownership or permissions, override `SocketGroup` and `SocketMode` with `systemctl edit virtqemud.socket` and apply the change with `systemctl restart virtqemud.socket virtqemud.service`. Read-only access stays open to all local users, as in the libvirt defaults.{{< /alert >}}
 
 For further configuration check the specific [guide]({{% relref "kvm_driver#kvmg" %}}).
 

@@ -13,3 +13,41 @@ weight: "5"
 <!--# Compatibility Guide -->
 
 This guide is aimed at OpenNebula 7.4.x users and administrators who want to upgrade to the latest version. The following sections summarize the new features and usage changes that should be taken into account or could perhaps cause confusion. You can check the upgrade process in the [corresponding section]({{% relref "software/upgrade_process/" %}}). If upgrading from previous versions, please make sure you read all the intermediate versions’ Compatibility Guides for possible pitfalls.
+
+## Authentication Driver and Password Changes
+
+Password changes for LDAP and SAML users through the API are no longer allowed. The `oneuser create` and `onegroup create` commands also reject supplied passwords for these drivers. When changing a user's authentication driver to LDAP or SAML, do not supply a password.
+
+For other destination drivers, a new password is required when `PASSWORD_REQUIRED` is enabled. If the setting is absent, it defaults to enabled. Review scripts and integrations that change authentication drivers or passwords.
+
+## QEMU Guest Agent Monitoring Commands
+
+The KVM monitoring probes no longer run `virsh` to query the guest agent; the commands defined in `/var/lib/one/remotes/etc/im/kvm-probes.d/guestagent.conf` are now sent through the libvirt Ruby bindings. The syntax of the file is preserved, but [custom commands]({{% relref "kvm_driver#custom-qemu-guest-agent-commands" %}}) are only accepted in the following form:
+
+```default
+<domain> '<json>' [--timeout <seconds>] [| <shell command>]
+```
+
+The JSON must be enclosed in single quotes. Other `virsh qemu-agent-command` options or shell constructs are not supported. If you have defined custom commands, review them after the upgrade.
+## Ruby 3.3 on AlmaLinux 9 and RHEL 9
+
+The OpenNebula packages for AlmaLinux 9 and RHEL 9 are now built for Ruby 3.3 instead of the distribution default Ruby 3.0. Ruby 3.3 comes from the `ruby:3.3` module stream of the AppStream repository, which has to be enabled before the installation or upgrade of the Front-end and the hypervisor Nodes:
+
+```shell
+dnf -y module enable ruby:3.3
+```
+
+Take into account the following:
+
+* The module stream replaces the system Ruby, i.e., `/usr/bin/ruby` is Ruby 3.3 after the upgrade. Review any other Ruby software running on the Front-end and the hypervisor Nodes.
+* The upgrade fails on unresolved dependencies if the stream is not enabled, see the [upgrade guide]({{% relref "upgrading_single#upgrade-single" %}}).
+* Custom drivers, hooks and other integrations running on the Front-end need to be compatible with Ruby 3.3.
+* The hypervisor Nodes need Ruby 3.3 as well, the Node packages depend on the bundled Ruby gems built for it.
+
+<a id="sles15-ruby34"></a>
+
+## Ruby 3.4 on SUSE Linux Enterprise Server 15
+
+OpenNebula packages for SUSE Linux Enterprise Server 15 now run on Ruby 3.4 (`ruby3.4` package from the Basesystem module, available since SP7) instead of the distribution default Ruby 2.5. The new Ruby is installed automatically as a package dependency and all OpenNebula services, commands, and drivers use it, so no action is required.
+
+The system default `/usr/bin/ruby` remains Ruby 2.5. Custom Ruby scripts, hooks, or drivers that load the OpenNebula Ruby libraries must be run with `/usr/bin/ruby.ruby3.4`.

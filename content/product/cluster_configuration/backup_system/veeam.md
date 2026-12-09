@@ -76,34 +76,31 @@ To ensure a compatible integration between OpenNebula and Veeam Backup, the foll
 
 ### 1. Configure OneBEX
 
-Configure OneBEX on every OpenNebula hypervisor that can run VMs backed up by Veeam. OneBEX starts on demand during the backup operation and exposes the prepared disk exports directly to Veeam.
+**OneBEX works with the default configuration.** OpenNebula starts OneBEX on demand on the hypervisor during a backup. OneBEX exposes the prepared VM disks directly to Veeam and stops when no transfers remain.
 
-The Veeam Server and Veeam Backup Appliance must be able to connect to the configured OneBEX address and port on each hypervisor.
+
+By default, OneBEX listens on all network interfaces (`0.0.0.0`) on HTTP port `13014`. The Veeam Server and Workers must be able to reach this port on every hypervisor that can run VMs backed up by Veeam.
 
 {{< alert title="Network Security Risk" type="warning" >}}
-By default, OneBEX uses unauthenticated HTTP on port `13014`. This creates a security risk that VM disk data could be intercepted by a malicious 3rd-party during backup. **Therefore it is recommended to encrypt OneBEX traffic**.
-
-To encrypt OneBEX traffic, configure TLS as described in [Configuring SSL in the Hosts]({{% relref "product/cluster_configuration/backup_system/veeam/#41-configuring-ssl-in-the-hosts" %}}). Restrict the OneBEX ports with firewall rules so they are reachable only from the OpenNebula Front-end and the Veeam Server and Workers. These ports carry raw VM disk data while a backup is running.
-
-During interactive restores, the restore writer listens on all interfaces (`0.0.0.0`) by default. Set the `ONE_BEX_WRITER_ADDR` environment variable in the Front-end to bind it to a specific address. Restrict the restore port range configured by `port_min` and `port_max` to the Front-end nodes that relay restore data because these ports accept raw image data without authentication or encryption.
+OneBEX uses unauthenticated HTTP by default, exposing VM disk data to interception. We recommend [enabling TLS on the Hosts]({{% relref "product/cluster_configuration/backup_system/veeam/#41-configuring-ssl-in-the-hosts" %}}) and restricting OneBEX ports to the Front-end and Veeam Server and Workers. Restore transfers also require restricted network access, see [Restoring Interactive Backups]({{% relref "product/integration_references/infrastructure_drivers_development/interactive_backup.md#restoring-interactive-backups" %}}).
 {{< /alert >}}
 
-Edit the OneBEX configuration in the OpenNebula remotes directory. Open the file in the following location:
+To increase OneBEX performance during parallel Veeam backups, configure these settings in `onebex-server.conf`:
 
-```default
-/var/lib/one/remotes/etc/onebex/onebex-server.conf
+- `:max_readers:`: Keep the default of `5` parallel reads per disk as a starting point.
+- `:puma: :max_threads:`: Set the maximum number of HTTP requests OneBEX can handle simultaneously using the formula below.
+
+Multiply the number of parallel backup tasks configured on your Veeam worker by `max_readers`:
+```text
+max_threads = Veeam worker tasks × max_readers
 ```
 
-After updating the configuration file, synchronize the Hosts:
+For example, if your Veeam worker is configured for six parallel backup tasks, use `max_readers: 5` and `max_threads: 30`.
 
-```shell
-onehost sync -f
-```
+If `Veeam worker tasks × max_readers` is greater than `max_threads`, backups still work, but parallelism can be reduced because excess requests are queued. See [Read Concurrency]({{% relref "product/integration_references/infrastructure_drivers_development/interactive_backup.md#read-concurrency" %}}) for details.
 
-For OneBEX parameters and API details, see [Interactive Backup Integrations]({{% relref "product/integration_references/infrastructure_drivers_development/interactive_backup.md#interactive-backup-integration" %}}).
-
-{{< alert title="High Availability" type="info" >}}
-If using High Availability, any changes to ``/var/lib/one/remotes/etc/onebex/onebex-server.conf`` need to be performed on all frontends.
+{{< alert title="Configure OneBEX" type="info" >}}
+To apply these settings or change the address, port, or logging, follow [Configuring OneBEX]({{% relref "product/integration_references/infrastructure_drivers_development/interactive_backup.md#configuring-onebex" %}}). If you change the address or port, update the [firewall rules](#firewall-configuration) accordingly.
 {{< /alert >}}
 
 ### 2. Enable VM Guest Agent Monitoring
@@ -116,19 +113,13 @@ On the Front-end, edit:
 /var/lib/one/remotes/etc/im/kvm-probes.d/guestagent.conf
 ```
 
-Set `:enabled` to `true` and add `:vm_guest_interfaces_b64` under the existing `:commands` section:
+Set `:enabled` to `true`:
 
 ```yaml
 :enabled: true
-:commands:
-  :vm_qemu_ping: one-$vm_id '{"execute":"guest-ping"}' --timeout 5
-  :vm_guest_interfaces_b64: >-
-    one-$vm_id '{"execute":"guest-network-get-interfaces"}' --timeout 10 |
-    ruby -rjson -rbase64 -e 'puts JSON.generate("return" =>
-    Base64.strict_encode64(JSON.parse(STDIN.read).fetch("return").to_json))'
 ```
 
-Keep any other commands already configured. This command stores the guest interface list as Base64-encoded JSON in `MONITORING/VM_GUEST_INTERFACES_B64`. The list includes each interface's MAC address and IP addresses, allowing oVirtAPI to associate guest IPv4 addresses with the right VM NIC. The default `GUEST_IP_ADDRESSES` value does not include that association.
+The monitoring probe collects the guest operating system and interface information. The oVirt API uses the interface MAC addresses to associate guest IP addresses with the corresponding VM NICs. See [QEMU Guest Agent Monitoring]({{% relref "product/operation_references/hypervisor_configuration/kvm_driver#qemu-guest-agent-monitoring" %}}) for the reported attributes.
 
 Then synchronize the configuration to the KVM hosts from the Front-end:
 
@@ -136,7 +127,7 @@ Then synchronize the configuration to the KVM hosts from the Front-end:
 onehost sync --force
 ```
 
-After the next VM monitoring cycle, check `onevm show <vm-id> --json` for `MONITORING/VM_GUEST_INTERFACES_B64` on a running VM with a working guest agent.
+After the next VM monitoring cycle, check `onevm show <vm-id> --json` for `MONITORING/GUEST_INTERFACES` on a running VM with a working guest agent.
 
 {{< alert title="High Availability" type="info" >}}
 If using High Availability, make the same change to `/var/lib/one/remotes/etc/im/kvm-probes.d/guestagent.conf` on all Front-ends.
@@ -184,7 +175,7 @@ To install the oVirtAPI module, configure the OpenNebula repository on the serve
 
 The configuration file can be found at `/etc/one/ovirtapi-server.yml`. Change the following variables before starting the service:
 
-* `public_ip`: (Required) IP address that Veeam will use to reach the oVirtAPI server. Set this to the address of the Front-end or the separate server running oVirtAPI, as appropriate. The oVirtAPI service cannot start until this value is configured.
+* `public_ip`: (Required) Address oVirtAPI advertises to Veeam Workers in HTTPS restore upload URLs. Use an address of the OpenNebula Front-end or the separate oVirtAPI server that Workers can reach on TCP port 443. If restore uploads use a dedicated backup network, set `public_ip` to the oVirtAPI address on that network. The service requires this setting at startup. To route backup downloads over a dedicated network, see [Route Backup Downloads over a Dedicated Network](#42-route-backup-downloads-over-a-dedicated-network).
 * `endpoint_port`: Port used by the OpenNebula RPC endpoint (defaults to 2633).
 * `backup_freeze`: (Optional) Controls which filesystem freeze mode OpenNebula requests when performing backups initiated via the oVirtAPI/Veeam integration. Valid values are `NONE`, `AGENT`, and `SUSPEND`. For details on each mode see the Backup Modes section in the backup guide: [Backup Modes]({{% relref "product/virtual_machines_operation/virtual_machine_backups/operations/#backup-modes" %}}).
 
@@ -295,6 +286,18 @@ server {
 
 Finally, start/restart nginx to load the configuration file. You will need to repeat this workflow for each host.
 
+#### 4.2 Route Backup Downloads over a Dedicated Network
+
+If you use a separate backup network, run `onehost update <HOST_ID>` for each Host that can run protected Virtual Machines. Add the Host's backup-network fully qualified domain name (FQDN) to its template.
+
+```default
+VEEAM_FQDN="kvm01.backup.example.com"
+```
+
+Ensure that the Veeam Workers can resolve this name to the Host's backup-network address and reach the configured OneBEX transfer port. If you use HTTPS, include this name as a DNS subject alternative name in the Host's TLS certificate for OneBEX.
+
+oVirtAPI uses `VEEAM_FQDN` in the transfer and proxy URLs for backup downloads. If the attribute is unset, invalid, or unavailable, oVirtAPI uses the Host name recorded in the Virtual Machine's history. OneBEX control requests use the management address, and restore uploads use `public_ip`.
+
 ### 5. Add OpenNebula to Veeam
 
 This section will address the necessary steps to add OpenNebula as a Virtualization Platform into Veeam and deploy the necessary workers.
@@ -303,7 +306,7 @@ This section will address the necessary steps to add OpenNebula as a Virtualizat
 
 First you need to add OpenNebula as an oVirt platform. To do so, follow the [Adding oVirt KVM Manager to Backup Infrastructure](https://helpcenter.veeam.com/docs/vbr/userguide/ovirt_add_rhv_manager.html?ver=13) Veeam guide with the following considerations:
 
-- When selecting the DNS name or the IP address, it should match the `public_ip` configured in the ovirtapi module.
+- Enter the oVirtAPI DNS name or IP address that the Veeam Server and Workers can reach for management requests. If management requests and restore uploads share an endpoint, use the same address for Veeam registration and `public_ip`.
 - On the **Credentials** tab, set the user and password used to access the OpenNebula Front-end. Use the `oneadmin` user or another OpenNebula user with equivalent privileges. This is an OpenNebula user, not a system user. The user should be listed in the System/Users tab of FireEdge or through the CLI with `oneuser list`.
 - If the default certificate is used, Veeam may show an untrusted certificate warning. This is expected and will not affect the integration.
 

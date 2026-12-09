@@ -183,10 +183,17 @@ This section (`CPU_MODEL`) configures the hardware configuration of the CPU expo
 {{< alert title="Note" type="info" >}}
 The hypervisor column states that the attribute is **O**ptional or `-` not supported for that hypervisor.{{< /alert >}}
 
-| Sub-Attribute   | Description                                                                                                                                                                                                             | KVM   | LXC   |
-|-----------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------|-------|
-| `MODEL`         | The CPU model exposed to the guest. Host-passthrough is the same model as the Host. Available modes are stored in the Host information and obtained through monitor.                                            | O     | -     | -     |
-| `FEATURES`      | The CPU features required by the guest. This a comma-separated list of values of the CPU features in a Virtual Machine. Available features are stored in the Host information and obtained through monitor. | O     | -         | -     |
+| Sub-Attribute       | Description                                                  | KVM   | LXC   |
+|---------------------|--------------------------------------------------------------|-------|-------|
+| `MODEL`             | The CPU model exposed to the guest. Host-passthrough is the same model as the Host. Available modes are stored in the Host information and obtained through monitor. | O     | -     |
+| `FEATURES`          | Comma-separated list of CPU features required by the guest.  | O     | -     |
+| `FEATURES_DISABLED` | Comma-separated list of CPU features to hide from the guest. | O     | -     |
+
+This example exposes the `Haswell` CPU model to the guest, requires `aes`, and disables `hle` and `rtm`.
+
+```text
+CPU_MODEL = [ MODEL = "Haswell", FEATURES = "aes", FEATURES_DISABLED = "hle, rtm" ]
+```
 
 <a id="template-features"></a>
 
@@ -208,6 +215,7 @@ The hypervisor column states that the attribute is **O**ptional, **M**andatory, 
 | `VIRTIO_SCSI_QUEUES` | Number of queues for the virtio-scsi controller.                                                                                                                                                       | O     | -  |
 | `VIRTIO_BLK_QUEUES`  | Number of dispatch queues for the virtio-blk driver.                                                                                                                                                   | O     | -   |
 | `IOTHREADS`          | Number of iothreads for virtio disks. By default threads will be assigned to disk by round robin algorithm. Disk thread id can be forced by disk `IOTHREAD` attribute.                         | O     | -         |
+| `PCIHOLE64`          | Size of the 64-bit PCI memory aperture in KiB for Q35 machine types and AArch64 guests. | O | - |
 | `MIGRATE_AUTO_CONVERGE` | Auto-converge configuration for live migration. Format: `<initial>[,<increment>]` with values ranging from 0 to 100. When defined, implicitly enables the `--auto-converge` option during migration. Maps to the `virsh migrate --auto-converge-initial` and `--auto-converge-increment` options. | O     | -  |
 | `MIGRATE_COMPRESSED` | Enable compression during live migration. When set to `yes`, the VM memory will be compressed during migration to reduce bandwidth usage. Maps to the `virsh migrate --compressed` option.                                               | O     | -  |
 
@@ -264,6 +272,17 @@ The hypervisor column states that the attribute is **O**ptional, **M**andatory, 
 | `DISK_TYPE`                                                                                                                                                                                       | This is the type of the supporting media for the image. Values: a block device (`BLOCK`), an ISO-9660 file or readonly block device (`CDROM`),  or a plain file (`FILE`)                                                                                                                                                                  | O                                                                                                  | O                                                                                                 |
 | `DISCARD`                                                                                                                                                                                         | Controls what’s done with with trim commands to the disk, the values can be `ignore` or `discard`.                                                                                                                                                                                                                                      | O (only with virtio-scsi)                                                                          | -                                                                                                 |
 | `SERIAL`                                                                                                                                                                                          | If present, a serial number will be added to virtual hard drive. If set to `auto`, the serial number will be generated automatically. (<vm_id>-<disk_id>) If set to a specific value, that value will be used as the serial number.                                                                                                     | O                                                                                                  | -                                                                                                 |
+
+### Ceph Disk Provisioning
+
+Set these optional attributes at the top level of the VM template:
+
+| Attribute | Description |
+|-----------|-------------|
+| `CEPH_FULL_COPY` | Set to `YES` to create independent copies of non-persistent RBD format 2 disks instead of copy-on-write clones in Ceph mode. Defaults to `NO`. |
+| `CEPH_RBD_CONCURRENT_MANAGEMENT_OPS` | Positive integer that overrides Ceph's `rbd_concurrent_management_ops` setting for the driver's `rbd` commands during disk provisioning. If omitted, the Ceph client configuration is unchanged. |
+
+See [Tune VM Disk Provisioning]({{% relref "ceph_ds#tune-vm-disk-provisioning" %}}) for details.
 
 <a id="template-volatile-disks-section"></a>
 
