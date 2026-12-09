@@ -61,3 +61,6 @@ The following issues have been solved in 7.4.3:
 * Fix `onedb fsck` to properly handle shared address ranges [#8355](https://github.com/OpenNebula/one/issues/8355).
 * Fix VMs inherit template labels on instantiation [#8301](https://github.com/OpenNebula/one/issues/8301).
 * Fix leftover mounts when the LXC client failed to create a container [#8365](https://github.com/OpenNebula/one/issues/8365).
+* Fix missing troubleshooting guidance for removing `lxc.apparmor.profile` from exported Linux Containers marketplace templates when the compute host's LXC build lacks AppArmor support [#7391](https://github.com/OpenNebula/one/issues/7391).
+* Fix stale Veeam backup mappings left by failed VM backups so they are cleared when a new backup starts for the same VM [#8303](https://github.com/OpenNebula/one/issues/8303).
+* Fix hard-coded oVirtAPI timeouts and retry limits for Veeam backups and restores [#8213](https://github.com/OpenNebula/one/issues/8213).
