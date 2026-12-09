@@ -51,6 +51,7 @@ The following issues have been solved in 7.4.3:
 * Fix a race condition in the KVM driver disk detach action [#8325](https://github.com/OpenNebula/one/issues/8325).
 * Fix OpenNebula packages for SUSE Linux Enterprise Server 15 to use Ruby 3.4 instead of the distribution default Ruby 2.5 (see the [Compatibility Guide]({{% relref "compatibility#sles15-ruby34" %}})).
 * Fix KVM host memory exhaustion caused by duplicate TProxy daemons during repeated VM lifecycle operations [#8328](https://github.com/OpenNebula/one/issues/8328).
+* Fix OneForm cluster creation fails after editing Network Size [#8344](https://github.com/OpenNebula/one/issues/8344).
 * Fix OneKS cluster creation failures when images owned by other users share the same router or node image names [#8255](https://github.com/OpenNebula/one/issues/8255).
 * Fix `onevm updateconf` so it can set missing configuration attributes [#8231](https://github.com/OpenNebula/one/issues/8231).
 * Fix OneSwap Shift migrations failing with `Converted disk(s) not found` after the blueprint ran [#8240](https://github.com/OpenNebula/one/issues/8240).
