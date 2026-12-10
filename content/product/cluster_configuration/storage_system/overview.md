@@ -59,3 +59,10 @@ As an admin, restrict the usage of some storage options because these give low-l
 | --                                            | --                                                    | --     | --           | --             | --           | --             | --              | --  | --           |
 | [Raw Device Mapping]({{% relref "dev_ds" %}}) | Images accessed as block devices directly from hosts. | yes    | raw (block)  | yes            | no           | yes            | no              | KVM | EE/CE        |
 | [SAN - iSCSI]({{% relref "iscsi_ds" %}})      | Images accessed as iSCSI LUNs directly from hosts.    | yes    | raw (volume) | yes            | no           | yes            | yes             | KVM | EE/CE        |
+
+### Storage Feature Incompatibilities
+
+- **Backups and snapshots:** Configuring a VM for [incremental backups]({{% relref "product/virtual_machines_operation/virtual_machine_backups/operations.md#limitations" %}}) blocks the creation of disk and VM snapshots, even before the first backup. Existing VM snapshots, or snapshots on a `qcow2` disk selected for backup, block incremental backups. Full backup mode does not impose this restriction.
+- **Snapshots and datastore migration:** Existing VM snapshots block [live datastore migration]({{% relref "product/virtual_machines_operation/virtual_machines/vm_resources.md#live-storage-migration" %}}). Existing disk snapshots block datastore migration unless the target System Datastore supports snapshot migration (`DS_MIGRATE_SNAP="YES"`).
+- **Different drivers and datastore migration:** Cold and live datastore migrations require the source and target System Datastores to use the same `TM_MAD`.
+- **VirtioFS and VM operations:** Attaching a [VirtioFS]({{% relref "virtiofs_ds" %}}) disk blocks live migration, VM snapshots, and VM backups for the entire VM, even if its other disks support those operations.
