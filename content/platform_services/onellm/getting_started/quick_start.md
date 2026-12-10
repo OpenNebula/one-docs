@@ -11,9 +11,9 @@ This quick-start guide uses the Sunstone Web UI to register a Model and deploy i
 
 Quick-start workflow:
 
-* **Prepare the Environment**: Use a running Cluster with ready OneLLM Workers, the OneLLM Ready application, monitoring, and user access.
+* **Prepare the Environment**: Use a running OneKS Cluster with ready OneLLM Workers, the OneLLM Ready application, monitoring, and user access.
 * **Register a Model**: Provide its name, source repository, and revision.
-* **Create a Model Deployment**: Select the Model, target Cluster, and inference resources.
+* **Create a Model Deployment**: Select the Model, target K8s Cluster, and inference resources.
 * **Wait for the Deployment**: Follow progress until the deployment reaches `RUNNING`.
 * **Retrieve the Inference URL**: Open the deployment details and copy its endpoint for use by an inference client.
 * **Send an Inference Request**: Send a short prompt and check the Model's response.
@@ -32,10 +32,10 @@ alt="Empty OneLLM Models list with the Create Model action" align="center" width
 
 This guide uses **SmolLM2-135M-Instruct**, a compact public model with 135 million parameters, available from [Hugging Face]({{% relref "platform_services/onellm/references/model_sources.md#hugging-face" %}}). In **General**, complete the fields as shown below:
 
-* **Name**: `smollm2-135m-instruct`.
-* **Publisher** (optional): `HuggingFaceTB`.
+* **Name**: `smollm2-135m-instruct`
+* **Publisher** (optional): `HuggingFaceTB`
 * **Description** (optional): `A lightweight and instruction-tuned model with 135M parameters.`
-* **Source**: **Huggingface**.
+* **Source**: Huggingface
 
 {{< image path="/images/onellm/light/quick_start_create_model_general.png"
           pathDark="/images/onellm/dark/quick_start_create_model_general.png"
@@ -43,9 +43,9 @@ alt="Create Model General step with the SmolLM2 name, publisher, description, an
 
 Click **Next** to open **Source Configuration**, then complete the source settings:
 
-* **Model Repository**: `HuggingFaceTB/SmolLM2-135M-Instruct`.
-* **Repository Revision**: `main`.
-* **Access Token**: Leave empty; this public repository does not require authentication.
+* **Model Repository**: `HuggingFaceTB/SmolLM2-135M-Instruct`
+* **Repository Revision**: `main`
+* **Access Token**: Leave empty; this public repository does not require authentication
 
 OneLLM resolves `main` to a specific commit when registering the Model. Ensure that the target workers have sufficient memory and cache storage for the deployment.
 
@@ -63,7 +63,7 @@ Registration makes the Model available for deployment. The model files are downl
 
 ## Create a Model Deployment
 
-Go to **OneLLM -> Deployments** and click **Create Deployment**:
+Go to **OneLLM -> Deployments** and click **+ Create Deployment**:
 
 {{< image path="/images/onellm/light/quick_start_deployments_list.png"
           pathDark="/images/onellm/dark/quick_start_deployments_list.png"
@@ -71,11 +71,11 @@ alt="Empty OneLLM Deployments list with the Create Deployment action" align="cen
 
 The wizard guides you through the deployment settings. In **General**, complete the fields as follows:
 
-* **Name**: `smollm2-135m-demo`.
-* **Description** (optional): Leave empty.
-* **Model**: Select the registered **smollm2-135m-instruct** Model.
-* **Engine**: **vllm**.
-* **Orchestrator**: **kserve**.
+* **Name**: `smollm2-135m-demo`
+* **Description** (optional): Leave empty
+* **Model**: Select the registered **smollm2-135m-instruct** Model
+* **Engine**: **vllm**
+* **Orchestrator**: **kserve**
 
 Once completed, click **Next**:
 
@@ -85,11 +85,11 @@ alt="Create Deployment General step with smollm2-135m-demo, Model 49, vllm, and 
 
 In **Configuration**, complete the fields as follows:
 
-* **K8s Cluster**: Select the Cluster prepared in [Basic Configuration]({{% relref "platform_services/onellm/getting_started/basic_configuration.md" %}}). The screenshots use **example-ks-cluster**, with ID `20`.
+* **K8s Cluster**: Select the OneKS Cluster prepared in [Basic Configuration]({{% relref "platform_services/onellm/getting_started/basic_configuration.md" %}}). The screenshots use **example-ks-cluster**, with ID `20`.
 * **Deployment Capacity**:
-  * **CPU**: `2`.
-  * **Memory**: `8`, with **GB** selected as the unit.
-  * **GPU**: `0`, to run this example without a GPU.
+  * **CPU**: `2`
+  * **Memory**: `8`, with **GB** selected as the unit
+  * **GPU**: `0`, to run this example without a GPU
 
 Leave the optional **GPU Memory Utilization** field empty, then click **Next**:
 
@@ -97,7 +97,7 @@ Leave the optional **GPU Memory Utilization** field empty, then click **Next**:
           pathDark="/images/onellm/dark/quick_start_create_deployment_configuration.png"
 alt="Deployment Configuration with example-ks-cluster, 2 CPUs, 8 GB of memory, and 0 GPUs" align="center" width="90%" mb="20px" >}}
 
-In **Advanced Configuration**, leave **Enable advanced YAML configuration** disabled to use the generated manifest. Click **Finish** to start deployment:
+In **Advanced Configuration**, leave **Enable advanced YAML configuration** disabled to use the generated manifest. Click **Finish** to start the deployment:
 
 {{< image path="/images/onellm/light/quick_start_create_deployment_advanced.png"
           pathDark="/images/onellm/dark/quick_start_create_deployment_advanced.png"
@@ -105,7 +105,7 @@ alt="Advanced Configuration with advanced YAML editing disabled and the Finish a
 
 ## Wait for the Deployment
 
-After submission, Sunstone opens the **Deployment Logs** view for **smollm2-135m-demo**. The deployment enters `DEPLOYING` while OneLLM prepares the serving resources and waits for inference readiness. The first deployment of a Model may also need to download model files and the runtime image.
+After submission, Sunstone opens the **Deployment Logs** view for **smollm2-135m-demo**. The deployment enters `DEPLOYING` while OneLLM prepares the serving resources and waits for inference readiness. The first deployment of a Model may also need some time to download model files and the runtime image.
 
 {{< image path="/images/onellm/light/quick_start_create_deployment_logs.png"
           pathDark="/images/onellm/dark/quick_start_create_deployment_logs.png"

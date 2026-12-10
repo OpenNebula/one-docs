@@ -8,11 +8,11 @@ aliases: ["/platform_services/onellm/models/"]
 weight: 1
 ---
 
-Register a Model to make a source reference available for deployment. A Model record contains its name, source details, resolved revision and size, optional publisher and description, and registration time.
+Register an LLM Model to make a source reference available for deployment. A Model record contains its name, source details, resolved revision and size, optional publisher and description, and registration time.
 
 ## Register a Model
 
-Register the repository and revision you want to deploy using one of the supported [Model Sources]({{% relref "platform_services/onellm/references/model_sources.md" %}}). OneLLM resolves the source metadata and creates a Model registration; the model files are downloaded to the Cluster when needed for inference.
+Register the repository and revision you want to deploy using one of the supported [Model Sources]({{% relref "platform_services/onellm/references/model_sources.md" %}}). OneLLM resolves the source metadata and creates a Model registration; the model files are downloaded to the K8s Cluster when needed for inference.
 
 OneLLM resolves the requested revision to a specific commit when registering the Model. Later changes to the source branch do not change this registration.
 

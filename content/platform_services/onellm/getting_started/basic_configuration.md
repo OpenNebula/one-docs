@@ -12,22 +12,20 @@ Before users create Model Deployments, prepare a OneKS Kubernetes Cluster with m
 
 ## Prepare a Kubernetes Cluster with OneKS
 
-Complete the [OneKS Basic Configuration]({{% relref "platform_services/oneks/getting_started/basic_configuration.md" %}}), then follow the [Managed Kubernetes Quick Start]({{% relref "platform_services/oneks/getting_started/quick_start.md" %}}) to create and access a Kubernetes Cluster.
+Complete the [OneKS Basic Configuration]({{% relref "platform_services/oneks/getting_started/basic_configuration.md" %}}), then follow the first two steps of the [Managed Kubernetes Quick Start]({{% relref "platform_services/oneks/getting_started/quick_start.md" %}}) ([Create a New K8s Cluster]({{% relref "platform_services/oneks/getting_started/quick_start/#create-a-new-k8s-cluster" %}}) and [Retrieve the Kubeconfig]({{% relref "platform_services/oneks/getting_started/quick_start/#retrieve-the-kubeconfig" %}})).  to create and access a Kubernetes Cluster. **Do not** continue with the **Add Worker Capacity** section of that document, instead continue with [**Add OneLLM Workers**](#add-onellm-workers) below. 
 
-The target Cluster must:
+The target OneKS Cluster must:
 
-* Be in the `RUNNING` state.
-* Have its [OneKS monitor enabled and able to report to the OneKS service]({{% relref "platform_services/oneks/management/configuration.md#monitor-configuration" %}}).
-
-
-## Add OneLLM Workers
-
-Add a node group from the **OneLLM Workers** family to the target OneKS Cluster. These workers provide the compute capacity and local model storage used by Model Deployments.
+* Be in the `RUNNING` state
+* Have its [OneKS monitor enabled and able to report to the OneKS service]({{% relref "platform_services/oneks/management/configuration.md#monitor-configuration" %}})
 
 {{< alert title="Warning" type="warning" >}}
 For OneLLM, allocating at least **8 GiB of RAM to each control-plane VM** is recommended to accommodate the shared platform services.
 {{< /alert >}}
 
+## Add OneLLM Workers
+
+Add a node group from the **OneLLM Workers** family to the target OneKS Cluster. These workers provide the compute capacity and local model storage used by Model Deployments.
 
 {{< tabpane text=true right=false >}}
 {{% tab header="**Interfaces**:" disabled=true /%}}
@@ -35,7 +33,7 @@ For OneLLM, allocating at least **8 GiB of RAM to each control-plane VM** is rec
 {{% tab header="Sunstone"%}}
 Node groups are the main operational unit for managing worker capacity in OneKS. After the K8s Cluster is running, you can add OneLLM worker capacity by creating a node group from the Sunstone Web UI.
 
-From **Kubernetes -> K8S Clusters**, open the target K8s Cluster. Select the **Node Groups** tab, then click **Create Node Group**:
+From **Kubernetes -> K8S Clusters**, open the target K8s Cluster. Select the **Node Groups** tab, then click **+ Create Node Group**:
 
 {{< image path="/images/onellm/light/cluster_nodegroups.png"
           pathDark="/images/onellm/dark/cluster_nodegroups.png"
@@ -162,7 +160,7 @@ Install [**OneLLM Ready**]({{% relref "platform_services/oneks/catalog/onellm_re
 {{% tab header="**Interfaces**:" disabled=true /%}}
 
 {{% tab header="Sunstone"%}}
-From **Kubernetes -> K8S Clusters**, open the target K8s Cluster. Select the **Applications** tab, then click **Install Application**:
+From **Kubernetes -> K8S Clusters**, open the target K8s Cluster. Select the **Applications** tab, then click **+ Install Application**:
 
 {{< image path="/images/onellm/light/cluster_applications.png"
           pathDark="/images/onellm/dark/cluster_applications.png"
@@ -264,7 +262,7 @@ Models and Model Deployments have their own owners, groups, and permissions. Gra
 Users deploy Models within the worker capacity already prepared on the Cluster. Operators who create Clusters or worker groups also need the [OneKS infrastructure permissions]({{% relref "platform_services/oneks/getting_started/basic_configuration.md#user-permissions" %}}), access to the appliance, networks, and datastores, and sufficient quotas for the infrastructure VMs.
 
 {{< alert title="Note" type="info" >}}
-To enable the combined OneKS and OneLLM workflows in Sunstone, assign **AI Operator view** to the intended user group through the [Sunstone view configuration]({{% relref "product/cloud_system_administration/multitenancy/fireedge_sunstone_views.md" %}}).
+To enable the combined OneKS and OneLLM workflows in Sunstone, assign the **AI Operator view** to the intended user group through the [Sunstone view configuration]({{% relref "product/cloud_system_administration/multitenancy/fireedge_sunstone_views.md" %}}).
 
 The AI Operator view provides access to **Kubernetes -> K8s Clusters** and **OneLLM -> Models / Deployments**:
 
@@ -286,4 +284,4 @@ Before creating the first Model Deployment, check the following:
 
 ## Next Steps
 
-Once you’ve verified your configuration, follow the [Quick Start]({{% relref "platform_services/onellm/getting_started/quick_start.md" %}}) to register a Model, create your first Model Deployment, and get its inference endpoint.
+Once you’ve verified your configuration, follow the [Quick Start Guide]({{% relref "platform_services/onellm/getting_started/quick_start.md" %}}) to register a Model, create your first Model Deployment, and get its inference endpoint.

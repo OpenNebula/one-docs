@@ -16,10 +16,10 @@ This reference is intended for developers and integrators. For command-line work
 User authentication is based on [HTTP Basic access authentication](http://tools.ietf.org/html/rfc1945#section-11). The required credentials are the username and password.
 
 ```shell
-curl -u "username:password" http://oneks.example.server:10780/api/v1/models
+curl -u "username:password" http://oneks.example.server:10780/api/v1/clusters
 ```
 
-By default, the API listens at `http://localhost:10780`. Customize this value along with other API service settings in `/etc/one/oneks-server.conf`. For more information, see [OneKS Configuration]({{% relref "platform_services/oneks/management/configuration.md" %}}).
+By default, the OneKS (OneLLM) API listens at `http://localhost:10780` on the OpenNebula Front-end. Customize this value along with other API service settings in `/etc/one/oneks-server.conf`. For more information, see [OneKS Configuration]({{% relref "platform_services/oneks/management/configuration.md" %}}).
 
 ## API Methods
 
