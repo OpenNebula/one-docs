@@ -14,11 +14,12 @@ weight: "2"
 
 ## Types
 
-OpenNebula features three different datastore types:
+OpenNebula supports four Datastore types:
 
 * The **Image Datastore** stores the Image repository.
 * The **System Datastore** holds disk for running Virtual Machines, usually cloned from the Image Datastore.
 * The **Files & Kernels Datastore** to store plain files used in contextualization, or VM kernels used by some hypervisors.
+* The **Backup Datastore** stores Virtual Machine backups.
 
 By default, OpenNebula will create an image (`default`), system (`system`), and files datastore (`files`). These datastores are configured to use the SSH protocol to transfer images.  You can list the datastores in your cloud with the `onedatastore list` command:
 
@@ -180,6 +181,16 @@ NAME           : system
 STATE          : DISABLED
 ...
 ```
+
+## Datastore Monitoring Errors
+
+OpenNebula sets the state to `ERROR` when a monitoring probe fails for a Datastore. OpenNebula keeps the capacity reported by the last successful probe.
+
+To check the state, run `onedatastore show <DATASTORE_ID>` and look for `ERROR` in the `STATE` field. Check the Front-end's `oned.log` for the monitoring error.
+
+While a Datastore is in `ERROR`, OpenNebula rejects all write requests that target it. The scheduler skips System Datastores in `ERROR`. Manual VM deployment and migration to a different System Datastore also reject a target in `ERROR`.
+
+The next successful monitoring probe returns the Datastore to `READY` or `DISABLED` state depending on its previous state.
 
 ## Using Sunstone to Manage Datastores
 
