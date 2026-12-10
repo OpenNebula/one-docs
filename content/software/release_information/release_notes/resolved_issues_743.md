@@ -64,5 +64,6 @@ The following issues have been solved in 7.4.3:
 * Fix missing troubleshooting guidance for removing `lxc.apparmor.profile` from exported Linux Containers marketplace templates when the compute host's LXC build lacks AppArmor support [#7391](https://github.com/OpenNebula/one/issues/7391).
 * Fix stale Veeam backup mappings left by failed VM backups so they are cleared when a new backup starts for the same VM [#8303](https://github.com/OpenNebula/one/issues/8303).
 * Fix hard-coded oVirtAPI timeouts and retry limits for Veeam backups and restores [#8213](https://github.com/OpenNebula/one/issues/8213).
+* Fix Automatically determine Boot Disk ID [#8366](https://github.com/OpenNebula/one/issues/8366).
 * Fix LXC container SSH login on rhel8 appliances running on Ubuntu 2404 [#8369](https://github.com/OpenNebula/one/issues/8639).
 * Fix purefa TM mv doesn't check LCM_STATE and fails when the source host is unreachable [#8350](https://github.com/OpenNebula/one/issues/8350).
