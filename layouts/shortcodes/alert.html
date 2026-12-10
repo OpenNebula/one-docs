@@ -8,12 +8,12 @@
 {{ $icon_class := index $icon_map $type | default (index $icon_map "info") }}
 
 <div class="alert alert-{{ $type }}" role="alert">
-  {{ with $title }}
-    <div class="alert-heading">
-      <i class="alert-icon {{ $icon_class }}"></i> {{ . | safeHTML }}
-    </div>
-  {{ end }}
-  <div class="alert-body">
-      {{ .Inner | .Page.RenderString }}
-  </div>  
+{{- with $title }}
+<div class="alert-heading">
+<i class="alert-icon {{ $icon_class }}"></i> {{ . | safeHTML }}
+</div>
+{{- end }}
+<div class="alert-body">
+{{ .Inner | .Page.RenderString }}
+</div>
 </div>
