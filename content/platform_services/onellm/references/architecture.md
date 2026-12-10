@@ -11,7 +11,7 @@ This page describes how OneLLM manages model registration and inference workload
 
 ## Service Architecture
 
-OneLLM extends the OneKS server with **model registration** and **inference deployment management**, bringing Kubernetes Cluster management and LLM serving into the same OpenNebula service. OpenNebula clients such as **Sunstone** and the [`onellm` CLI]({{% relref "platform_services/onellm/references/onellm_cli.md" %}}) use the [OneLLM REST API]({{% relref "platform_services/oneks/references/oneks_api.md" %}}) to manage **Models** and **Model Deployments**, each with its own ownership and permissions.
+OneLLM extends the OneKS server with **model registration** and **inference deployment management**, bringing Kubernetes Cluster management and LLM serving into the same OpenNebula service. OpenNebula clients such as **Sunstone** and the [`onellm` CLI]({{% relref "platform_services/onellm/references/onellm_cli.md" %}}) use the [OneLLM REST API]({{% relref "platform_services/onellm/references/onellm_api.md" %}}) to manage **Models** and **Model Deployments**, each with its own ownership and permissions.
 
 {{< image path="/images/onellm/diagrams/onellm_architecture.png"
           alt="OneLLM service architecture showing management interfaces, model sources, the target OneKS Cluster, and inference clients"

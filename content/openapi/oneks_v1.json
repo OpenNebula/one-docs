@@ -3,7 +3,7 @@
     "info": {
         "title": "OneKS API",
         "version": "v1",
-        "description": "This specification defines all RESTful operations for OneKS, including Kubernetes clusters, nodegroups, monitoring, managed applications, and OneLLM models and deployments.\n"
+        "description": "This specification defines all RESTful operations for OneKS, including Kubernetes clusters, nodegroups, monitoring and managed applications.\n"
     },
     "servers": [
         {
@@ -36,14 +36,6 @@
         {
             "name": "monitoring",
             "description": "Read monitor snapshots and receive encrypted monitor callbacks"
-        },
-        {
-            "name": "models",
-            "description": "Register and manage OneLLM Models and inspect model sources."
-        },
-        {
-            "name": "model-deployments",
-            "description": "Deploy registered Models on prepared OneKS clusters and manage their lifecycle."
         }
     ],
     "paths": {
@@ -226,16 +218,6 @@
                         "schema": {
                             "type": "boolean"
                         }
-                    },
-                    {
-                        "name": "onellm",
-                        "in": "query",
-                        "required": false,
-                        "description": "Filter clusters prepared for OneLLM.",
-                        "schema": {
-                            "type": "boolean",
-                            "default": false
-                        }
                     }
                 ]
             },
@@ -250,60 +232,7 @@
                     "content": {
                         "application/json": {
                             "schema": {
-                                "type": "object",
-                                "properties": {
-                                    "name": {
-                                        "type": "string",
-                                        "description": "Cluster name"
-                                    },
-                                    "description": {
-                                        "type": "string",
-                                        "description": "Cluster description"
-                                    },
-                                    "kubernetes_version": {
-                                        "type": "string",
-                                        "description": "Kubernetes version to deploy"
-                                    },
-                                    "deployment": {
-                                        "$ref": "#/components/schemas/ClusterDeployment"
-                                    },
-                                    "spec": {
-                                        "type": "object",
-                                        "description": "Control plane family and flavour selection used during cluster creation.",
-                                        "properties": {
-                                            "name": {
-                                                "type": "string",
-                                                "description": "Optional control plane group name override"
-                                            },
-                                            "description": {
-                                                "type": "string",
-                                                "description": "Optional control plane group description override"
-                                            },
-                                            "family": {
-                                                "type": "string",
-                                                "description": "Control plane family. When omitted, the backend defaults to `general`."
-                                            },
-                                            "flavour": {
-                                                "type": "string",
-                                                "description": "Control plane flavour to use"
-                                            },
-                                            "user_inputs_values": {
-                                                "type": "object",
-                                                "description": "Explicit values for the selected control plane flavour inputs",
-                                                "additionalProperties": true
-                                            }
-                                        },
-                                        "required": [
-                                            "flavour"
-                                        ]
-                                    }
-                                },
-                                "required": [
-                                    "name",
-                                    "kubernetes_version",
-                                    "deployment",
-                                    "spec"
-                                ]
+                                "$ref": "#/components/schemas/ClusterCreateRequest"
                             },
                             "example": {
                                 "name": "production-cluster",
@@ -418,21 +347,7 @@
                     "content": {
                         "application/json": {
                             "schema": {
-                                "allOf": [
-                                    {
-                                        "$ref": "#/components/schemas/ClusterDeployment"
-                                    },
-                                    {
-                                        "type": "object",
-                                        "properties": {
-                                            "family": {
-                                                "type": "string",
-                                                "description": "Control-plane family used for appliance validation.",
-                                                "default": "general"
-                                            }
-                                        }
-                                    }
-                                ]
+                                "$ref": "#/components/schemas/ClusterDeployment"
                             },
                             "example": {
                                 "cluster": {
@@ -490,21 +405,7 @@
                     "content": {
                         "application/json": {
                             "schema": {
-                                "allOf": [
-                                    {
-                                        "$ref": "#/components/schemas/ClusterDeployment"
-                                    },
-                                    {
-                                        "type": "object",
-                                        "properties": {
-                                            "family": {
-                                                "type": "string",
-                                                "description": "Control-plane family used for appliance validation.",
-                                                "default": "general"
-                                            }
-                                        }
-                                    }
-                                ]
+                                "$ref": "#/components/schemas/ClusterDeployment"
                             },
                             "example": {
                                 "cluster": {
@@ -643,17 +544,7 @@
                     "content": {
                         "application/json": {
                             "schema": {
-                                "type": "object",
-                                "description": "Update payload accepted by the cluster controller.",
-                                "properties": {
-                                    "name": {
-                                        "type": "string"
-                                    },
-                                    "description": {
-                                        "type": "string"
-                                    }
-                                },
-                                "additionalProperties": true
+                                "$ref": "#/components/schemas/ClusterUpdateRequest"
                             },
                             "example": {
                                 "description": "Updated cluster description"
@@ -761,13 +652,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "kubeconfig": {
-                                            "type": "string",
-                                            "description": "Kubeconfig content encoded as YAML text, sourced from the control plane group."
-                                        }
-                                    }
+                                    "$ref": "#/components/schemas/ClusterKubeconfig"
                                 }
                             }
                         }
@@ -833,20 +718,7 @@
                     "content": {
                         "application/json": {
                             "schema": {
-                                "type": "object",
-                                "properties": {
-                                    "action": {
-                                        "type": "string",
-                                        "default": "retry",
-                                        "enum": [
-                                            "retry",
-                                            "success",
-                                            "failure",
-                                            "delete-db"
-                                        ],
-                                        "description": "Recovery decision. delete-db is only available for Cluster recovery."
-                                    }
-                                }
+                                "$ref": "#/components/schemas/RecoveryRequest"
                             },
                             "example": {
                                 "action": "retry"
@@ -879,16 +751,7 @@
                     "content": {
                         "application/json": {
                             "schema": {
-                                "type": "object",
-                                "properties": {
-                                    "kubernetes_version": {
-                                        "type": "string",
-                                        "description": "Target Kubernetes version. It must be listed in the selected control plane family's `supported_k8s_versions`."
-                                    }
-                                },
-                                "required": [
-                                    "kubernetes_version"
-                                ]
+                                "$ref": "#/components/schemas/ClusterUpgradeRequest"
                             },
                             "example": {
                                 "kubernetes_version": "v1.32.9"
@@ -1128,34 +991,7 @@
                     "content": {
                         "application/json": {
                             "schema": {
-                                "type": "object",
-                                "properties": {
-                                    "name": {
-                                        "type": "string",
-                                        "description": "Nodegroup name"
-                                    },
-                                    "family": {
-                                        "type": "string",
-                                        "description": "Nodegroup family. When omitted, the backend defaults to `general`."
-                                    },
-                                    "flavour": {
-                                        "type": "string",
-                                        "description": "Nodegroup flavour to use"
-                                    },
-                                    "description": {
-                                        "type": "string",
-                                        "description": "Nodegroup description"
-                                    },
-                                    "user_inputs_values": {
-                                        "type": "object",
-                                        "description": "Explicit values for the selected nodegroup flavour inputs",
-                                        "additionalProperties": true
-                                    }
-                                },
-                                "required": [
-                                    "name",
-                                    "flavour"
-                                ]
+                                "$ref": "#/components/schemas/NodeGroupCreateRequest"
                             },
                             "example": {
                                 "name": "workers-medium",
@@ -1281,17 +1117,7 @@
                     "content": {
                         "application/json": {
                             "schema": {
-                                "type": "object",
-                                "description": "Update payload accepted by the nodegroup controller.",
-                                "properties": {
-                                    "name": {
-                                        "type": "string"
-                                    },
-                                    "description": {
-                                        "type": "string"
-                                    }
-                                },
-                                "additionalProperties": true
+                                "$ref": "#/components/schemas/NodeGroupUpdateRequest"
                             },
                             "example": {
                                 "description": "Updated worker pool description"
@@ -1483,17 +1309,7 @@
                     "content": {
                         "application/json": {
                             "schema": {
-                                "type": "object",
-                                "properties": {
-                                    "target": {
-                                        "type": "integer",
-                                        "minimum": 0,
-                                        "description": "Desired number of worker nodes"
-                                    }
-                                },
-                                "required": [
-                                    "target"
-                                ]
+                                "$ref": "#/components/schemas/NodeGroupScaleRequest"
                             },
                             "example": {
                                 "target": 5
@@ -1743,57 +1559,7 @@
                                 "schema": {
                                     "type": "array",
                                     "items": {
-                                        "type": "object",
-                                        "properties": {
-                                            "resource": {
-                                                "type": "string",
-                                                "description": "Kubernetes resource kind in plural form."
-                                            },
-                                            "namespace": {
-                                                "type": "string",
-                                                "description": "Kubernetes namespace."
-                                            },
-                                            "name": {
-                                                "type": "string",
-                                                "description": "Kubernetes resource name."
-                                            },
-                                            "path": {
-                                                "type": "string",
-                                                "description": "Observed field path."
-                                            },
-                                            "value": {
-                                                "nullable": true,
-                                                "description": "Observed scalar value.",
-                                                "oneOf": [
-                                                    {
-                                                        "type": "string"
-                                                    },
-                                                    {
-                                                        "type": "integer"
-                                                    },
-                                                    {
-                                                        "type": "number"
-                                                    },
-                                                    {
-                                                        "type": "boolean"
-                                                    }
-                                                ]
-                                            },
-                                            "createdAt": {
-                                                "type": "integer",
-                                                "format": "int64",
-                                                "minimum": 0,
-                                                "description": "Unix timestamp."
-                                            }
-                                        },
-                                        "required": [
-                                            "resource",
-                                            "namespace",
-                                            "name",
-                                            "path",
-                                            "value",
-                                            "createdAt"
-                                        ]
+                                        "$ref": "#/components/schemas/Observation"
                                     }
                                 }
                             }
@@ -1838,18 +1604,7 @@
                     "content": {
                         "application/json": {
                             "schema": {
-                                "type": "object",
-                                "description": "AES-256-GCM encrypted monitor payload encoded as Base64.",
-                                "properties": {
-                                    "payload": {
-                                        "type": "string",
-                                        "format": "byte",
-                                        "description": "Base64-encoded nonce, ciphertext and authentication tag."
-                                    }
-                                },
-                                "required": [
-                                    "payload"
-                                ]
+                                "$ref": "#/components/schemas/EncryptedMonitorPayload"
                             }
                         }
                     }
@@ -1905,50 +1660,7 @@
                                 "schema": {
                                     "type": "array",
                                     "items": {
-                                        "allOf": [
-                                            {
-                                                "type": "object",
-                                                "properties": {
-                                                    "action": {
-                                                        "type": "string",
-                                                        "description": "Short action name recorded in the lifecycle history"
-                                                    },
-                                                    "description": {
-                                                        "type": "string",
-                                                        "description": "Human-readable description of the event"
-                                                    },
-                                                    "time": {
-                                                        "type": "integer",
-                                                        "format": "int64",
-                                                        "description": "Unix timestamp of the event"
-                                                    }
-                                                }
-                                            },
-                                            {
-                                                "type": "object",
-                                                "properties": {
-                                                    "kind": {
-                                                        "type": "string",
-                                                        "enum": [
-                                                            "Cluster",
-                                                            "ControlPlane",
-                                                            "NodeGroup"
-                                                        ]
-                                                    },
-                                                    "resource_id": {
-                                                        "type": "integer"
-                                                    },
-                                                    "resource_name": {
-                                                        "type": "string"
-                                                    }
-                                                },
-                                                "required": [
-                                                    "kind",
-                                                    "resource_id",
-                                                    "resource_name"
-                                                ]
-                                            }
-                                        ]
+                                        "$ref": "#/components/schemas/HistoricEvent"
                                     }
                                 }
                             }
@@ -2040,18 +1752,7 @@
                     "content": {
                         "application/json": {
                             "schema": {
-                                "type": "object",
-                                "description": "AES-256-GCM encrypted monitor payload encoded as Base64.",
-                                "properties": {
-                                    "payload": {
-                                        "type": "string",
-                                        "format": "byte",
-                                        "description": "Base64-encoded nonce, ciphertext and authentication tag."
-                                    }
-                                },
-                                "required": [
-                                    "payload"
-                                ]
+                                "$ref": "#/components/schemas/EncryptedMonitorPayload"
                             }
                         }
                     }
@@ -2104,18 +1805,7 @@
                     "content": {
                         "application/json": {
                             "schema": {
-                                "type": "object",
-                                "description": "AES-256-GCM encrypted monitor payload encoded as Base64.",
-                                "properties": {
-                                    "payload": {
-                                        "type": "string",
-                                        "format": "byte",
-                                        "description": "Base64-encoded nonce, ciphertext and authentication tag."
-                                    }
-                                },
-                                "required": [
-                                    "payload"
-                                ]
+                                "$ref": "#/components/schemas/EncryptedMonitorPayload"
                             }
                         }
                     }
@@ -2203,57 +1893,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "meta": {
-                                            "type": "object",
-                                            "properties": {
-                                                "mode": {
-                                                    "type": "string",
-                                                    "enum": [
-                                                        "all"
-                                                    ]
-                                                },
-                                                "page": {
-                                                    "type": "integer"
-                                                },
-                                                "per_page": {
-                                                    "type": "integer"
-                                                },
-                                                "total_pages": {
-                                                    "type": "integer"
-                                                },
-                                                "total_lines": {
-                                                    "type": "integer"
-                                                }
-                                            },
-                                            "required": [
-                                                "total_lines"
-                                            ]
-                                        },
-                                        "lines": {
-                                            "type": "array",
-                                            "items": {
-                                                "type": "object",
-                                                "properties": {
-                                                    "level": {
-                                                        "type": "string"
-                                                    },
-                                                    "text": {
-                                                        "type": "string"
-                                                    }
-                                                },
-                                                "required": [
-                                                    "level",
-                                                    "text"
-                                                ]
-                                            }
-                                        }
-                                    },
-                                    "required": [
-                                        "meta",
-                                        "lines"
-                                    ]
+                                    "$ref": "#/components/schemas/LogResponse"
                                 }
                             }
                         }
@@ -2367,18 +2007,7 @@
                     "content": {
                         "application/json": {
                             "schema": {
-                                "type": "object",
-                                "description": "AES-256-GCM encrypted monitor payload encoded as Base64.",
-                                "properties": {
-                                    "payload": {
-                                        "type": "string",
-                                        "format": "byte",
-                                        "description": "Base64-encoded nonce, ciphertext and authentication tag."
-                                    }
-                                },
-                                "required": [
-                                    "payload"
-                                ]
+                                "$ref": "#/components/schemas/EncryptedMonitorPayload"
                             }
                         }
                     }
@@ -2544,7 +2173,7 @@
                                 "schema": {
                                     "type": "array",
                                     "items": {
-                                        "$ref": "#/components/schemas/Application"
+                                        "$ref": "#/components/schemas/ApplicationSummary"
                                     }
                                 }
                             }
@@ -2605,76 +2234,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "allOf": [
-                                        {
-                                            "$ref": "#/components/schemas/Application"
-                                        },
-                                        {
-                                            "type": "object",
-                                            "properties": {
-                                                "authSecret": {
-                                                    "type": "string"
-                                                },
-                                                "defaultValuesContent": {
-                                                    "type": "string"
-                                                },
-                                                "deploymentConstraints": {
-                                                    "type": "array",
-                                                    "items": {
-                                                        "type": "string"
-                                                    }
-                                                },
-                                                "installDefaults": {
-                                                    "type": "object",
-                                                    "properties": {
-                                                        "releaseName": {
-                                                            "type": "string"
-                                                        },
-                                                        "targetNamespace": {
-                                                            "type": "string"
-                                                        },
-                                                        "createNamespace": {
-                                                            "type": "boolean"
-                                                        }
-                                                    },
-                                                    "required": [
-                                                        "releaseName",
-                                                        "targetNamespace",
-                                                        "createNamespace"
-                                                    ]
-                                                },
-                                                "dependencies": {
-                                                    "type": "array",
-                                                    "items": {
-                                                        "type": "object",
-                                                        "properties": {
-                                                            "id": {
-                                                                "type": "string"
-                                                            },
-                                                            "name": {
-                                                                "type": "string"
-                                                            },
-                                                            "repo": {
-                                                                "type": "string"
-                                                            },
-                                                            "chart": {
-                                                                "type": "string"
-                                                            },
-                                                            "version": {
-                                                                "type": "string"
-                                                            }
-                                                        },
-                                                        "required": [
-                                                            "id",
-                                                            "name",
-                                                            "chart",
-                                                            "version"
-                                                        ]
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    ]
+                                    "$ref": "#/components/schemas/ApplicationDefinition"
                                 }
                             }
                         }
@@ -2783,32 +2343,7 @@
                     "content": {
                         "application/json": {
                             "schema": {
-                                "type": "object",
-                                "properties": {
-                                    "application_id": {
-                                        "type": "string",
-                                        "description": "Application catalogue UUID."
-                                    },
-                                    "release_name": {
-                                        "type": "string",
-                                        "description": "Optional RFC 1123 Helm release override."
-                                    },
-                                    "target_namespace": {
-                                        "type": "string",
-                                        "description": "Optional RFC 1123 namespace override."
-                                    },
-                                    "create_namespace": {
-                                        "type": "boolean"
-                                    },
-                                    "user_input_values": {
-                                        "type": "object",
-                                        "description": "Application input values keyed by input name.",
-                                        "additionalProperties": true
-                                    }
-                                },
-                                "required": [
-                                    "application_id"
-                                ]
+                                "$ref": "#/components/schemas/InstallApplicationRequest"
                             },
                             "example": {
                                 "application_id": "d511b694-d868-4e40-8224-fdf6a0ca3383",
@@ -2929,1889 +2464,6 @@
                 "responses": {
                     "202": {
                         "$ref": "#/components/responses/202"
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/401"
-                    },
-                    "403": {
-                        "$ref": "#/components/responses/403"
-                    },
-                    "404": {
-                        "$ref": "#/components/responses/404"
-                    },
-                    "405": {
-                        "$ref": "#/components/responses/405"
-                    },
-                    "409": {
-                        "$ref": "#/components/responses/409"
-                    },
-                    "500": {
-                        "$ref": "#/components/responses/500"
-                    }
-                }
-            }
-        },
-        "/models/sources": {
-            "get": {
-                "tags": [
-                    "models"
-                ],
-                "summary": "List Model sources",
-                "description": "Returns supported Model source types.",
-                "responses": {
-                    "200": {
-                        "description": "Source identifiers",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "array",
-                                    "items": {
-                                        "type": "string",
-                                        "enum": [
-                                            "huggingface"
-                                        ]
-                                    }
-                                },
-                                "example": [
-                                    "huggingface"
-                                ]
-                            }
-                        }
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/401"
-                    },
-                    "403": {
-                        "$ref": "#/components/responses/403"
-                    },
-                    "500": {
-                        "$ref": "#/components/responses/500"
-                    }
-                }
-            }
-        },
-        "/models/sources/{source}/inputs": {
-            "get": {
-                "tags": [
-                    "models"
-                ],
-                "summary": "Get Model source inputs",
-                "description": "Returns input definitions for the selected Model source.",
-                "parameters": [
-                    {
-                        "name": "source",
-                        "in": "path",
-                        "required": true,
-                        "description": "Supported Model source.",
-                        "schema": {
-                            "type": "string",
-                            "enum": [
-                                "huggingface"
-                            ]
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "Source input definitions",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "array",
-                                    "items": {
-                                        "$ref": "#/components/schemas/UserInput"
-                                    }
-                                },
-                                "example": [
-                                    {
-                                        "name": "reference",
-                                        "description": "Hugging Face model repository identifier in owner/model format.",
-                                        "type": "string",
-                                        "mandatory": true
-                                    },
-                                    {
-                                        "name": "revision",
-                                        "description": "Repository branch, tag, or commit hash to use.",
-                                        "type": "string",
-                                        "default": "main",
-                                        "mandatory": true
-                                    },
-                                    {
-                                        "name": "token",
-                                        "description": "Hugging Face access token required for private or gated models.",
-                                        "type": "string",
-                                        "sensitive": true
-                                    }
-                                ]
-                            }
-                        }
-                    },
-                    "400": {
-                        "$ref": "#/components/responses/400"
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/401"
-                    },
-                    "403": {
-                        "$ref": "#/components/responses/403"
-                    },
-                    "500": {
-                        "$ref": "#/components/responses/500"
-                    }
-                }
-            }
-        },
-        "/models": {
-            "get": {
-                "tags": [
-                    "models"
-                ],
-                "summary": "List registered Models",
-                "description": "Returns registered Models visible to the caller.",
-                "parameters": [
-                    {
-                        "name": "include_sensitive",
-                        "in": "query",
-                        "required": false,
-                        "description": "Return source credentials only when explicitly requested by the owning user or a oneadmin group member. Group ownership alone does not grant access to secrets.",
-                        "schema": {
-                            "type": "boolean",
-                            "default": false
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "Model document array",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "array",
-                                    "items": {
-                                        "$ref": "#/components/schemas/Model"
-                                    }
-                                }
-                            }
-                        }
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/401"
-                    },
-                    "403": {
-                        "$ref": "#/components/responses/403"
-                    },
-                    "500": {
-                        "$ref": "#/components/responses/500"
-                    }
-                }
-            },
-            "post": {
-                "tags": [
-                    "models"
-                ],
-                "summary": "Register a Model",
-                "description": "Registers a Model.",
-                "parameters": [
-                    {
-                        "name": "include_sensitive",
-                        "in": "query",
-                        "required": false,
-                        "description": "Return source credentials only when explicitly requested by the owning user or a oneadmin group member. Group ownership alone does not grant access to secrets.",
-                        "schema": {
-                            "type": "boolean",
-                            "default": false
-                        }
-                    }
-                ],
-                "requestBody": {
-                    "required": true,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "type": "object",
-                                "properties": {
-                                    "name": {
-                                        "type": "string",
-                                        "description": "RFC 1123 name: lowercase letters, digits and hyphens; start and end with a letter or digit.",
-                                        "minLength": 1,
-                                        "maxLength": 63,
-                                        "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$"
-                                    },
-                                    "description": {
-                                        "type": "string",
-                                        "nullable": true
-                                    },
-                                    "publisher": {
-                                        "type": "string",
-                                        "nullable": true
-                                    },
-                                    "source": {
-                                        "type": "object",
-                                        "properties": {
-                                            "type": {
-                                                "type": "string",
-                                                "description": "Model source identifier.",
-                                                "enum": [
-                                                    "huggingface"
-                                                ]
-                                            },
-                                            "reference": {
-                                                "type": "string",
-                                                "description": "Hugging Face repository identifier in owner/model format.",
-                                                "minLength": 1,
-                                                "example": "Qwen/Qwen3-8B"
-                                            },
-                                            "revision": {
-                                                "type": "string",
-                                                "description": "Branch, tag or commit hash. Required in API input; interactive forms offer main as the default.",
-                                                "minLength": 1,
-                                                "example": "main"
-                                            },
-                                            "credentials": {
-                                                "type": "object",
-                                                "properties": {
-                                                    "token": {
-                                                        "type": "string",
-                                                        "description": "Hugging Face token with access to the repository.",
-                                                        "minLength": 1,
-                                                        "format": "password"
-                                                    }
-                                                },
-                                                "required": [
-                                                    "token"
-                                                ]
-                                            }
-                                        },
-                                        "required": [
-                                            "type",
-                                            "reference",
-                                            "revision"
-                                        ],
-                                        "additionalProperties": false
-                                    }
-                                },
-                                "required": [
-                                    "name",
-                                    "source"
-                                ],
-                                "additionalProperties": false
-                            },
-                            "example": {
-                                "name": "qwen3-8b",
-                                "source": {
-                                    "type": "huggingface",
-                                    "reference": "Qwen/Qwen3-8B",
-                                    "revision": "main"
-                                }
-                            }
-                        }
-                    }
-                },
-                "responses": {
-                    "201": {
-                        "description": "Registered Model document",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/Model"
-                                }
-                            }
-                        }
-                    },
-                    "400": {
-                        "$ref": "#/components/responses/400"
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/401"
-                    },
-                    "403": {
-                        "$ref": "#/components/responses/403"
-                    },
-                    "404": {
-                        "$ref": "#/components/responses/404"
-                    },
-                    "405": {
-                        "$ref": "#/components/responses/405"
-                    },
-                    "500": {
-                        "$ref": "#/components/responses/500"
-                    }
-                }
-            }
-        },
-        "/models/{id}": {
-            "get": {
-                "tags": [
-                    "models"
-                ],
-                "summary": "Get a registered Model",
-                "description": "Returns a registered Model.",
-                "parameters": [
-                    {
-                        "name": "id",
-                        "in": "path",
-                        "required": true,
-                        "description": "Registered Model ID.",
-                        "schema": {
-                            "type": "integer"
-                        }
-                    },
-                    {
-                        "name": "include_sensitive",
-                        "in": "query",
-                        "required": false,
-                        "description": "Return source credentials only when explicitly requested by the owning user or a oneadmin group member. Group ownership alone does not grant access to secrets.",
-                        "schema": {
-                            "type": "boolean",
-                            "default": false
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "Model document",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/Model"
-                                }
-                            }
-                        }
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/401"
-                    },
-                    "403": {
-                        "$ref": "#/components/responses/403"
-                    },
-                    "404": {
-                        "$ref": "#/components/responses/404"
-                    },
-                    "500": {
-                        "$ref": "#/components/responses/500"
-                    }
-                }
-            },
-            "patch": {
-                "tags": [
-                    "models"
-                ],
-                "summary": "Update Model metadata",
-                "description": "Updates Model metadata.",
-                "parameters": [
-                    {
-                        "name": "id",
-                        "in": "path",
-                        "required": true,
-                        "description": "Registered Model ID.",
-                        "schema": {
-                            "type": "integer"
-                        }
-                    },
-                    {
-                        "name": "include_sensitive",
-                        "in": "query",
-                        "required": false,
-                        "description": "Return source credentials only when explicitly requested by the owning user or a oneadmin group member. Group ownership alone does not grant access to secrets.",
-                        "schema": {
-                            "type": "boolean",
-                            "default": false
-                        }
-                    }
-                ],
-                "requestBody": {
-                    "required": true,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "type": "object",
-                                "properties": {
-                                    "name": {
-                                        "type": "string",
-                                        "description": "RFC 1123 name: lowercase letters, digits and hyphens; start and end with a letter or digit.",
-                                        "minLength": 1,
-                                        "maxLength": 63,
-                                        "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$"
-                                    },
-                                    "description": {
-                                        "type": "string",
-                                        "nullable": true
-                                    },
-                                    "publisher": {
-                                        "type": "string",
-                                        "nullable": true
-                                    }
-                                },
-                                "minProperties": 1,
-                                "additionalProperties": false,
-                                "description": "Metadata-only update. Source identity, revision and credentials cannot be changed."
-                            },
-                            "example": {
-                                "description": "Approved inference model"
-                            }
-                        }
-                    }
-                },
-                "responses": {
-                    "200": {
-                        "description": "Updated Model document",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/Model"
-                                }
-                            }
-                        }
-                    },
-                    "400": {
-                        "$ref": "#/components/responses/400"
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/401"
-                    },
-                    "403": {
-                        "$ref": "#/components/responses/403"
-                    },
-                    "404": {
-                        "$ref": "#/components/responses/404"
-                    },
-                    "405": {
-                        "$ref": "#/components/responses/405"
-                    },
-                    "500": {
-                        "$ref": "#/components/responses/500"
-                    }
-                }
-            },
-            "delete": {
-                "tags": [
-                    "models"
-                ],
-                "summary": "Delete a Model registration",
-                "description": "Deletes a Model registration.",
-                "parameters": [
-                    {
-                        "name": "id",
-                        "in": "path",
-                        "required": true,
-                        "description": "Registered Model ID.",
-                        "schema": {
-                            "type": "integer"
-                        }
-                    }
-                ],
-                "responses": {
-                    "204": {
-                        "$ref": "#/components/responses/204"
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/401"
-                    },
-                    "403": {
-                        "$ref": "#/components/responses/403"
-                    },
-                    "404": {
-                        "$ref": "#/components/responses/404"
-                    },
-                    "500": {
-                        "$ref": "#/components/responses/500"
-                    }
-                }
-            }
-        },
-        "/model-deployments/preview": {
-            "post": {
-                "tags": [
-                    "model-deployments"
-                ],
-                "summary": "Preview a Model Deployment manifest",
-                "description": "Generates a manifest preview for a Model Deployment.",
-                "requestBody": {
-                    "required": true,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "type": "object",
-                                "properties": {
-                                    "name": {
-                                        "type": "string",
-                                        "description": "RFC 1123 name: lowercase letters, digits and hyphens; start and end with a letter or digit.",
-                                        "minLength": 1,
-                                        "maxLength": 63,
-                                        "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$"
-                                    },
-                                    "description": {
-                                        "type": "string",
-                                        "nullable": true
-                                    },
-                                    "model_id": {
-                                        "type": "integer",
-                                        "minimum": 0,
-                                        "description": "Registered Model ID."
-                                    },
-                                    "cluster_id": {
-                                        "type": "integer",
-                                        "minimum": 0,
-                                        "description": "Eligible OneKS Kubernetes Cluster ID."
-                                    },
-                                    "orchestrator": {
-                                        "type": "object",
-                                        "properties": {
-                                            "type": {
-                                                "type": "string",
-                                                "enum": [
-                                                    "kserve"
-                                                ]
-                                            }
-                                        },
-                                        "required": [
-                                            "type"
-                                        ],
-                                        "additionalProperties": false,
-                                        "description": "KServe serving-resource orchestration on the shared OneLLM Ready platform. No additional standard inputs."
-                                    },
-                                    "engine": {
-                                        "type": "object",
-                                        "properties": {
-                                            "type": {
-                                                "type": "string",
-                                                "enum": [
-                                                    "vllm"
-                                                ]
-                                            }
-                                        },
-                                        "required": [
-                                            "type"
-                                        ],
-                                        "additionalProperties": false,
-                                        "description": "vLLM runtime. GPU=0 selects the CPU image; a positive GPU count selects the GPU image. No additional standard inputs."
-                                    },
-                                    "roles": {
-                                        "type": "object",
-                                        "properties": {
-                                            "main": {
-                                                "type": "object",
-                                                "properties": {
-                                                    "replicas": {
-                                                        "type": "integer",
-                                                        "enum": [
-                                                            1
-                                                        ],
-                                                        "description": "The standard configuration supports one main replica."
-                                                    },
-                                                    "resources": {
-                                                        "type": "object",
-                                                        "properties": {
-                                                            "cpu": {
-                                                                "type": "number",
-                                                                "minimum": 0,
-                                                                "exclusiveMinimum": true,
-                                                                "description": "Positive finite CPU core request; fractional values are accepted.",
-                                                                "example": 4
-                                                            },
-                                                            "memory": {
-                                                                "type": "string",
-                                                                "description": "Positive Kubernetes memory quantity.",
-                                                                "pattern": "^(?:[1-9]\\d*(?:\\.\\d+)?|0\\.\\d*[1-9]\\d*)(?:[KMGTPE]i|[numkKMGTPE]|[eE][+-]?\\d+)?$",
-                                                                "example": "16Gi"
-                                                            },
-                                                            "gpu": {
-                                                                "type": "integer",
-                                                                "minimum": 0,
-                                                                "description": "NVIDIA GPU count. Use 0 for CPU inference.",
-                                                                "example": 0
-                                                            }
-                                                        },
-                                                        "required": [
-                                                            "cpu",
-                                                            "memory",
-                                                            "gpu"
-                                                        ],
-                                                        "additionalProperties": false
-                                                    }
-                                                },
-                                                "required": [
-                                                    "replicas",
-                                                    "resources"
-                                                ],
-                                                "additionalProperties": false
-                                            }
-                                        },
-                                        "required": [
-                                            "main"
-                                        ],
-                                        "additionalProperties": false
-                                    }
-                                },
-                                "required": [
-                                    "name",
-                                    "model_id",
-                                    "cluster_id",
-                                    "orchestrator",
-                                    "engine",
-                                    "roles"
-                                ],
-                                "additionalProperties": false,
-                                "description": "Structured creation settings. Preview accepts this object without a manifest."
-                            },
-                            "example": {
-                                "name": "example-inference",
-                                "model_id": 12,
-                                "cluster_id": 7,
-                                "orchestrator": {
-                                    "type": "kserve"
-                                },
-                                "engine": {
-                                    "type": "vllm"
-                                },
-                                "roles": {
-                                    "main": {
-                                        "replicas": 1,
-                                        "resources": {
-                                            "cpu": 4,
-                                            "memory": "16Gi",
-                                            "gpu": 0
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                },
-                "responses": {
-                    "200": {
-                        "description": "Generated manifest",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "manifest": {
-                                            "type": "string",
-                                            "description": "Generated Kubernetes YAML. Contains $ONEKS_DEPLOYMENT_ID until a deployment is allocated."
-                                        }
-                                    },
-                                    "required": [
-                                        "manifest"
-                                    ]
-                                }
-                            }
-                        }
-                    },
-                    "400": {
-                        "$ref": "#/components/responses/400"
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/401"
-                    },
-                    "403": {
-                        "$ref": "#/components/responses/403"
-                    },
-                    "404": {
-                        "$ref": "#/components/responses/404"
-                    },
-                    "405": {
-                        "$ref": "#/components/responses/405"
-                    },
-                    "500": {
-                        "$ref": "#/components/responses/500"
-                    }
-                }
-            }
-        },
-        "/model-deployments/engines": {
-            "get": {
-                "tags": [
-                    "model-deployments"
-                ],
-                "summary": "List inference engines",
-                "description": "Returns supported inference engine types.",
-                "responses": {
-                    "200": {
-                        "description": "Engine identifiers",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "array",
-                                    "items": {
-                                        "type": "string",
-                                        "enum": [
-                                            "vllm"
-                                        ]
-                                    }
-                                },
-                                "example": [
-                                    "vllm"
-                                ]
-                            }
-                        }
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/401"
-                    },
-                    "403": {
-                        "$ref": "#/components/responses/403"
-                    },
-                    "500": {
-                        "$ref": "#/components/responses/500"
-                    }
-                }
-            }
-        },
-        "/model-deployments/engines/{type}/inputs": {
-            "get": {
-                "tags": [
-                    "model-deployments"
-                ],
-                "summary": "Get engine inputs",
-                "description": "Returns input definitions for the selected inference engine.",
-                "parameters": [
-                    {
-                        "name": "type",
-                        "in": "path",
-                        "required": true,
-                        "description": "Supported engine identifier.",
-                        "schema": {
-                            "type": "string",
-                            "enum": [
-                                "vllm"
-                            ]
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "Engine input definitions",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "array",
-                                    "items": {
-                                        "$ref": "#/components/schemas/UserInput"
-                                    }
-                                },
-                                "example": []
-                            }
-                        }
-                    },
-                    "400": {
-                        "$ref": "#/components/responses/400"
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/401"
-                    },
-                    "403": {
-                        "$ref": "#/components/responses/403"
-                    },
-                    "500": {
-                        "$ref": "#/components/responses/500"
-                    }
-                }
-            }
-        },
-        "/model-deployments/orchestrators": {
-            "get": {
-                "tags": [
-                    "model-deployments"
-                ],
-                "summary": "List deployment orchestrators",
-                "description": "Returns supported orchestrator types.",
-                "responses": {
-                    "200": {
-                        "description": "Orchestrator identifiers",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "array",
-                                    "items": {
-                                        "type": "string",
-                                        "enum": [
-                                            "kserve"
-                                        ]
-                                    }
-                                },
-                                "example": [
-                                    "kserve"
-                                ]
-                            }
-                        }
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/401"
-                    },
-                    "403": {
-                        "$ref": "#/components/responses/403"
-                    },
-                    "500": {
-                        "$ref": "#/components/responses/500"
-                    }
-                }
-            }
-        },
-        "/model-deployments/orchestrators/{type}/inputs": {
-            "get": {
-                "tags": [
-                    "model-deployments"
-                ],
-                "summary": "Get orchestrator inputs",
-                "description": "Returns input definitions for the selected orchestrator.",
-                "parameters": [
-                    {
-                        "name": "type",
-                        "in": "path",
-                        "required": true,
-                        "description": "Supported orchestrator identifier.",
-                        "schema": {
-                            "type": "string",
-                            "enum": [
-                                "kserve"
-                            ]
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "Orchestrator input definitions",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "array",
-                                    "items": {
-                                        "$ref": "#/components/schemas/UserInput"
-                                    }
-                                },
-                                "example": []
-                            }
-                        }
-                    },
-                    "400": {
-                        "$ref": "#/components/responses/400"
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/401"
-                    },
-                    "403": {
-                        "$ref": "#/components/responses/403"
-                    },
-                    "500": {
-                        "$ref": "#/components/responses/500"
-                    }
-                }
-            }
-        },
-        "/model-deployments": {
-            "get": {
-                "tags": [
-                    "model-deployments"
-                ],
-                "summary": "List Model Deployments",
-                "description": "Returns Model Deployments visible to the caller.",
-                "responses": {
-                    "200": {
-                        "description": "Model Deployment document array",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "array",
-                                    "items": {
-                                        "$ref": "#/components/schemas/ModelDeployment"
-                                    }
-                                }
-                            }
-                        }
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/401"
-                    },
-                    "403": {
-                        "$ref": "#/components/responses/403"
-                    },
-                    "500": {
-                        "$ref": "#/components/responses/500"
-                    }
-                }
-            },
-            "post": {
-                "tags": [
-                    "model-deployments"
-                ],
-                "summary": "Create a Model Deployment",
-                "description": "Creates a Model Deployment and starts asynchronous provisioning.",
-                "requestBody": {
-                    "required": true,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "type": "object",
-                                "properties": {
-                                    "name": {
-                                        "type": "string",
-                                        "description": "RFC 1123 name: lowercase letters, digits and hyphens; start and end with a letter or digit.",
-                                        "minLength": 1,
-                                        "maxLength": 63,
-                                        "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$"
-                                    },
-                                    "description": {
-                                        "type": "string",
-                                        "nullable": true
-                                    },
-                                    "model_id": {
-                                        "type": "integer",
-                                        "minimum": 0,
-                                        "description": "Registered Model ID."
-                                    },
-                                    "cluster_id": {
-                                        "type": "integer",
-                                        "minimum": 0,
-                                        "description": "Eligible OneKS Kubernetes Cluster ID."
-                                    },
-                                    "orchestrator": {
-                                        "type": "object",
-                                        "properties": {
-                                            "type": {
-                                                "type": "string",
-                                                "enum": [
-                                                    "kserve"
-                                                ]
-                                            }
-                                        },
-                                        "required": [
-                                            "type"
-                                        ],
-                                        "additionalProperties": false,
-                                        "description": "KServe serving-resource orchestration on the shared OneLLM Ready platform. No additional standard inputs."
-                                    },
-                                    "engine": {
-                                        "type": "object",
-                                        "properties": {
-                                            "type": {
-                                                "type": "string",
-                                                "enum": [
-                                                    "vllm"
-                                                ]
-                                            }
-                                        },
-                                        "required": [
-                                            "type"
-                                        ],
-                                        "additionalProperties": false,
-                                        "description": "vLLM runtime. GPU=0 selects the CPU image; a positive GPU count selects the GPU image. No additional standard inputs."
-                                    },
-                                    "roles": {
-                                        "type": "object",
-                                        "properties": {
-                                            "main": {
-                                                "type": "object",
-                                                "properties": {
-                                                    "replicas": {
-                                                        "type": "integer",
-                                                        "enum": [
-                                                            1
-                                                        ],
-                                                        "description": "The standard configuration supports one main replica."
-                                                    },
-                                                    "resources": {
-                                                        "type": "object",
-                                                        "properties": {
-                                                            "cpu": {
-                                                                "type": "number",
-                                                                "minimum": 0,
-                                                                "exclusiveMinimum": true,
-                                                                "description": "Positive finite CPU core request; fractional values are accepted.",
-                                                                "example": 4
-                                                            },
-                                                            "memory": {
-                                                                "type": "string",
-                                                                "description": "Positive Kubernetes memory quantity.",
-                                                                "pattern": "^(?:[1-9]\\d*(?:\\.\\d+)?|0\\.\\d*[1-9]\\d*)(?:[KMGTPE]i|[numkKMGTPE]|[eE][+-]?\\d+)?$",
-                                                                "example": "16Gi"
-                                                            },
-                                                            "gpu": {
-                                                                "type": "integer",
-                                                                "minimum": 0,
-                                                                "description": "NVIDIA GPU count. Use 0 for CPU inference.",
-                                                                "example": 0
-                                                            }
-                                                        },
-                                                        "required": [
-                                                            "cpu",
-                                                            "memory",
-                                                            "gpu"
-                                                        ],
-                                                        "additionalProperties": false
-                                                    }
-                                                },
-                                                "required": [
-                                                    "replicas",
-                                                    "resources"
-                                                ],
-                                                "additionalProperties": false
-                                            }
-                                        },
-                                        "required": [
-                                            "main"
-                                        ],
-                                        "additionalProperties": false
-                                    },
-                                    "manifest": {
-                                        "type": "string",
-                                        "description": "Optional complete Kubernetes YAML manifest. When supplied, it replaces automatic manifest generation. Preserve managed names, namespaces, model/cache identities and monitoring metadata; $ONEKS_DEPLOYMENT_ID is replaced after allocation.",
-                                        "minLength": 1
-                                    }
-                                },
-                                "required": [
-                                    "name",
-                                    "model_id",
-                                    "cluster_id",
-                                    "orchestrator",
-                                    "engine",
-                                    "roles"
-                                ],
-                                "additionalProperties": false
-                            },
-                            "example": {
-                                "name": "example-inference",
-                                "model_id": 12,
-                                "cluster_id": 7,
-                                "orchestrator": {
-                                    "type": "kserve"
-                                },
-                                "engine": {
-                                    "type": "vllm"
-                                },
-                                "roles": {
-                                    "main": {
-                                        "replicas": 1,
-                                        "resources": {
-                                            "cpu": 4,
-                                            "memory": "16Gi",
-                                            "gpu": 0
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                },
-                "responses": {
-                    "201": {
-                        "description": "Deployment document; provisioning started",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ModelDeployment"
-                                }
-                            }
-                        }
-                    },
-                    "400": {
-                        "$ref": "#/components/responses/400"
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/401"
-                    },
-                    "403": {
-                        "$ref": "#/components/responses/403"
-                    },
-                    "404": {
-                        "$ref": "#/components/responses/404"
-                    },
-                    "405": {
-                        "$ref": "#/components/responses/405"
-                    },
-                    "500": {
-                        "$ref": "#/components/responses/500"
-                    }
-                }
-            }
-        },
-        "/model-deployments/{id}": {
-            "get": {
-                "tags": [
-                    "model-deployments"
-                ],
-                "summary": "Get a Model Deployment",
-                "description": "Returns a Model Deployment.",
-                "parameters": [
-                    {
-                        "name": "id",
-                        "in": "path",
-                        "required": true,
-                        "description": "Model Deployment ID.",
-                        "schema": {
-                            "type": "integer"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "Model Deployment document",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ModelDeployment"
-                                }
-                            }
-                        }
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/401"
-                    },
-                    "403": {
-                        "$ref": "#/components/responses/403"
-                    },
-                    "404": {
-                        "$ref": "#/components/responses/404"
-                    },
-                    "500": {
-                        "$ref": "#/components/responses/500"
-                    }
-                }
-            },
-            "patch": {
-                "tags": [
-                    "model-deployments"
-                ],
-                "summary": "Update Model Deployment metadata",
-                "description": "Updates Model Deployment metadata.",
-                "parameters": [
-                    {
-                        "name": "id",
-                        "in": "path",
-                        "required": true,
-                        "description": "Model Deployment ID.",
-                        "schema": {
-                            "type": "integer"
-                        }
-                    }
-                ],
-                "requestBody": {
-                    "required": true,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "type": "object",
-                                "properties": {
-                                    "name": {
-                                        "type": "string",
-                                        "description": "RFC 1123 name: lowercase letters, digits and hyphens; start and end with a letter or digit.",
-                                        "minLength": 1,
-                                        "maxLength": 63,
-                                        "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$"
-                                    },
-                                    "description": {
-                                        "type": "string",
-                                        "nullable": true
-                                    }
-                                },
-                                "minProperties": 1,
-                                "additionalProperties": false,
-                                "description": "Metadata-only update. The Model, Cluster, orchestrator, engine, capacity and saved manifest are immutable through this operation."
-                            },
-                            "example": {
-                                "description": "Updated deployment description"
-                            }
-                        }
-                    }
-                },
-                "responses": {
-                    "200": {
-                        "description": "Updated Model Deployment document",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ModelDeployment"
-                                }
-                            }
-                        }
-                    },
-                    "400": {
-                        "$ref": "#/components/responses/400"
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/401"
-                    },
-                    "403": {
-                        "$ref": "#/components/responses/403"
-                    },
-                    "404": {
-                        "$ref": "#/components/responses/404"
-                    },
-                    "405": {
-                        "$ref": "#/components/responses/405"
-                    },
-                    "500": {
-                        "$ref": "#/components/responses/500"
-                    }
-                }
-            },
-            "delete": {
-                "tags": [
-                    "model-deployments"
-                ],
-                "summary": "Delete a Model Deployment",
-                "description": "Starts asynchronous deletion of a Model Deployment.",
-                "parameters": [
-                    {
-                        "name": "id",
-                        "in": "path",
-                        "required": true,
-                        "description": "Model Deployment ID.",
-                        "schema": {
-                            "type": "integer"
-                        }
-                    }
-                ],
-                "responses": {
-                    "202": {
-                        "$ref": "#/components/responses/202"
-                    },
-                    "400": {
-                        "$ref": "#/components/responses/400"
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/401"
-                    },
-                    "403": {
-                        "$ref": "#/components/responses/403"
-                    },
-                    "404": {
-                        "$ref": "#/components/responses/404"
-                    },
-                    "405": {
-                        "$ref": "#/components/responses/405"
-                    },
-                    "500": {
-                        "$ref": "#/components/responses/500"
-                    }
-                }
-            }
-        },
-        "/models/{id}/chmod": {
-            "post": {
-                "tags": [
-                    "models"
-                ],
-                "summary": "Change Model permissions",
-                "description": "Changes the permissions of a Model.",
-                "parameters": [
-                    {
-                        "name": "id",
-                        "in": "path",
-                        "required": true,
-                        "description": "Registered Model ID.",
-                        "schema": {
-                            "type": "integer"
-                        }
-                    }
-                ],
-                "requestBody": {
-                    "required": true,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "type": "object",
-                                "properties": {
-                                    "octet": {
-                                        "type": "string",
-                                        "description": "New permissions in octal format (for example, `640`)."
-                                    }
-                                },
-                                "required": [
-                                    "octet"
-                                ]
-                            },
-                            "example": {
-                                "octet": "640"
-                            }
-                        }
-                    }
-                },
-                "responses": {
-                    "204": {
-                        "$ref": "#/components/responses/204"
-                    },
-                    "400": {
-                        "$ref": "#/components/responses/400"
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/401"
-                    },
-                    "403": {
-                        "$ref": "#/components/responses/403"
-                    },
-                    "404": {
-                        "$ref": "#/components/responses/404"
-                    },
-                    "500": {
-                        "$ref": "#/components/responses/500"
-                    }
-                }
-            }
-        },
-        "/models/{id}/chown": {
-            "post": {
-                "tags": [
-                    "models"
-                ],
-                "summary": "Change Model owner",
-                "description": "Changes the owner of a Model.",
-                "parameters": [
-                    {
-                        "name": "id",
-                        "in": "path",
-                        "required": true,
-                        "description": "Registered Model ID.",
-                        "schema": {
-                            "type": "integer"
-                        }
-                    }
-                ],
-                "requestBody": {
-                    "required": true,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "type": "object",
-                                "properties": {
-                                    "owner_id": {
-                                        "type": "integer",
-                                        "description": "New owner user ID."
-                                    },
-                                    "group_id": {
-                                        "type": "integer",
-                                        "description": "Optional new group ID. If omitted, the current group is preserved."
-                                    }
-                                },
-                                "required": [
-                                    "owner_id"
-                                ]
-                            },
-                            "example": {
-                                "owner_id": 42,
-                                "group_id": 100
-                            }
-                        }
-                    }
-                },
-                "responses": {
-                    "204": {
-                        "$ref": "#/components/responses/204"
-                    },
-                    "400": {
-                        "$ref": "#/components/responses/400"
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/401"
-                    },
-                    "403": {
-                        "$ref": "#/components/responses/403"
-                    },
-                    "404": {
-                        "$ref": "#/components/responses/404"
-                    },
-                    "500": {
-                        "$ref": "#/components/responses/500"
-                    }
-                }
-            }
-        },
-        "/models/{id}/chgrp": {
-            "post": {
-                "tags": [
-                    "models"
-                ],
-                "summary": "Change Model group",
-                "description": "Changes the group of a Model.",
-                "parameters": [
-                    {
-                        "name": "id",
-                        "in": "path",
-                        "required": true,
-                        "description": "Registered Model ID.",
-                        "schema": {
-                            "type": "integer"
-                        }
-                    }
-                ],
-                "requestBody": {
-                    "required": true,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "type": "object",
-                                "properties": {
-                                    "group_id": {
-                                        "type": "integer",
-                                        "description": "New group ID."
-                                    }
-                                },
-                                "required": [
-                                    "group_id"
-                                ]
-                            },
-                            "example": {
-                                "group_id": 100
-                            }
-                        }
-                    }
-                },
-                "responses": {
-                    "204": {
-                        "$ref": "#/components/responses/204"
-                    },
-                    "400": {
-                        "$ref": "#/components/responses/400"
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/401"
-                    },
-                    "403": {
-                        "$ref": "#/components/responses/403"
-                    },
-                    "404": {
-                        "$ref": "#/components/responses/404"
-                    },
-                    "500": {
-                        "$ref": "#/components/responses/500"
-                    }
-                }
-            }
-        },
-        "/model-deployments/{id}/chmod": {
-            "post": {
-                "tags": [
-                    "model-deployments"
-                ],
-                "summary": "Change Model Deployment permissions",
-                "description": "Changes the permissions of a Model Deployment.",
-                "parameters": [
-                    {
-                        "name": "id",
-                        "in": "path",
-                        "required": true,
-                        "description": "Model Deployment ID.",
-                        "schema": {
-                            "type": "integer"
-                        }
-                    }
-                ],
-                "requestBody": {
-                    "required": true,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "type": "object",
-                                "properties": {
-                                    "octet": {
-                                        "type": "string",
-                                        "description": "New permissions in octal format (for example, `640`)."
-                                    }
-                                },
-                                "required": [
-                                    "octet"
-                                ]
-                            },
-                            "example": {
-                                "octet": "640"
-                            }
-                        }
-                    }
-                },
-                "responses": {
-                    "204": {
-                        "$ref": "#/components/responses/204"
-                    },
-                    "400": {
-                        "$ref": "#/components/responses/400"
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/401"
-                    },
-                    "403": {
-                        "$ref": "#/components/responses/403"
-                    },
-                    "404": {
-                        "$ref": "#/components/responses/404"
-                    },
-                    "500": {
-                        "$ref": "#/components/responses/500"
-                    }
-                }
-            }
-        },
-        "/model-deployments/{id}/chown": {
-            "post": {
-                "tags": [
-                    "model-deployments"
-                ],
-                "summary": "Change Model Deployment owner",
-                "description": "Changes the owner of a Model Deployment.",
-                "parameters": [
-                    {
-                        "name": "id",
-                        "in": "path",
-                        "required": true,
-                        "description": "Model Deployment ID.",
-                        "schema": {
-                            "type": "integer"
-                        }
-                    }
-                ],
-                "requestBody": {
-                    "required": true,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "type": "object",
-                                "properties": {
-                                    "owner_id": {
-                                        "type": "integer",
-                                        "description": "New owner user ID."
-                                    },
-                                    "group_id": {
-                                        "type": "integer",
-                                        "description": "Optional new group ID. If omitted, the current group is preserved."
-                                    }
-                                },
-                                "required": [
-                                    "owner_id"
-                                ]
-                            },
-                            "example": {
-                                "owner_id": 42,
-                                "group_id": 100
-                            }
-                        }
-                    }
-                },
-                "responses": {
-                    "204": {
-                        "$ref": "#/components/responses/204"
-                    },
-                    "400": {
-                        "$ref": "#/components/responses/400"
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/401"
-                    },
-                    "403": {
-                        "$ref": "#/components/responses/403"
-                    },
-                    "404": {
-                        "$ref": "#/components/responses/404"
-                    },
-                    "500": {
-                        "$ref": "#/components/responses/500"
-                    }
-                }
-            }
-        },
-        "/model-deployments/{id}/chgrp": {
-            "post": {
-                "tags": [
-                    "model-deployments"
-                ],
-                "summary": "Change Model Deployment group",
-                "description": "Changes the group of a Model Deployment.",
-                "parameters": [
-                    {
-                        "name": "id",
-                        "in": "path",
-                        "required": true,
-                        "description": "Model Deployment ID.",
-                        "schema": {
-                            "type": "integer"
-                        }
-                    }
-                ],
-                "requestBody": {
-                    "required": true,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "type": "object",
-                                "properties": {
-                                    "group_id": {
-                                        "type": "integer",
-                                        "description": "New group ID."
-                                    }
-                                },
-                                "required": [
-                                    "group_id"
-                                ]
-                            },
-                            "example": {
-                                "group_id": 100
-                            }
-                        }
-                    }
-                },
-                "responses": {
-                    "204": {
-                        "$ref": "#/components/responses/204"
-                    },
-                    "400": {
-                        "$ref": "#/components/responses/400"
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/401"
-                    },
-                    "403": {
-                        "$ref": "#/components/responses/403"
-                    },
-                    "404": {
-                        "$ref": "#/components/responses/404"
-                    },
-                    "500": {
-                        "$ref": "#/components/responses/500"
-                    }
-                }
-            }
-        },
-        "/model-deployments/{id}/logs": {
-            "get": {
-                "tags": [
-                    "model-deployments"
-                ],
-                "summary": "Get Model Deployment lifecycle logs",
-                "description": "Returns Model Deployment lifecycle logs.",
-                "parameters": [
-                    {
-                        "name": "id",
-                        "in": "path",
-                        "required": true,
-                        "description": "Model Deployment ID.",
-                        "schema": {
-                            "type": "integer"
-                        }
-                    },
-                    {
-                        "name": "page",
-                        "in": "query",
-                        "required": false,
-                        "description": "One-based page number.",
-                        "schema": {
-                            "type": "integer",
-                            "minimum": 1,
-                            "default": 1
-                        }
-                    },
-                    {
-                        "name": "per_page",
-                        "in": "query",
-                        "required": false,
-                        "description": "Log entries per page.",
-                        "schema": {
-                            "type": "integer",
-                            "minimum": 1,
-                            "default": 100
-                        }
-                    },
-                    {
-                        "name": "all",
-                        "in": "query",
-                        "required": false,
-                        "description": "Return the complete log history instead of one page.",
-                        "schema": {
-                            "type": "boolean"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "Model Deployment lifecycle log snapshot",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "meta": {
-                                            "type": "object",
-                                            "properties": {
-                                                "mode": {
-                                                    "type": "string",
-                                                    "enum": [
-                                                        "all"
-                                                    ]
-                                                },
-                                                "page": {
-                                                    "type": "integer"
-                                                },
-                                                "per_page": {
-                                                    "type": "integer"
-                                                },
-                                                "total_pages": {
-                                                    "type": "integer"
-                                                },
-                                                "total_lines": {
-                                                    "type": "integer"
-                                                }
-                                            },
-                                            "required": [
-                                                "total_lines"
-                                            ]
-                                        },
-                                        "lines": {
-                                            "type": "array",
-                                            "items": {
-                                                "type": "object",
-                                                "properties": {
-                                                    "level": {
-                                                        "type": "string"
-                                                    },
-                                                    "text": {
-                                                        "type": "string"
-                                                    }
-                                                },
-                                                "required": [
-                                                    "level",
-                                                    "text"
-                                                ]
-                                            }
-                                        }
-                                    },
-                                    "required": [
-                                        "meta",
-                                        "lines"
-                                    ]
-                                }
-                            }
-                        }
-                    },
-                    "400": {
-                        "$ref": "#/components/responses/400"
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/401"
-                    },
-                    "403": {
-                        "$ref": "#/components/responses/403"
-                    },
-                    "404": {
-                        "$ref": "#/components/responses/404"
-                    },
-                    "500": {
-                        "$ref": "#/components/responses/500"
-                    }
-                }
-            }
-        },
-        "/model-deployments/{id}/recover": {
-            "post": {
-                "tags": [
-                    "model-deployments"
-                ],
-                "summary": "Recover a Model Deployment",
-                "description": "Applies a recovery action to a Model Deployment.",
-                "parameters": [
-                    {
-                        "name": "id",
-                        "in": "path",
-                        "required": true,
-                        "description": "Model Deployment ID.",
-                        "schema": {
-                            "type": "integer"
-                        }
-                    }
-                ],
-                "requestBody": {
-                    "required": true,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "type": "object",
-                                "properties": {
-                                    "action": {
-                                        "type": "string",
-                                        "default": "retry",
-                                        "enum": [
-                                            "retry",
-                                            "success",
-                                            "failure",
-                                            "delete-db"
-                                        ],
-                                        "description": "Recovery action. delete-db removes only the deployment record and leaves Kubernetes resources."
-                                    }
-                                },
-                                "additionalProperties": false
-                            },
-                            "example": {
-                                "action": "retry"
-                            }
-                        }
-                    }
-                },
-                "responses": {
-                    "202": {
-                        "$ref": "#/components/responses/202"
-                    },
-                    "400": {
-                        "$ref": "#/components/responses/400"
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/401"
-                    },
-                    "403": {
-                        "$ref": "#/components/responses/403"
-                    },
-                    "404": {
-                        "$ref": "#/components/responses/404"
-                    },
-                    "405": {
-                        "$ref": "#/components/responses/405"
-                    },
-                    "500": {
-                        "$ref": "#/components/responses/500"
-                    }
-                }
-            }
-        },
-        "/model-deployments/{id}/events": {
-            "post": {
-                "tags": [
-                    "monitoring"
-                ],
-                "summary": "Dispatch a Model Deployment lifecycle event",
-                "description": "Receives encrypted lifecycle events for a Model Deployment.",
-                "parameters": [
-                    {
-                        "name": "id",
-                        "in": "path",
-                        "required": true,
-                        "description": "Model Deployment ID.",
-                        "schema": {
-                            "type": "integer"
-                        }
-                    }
-                ],
-                "requestBody": {
-                    "required": true,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "type": "object",
-                                "description": "AES-256-GCM encrypted monitor payload encoded as Base64.",
-                                "properties": {
-                                    "payload": {
-                                        "type": "string",
-                                        "format": "byte",
-                                        "description": "Base64-encoded nonce, ciphertext and authentication tag."
-                                    }
-                                },
-                                "required": [
-                                    "payload"
-                                ]
-                            }
-                        }
-                    }
-                },
-                "responses": {
-                    "204": {
-                        "$ref": "#/components/responses/204"
-                    },
-                    "400": {
-                        "$ref": "#/components/responses/400"
                     },
                     "401": {
                         "$ref": "#/components/responses/401"
@@ -5033,42 +2685,10 @@
                                             "error": {
                                                 "allOf": [
                                                     {
-                                                        "type": "object",
-                                                        "description": "Recoverable failure context persisted with a Cluster or Kubernetes group.",
-                                                        "properties": {
-                                                            "message": {
-                                                                "type": "string"
-                                                            },
-                                                            "timestamp": {
-                                                                "type": "integer",
-                                                                "format": "int64",
-                                                                "description": "Unix timestamp when the failure was recorded."
-                                                            },
-                                                            "opts": {
-                                                                "type": "object",
-                                                                "description": "Sanitized arguments used by lifecycle recovery.",
-                                                                "additionalProperties": true
-                                                            },
-                                                            "step": {
-                                                                "type": "string",
-                                                                "description": "Lifecycle step that failed, when available."
-                                                            }
-                                                        },
-                                                        "required": [
-                                                            "message",
-                                                            "timestamp",
-                                                            "opts"
-                                                        ],
-                                                        "additionalProperties": true
+                                                        "$ref": "#/components/schemas/LifecycleError"
                                                     }
                                                 ],
                                                 "nullable": true
-                                            },
-                                            "applications": {
-                                                "type": "array",
-                                                "items": {
-                                                    "$ref": "#/components/schemas/InstalledApplication"
-                                                }
                                             }
                                         },
                                         "additionalProperties": true
@@ -5243,29 +2863,7 @@
                                                 "type": "array",
                                                 "description": "VMs currently associated with the group.",
                                                 "items": {
-                                                    "type": "object",
-                                                    "description": "VM membership and monitor snapshot stored by a Kubernetes group.",
-                                                    "properties": {
-                                                        "id": {
-                                                            "type": "integer",
-                                                            "description": "OpenNebula VM ID."
-                                                        },
-                                                        "ready": {
-                                                            "type": "boolean",
-                                                            "description": "Whether the Kubernetes node is ready."
-                                                        },
-                                                        "pods": {
-                                                            "type": "array",
-                                                            "items": {
-                                                                "$ref": "#/components/schemas/PodSnapshot"
-                                                            }
-                                                        }
-                                                    },
-                                                    "required": [
-                                                        "id",
-                                                        "ready",
-                                                        "pods"
-                                                    ]
+                                                    "$ref": "#/components/schemas/K8sVmRecord"
                                                 }
                                             },
                                             "dependencies": {
@@ -5297,33 +2895,7 @@
                                             "error": {
                                                 "allOf": [
                                                     {
-                                                        "type": "object",
-                                                        "description": "Recoverable failure context persisted with a Cluster or Kubernetes group.",
-                                                        "properties": {
-                                                            "message": {
-                                                                "type": "string"
-                                                            },
-                                                            "timestamp": {
-                                                                "type": "integer",
-                                                                "format": "int64",
-                                                                "description": "Unix timestamp when the failure was recorded."
-                                                            },
-                                                            "opts": {
-                                                                "type": "object",
-                                                                "description": "Sanitized arguments used by lifecycle recovery.",
-                                                                "additionalProperties": true
-                                                            },
-                                                            "step": {
-                                                                "type": "string",
-                                                                "description": "Lifecycle step that failed, when available."
-                                                            }
-                                                        },
-                                                        "required": [
-                                                            "message",
-                                                            "timestamp",
-                                                            "opts"
-                                                        ],
-                                                        "additionalProperties": true
+                                                        "$ref": "#/components/schemas/LifecycleError"
                                                     }
                                                 ],
                                                 "nullable": true
@@ -5407,6 +2979,24 @@
                     }
                 }
             },
+            "HistoricEntry": {
+                "type": "object",
+                "properties": {
+                    "action": {
+                        "type": "string",
+                        "description": "Short action name recorded in the lifecycle history"
+                    },
+                    "description": {
+                        "type": "string",
+                        "description": "Human-readable description of the event"
+                    },
+                    "time": {
+                        "type": "integer",
+                        "format": "int64",
+                        "description": "Unix timestamp of the event"
+                    }
+                }
+            },
             "K8sFamily": {
                 "type": "object",
                 "description": "Family metadata for either a control plane family or a nodegroup family.",
@@ -5443,63 +3033,15 @@
                         "type": "array",
                         "description": "Flavours supported by the family",
                         "items": {
-                            "type": "object",
-                            "description": "Preset resource profile for a family.",
-                            "properties": {
-                                "name": {
-                                    "type": "string",
-                                    "description": "Flavour identifier"
-                                },
-                                "label": {
-                                    "type": "string",
-                                    "description": "Display label for the flavour"
-                                },
-                                "description": {
-                                    "type": "string",
-                                    "description": "Human-readable description, which may contain HTML fragments"
-                                },
-                                "override_defaults": {
-                                    "type": "boolean",
-                                    "description": "Whether user-supplied values are allowed to override flavour defaults"
-                                },
-                                "defaults": {
-                                    "type": "object",
-                                    "description": "Default values applied to user inputs when this flavour is selected",
-                                    "additionalProperties": true
-                                }
-                            }
+                            "$ref": "#/components/schemas/K8sFlavour"
                         }
                     },
                     "dependencies": {
                         "type": "array",
                         "description": "Dependency definitions declared by the family",
                         "items": {
-                            "type": "object",
-                            "description": "Dependency declared statically by a family definition.",
-                            "properties": {
-                                "type": {
-                                    "type": "string",
-                                    "description": "Dependency object identifier",
-                                    "example": "seed_vm"
-                                },
-                                "opts": {
-                                    "type": "object",
-                                    "description": "Dependency options loaded from the family configuration",
-                                    "additionalProperties": true
-                                }
-                            }
+                            "$ref": "#/components/schemas/K8sDependencyDefinition"
                         }
-                    },
-                    "image": {
-                        "type": "object",
-                        "properties": {
-                            "family": {
-                                "type": "string",
-                                "description": "Family from which the worker appliance image is obtained.",
-                                "example": "general"
-                            }
-                        },
-                        "description": "Optional appliance image-family selection, used by OneLLM workers."
                     }
                 }
             },
@@ -5563,16 +3105,54 @@
                                 ]
                             }
                         }
+                    }
+                }
+            },
+            "K8sFlavour": {
+                "type": "object",
+                "description": "Preset resource profile for a family.",
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "description": "Flavour identifier"
                     },
-                    "sensitive": {
+                    "label": {
+                        "type": "string",
+                        "description": "Display label for the flavour"
+                    },
+                    "description": {
+                        "type": "string",
+                        "description": "Human-readable description, which may contain HTML fragments"
+                    },
+                    "override_defaults": {
                         "type": "boolean",
-                        "description": "Whether the input contains a secret and should be masked."
+                        "description": "Whether user-supplied values are allowed to override flavour defaults"
+                    },
+                    "defaults": {
+                        "type": "object",
+                        "description": "Default values applied to user inputs when this flavour is selected",
+                        "additionalProperties": true
+                    }
+                }
+            },
+            "K8sDependencyDefinition": {
+                "type": "object",
+                "description": "Dependency declared statically by a family definition.",
+                "properties": {
+                    "type": {
+                        "type": "string",
+                        "description": "Dependency object identifier",
+                        "example": "seed_vm"
+                    },
+                    "opts": {
+                        "type": "object",
+                        "description": "Dependency options loaded from the family configuration",
+                        "additionalProperties": true
                     }
                 }
             },
             "K8sFamilyInputResponse": {
                 "type": "object",
-                "description": "Input definitions and options for a family flavour.",
                 "properties": {
                     "user_inputs": {
                         "type": "array",
@@ -5590,6 +3170,155 @@
                                 "description": "Whether caller-provided values override the flavour defaults"
                             }
                         }
+                    }
+                }
+            },
+            "ClusterCreateRequest": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "description": "Cluster name"
+                    },
+                    "description": {
+                        "type": "string",
+                        "description": "Cluster description"
+                    },
+                    "kubernetes_version": {
+                        "type": "string",
+                        "description": "Kubernetes version to deploy"
+                    },
+                    "deployment": {
+                        "$ref": "#/components/schemas/ClusterDeployment"
+                    },
+                    "spec": {
+                        "$ref": "#/components/schemas/ClusterControlPlaneSpec"
+                    }
+                },
+                "required": [
+                    "name",
+                    "kubernetes_version",
+                    "deployment",
+                    "spec"
+                ]
+            },
+            "ClusterControlPlaneSpec": {
+                "type": "object",
+                "description": "Control plane family and flavour selection used during cluster creation.",
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "description": "Optional control plane group name override"
+                    },
+                    "description": {
+                        "type": "string",
+                        "description": "Optional control plane group description override"
+                    },
+                    "family": {
+                        "type": "string",
+                        "description": "Control plane family. When omitted, the backend defaults to `general`."
+                    },
+                    "flavour": {
+                        "type": "string",
+                        "description": "Control plane flavour to use"
+                    },
+                    "user_inputs_values": {
+                        "type": "object",
+                        "description": "Explicit values for the selected control plane flavour inputs",
+                        "additionalProperties": true
+                    }
+                },
+                "required": [
+                    "flavour"
+                ]
+            },
+            "ClusterUpdateRequest": {
+                "type": "object",
+                "description": "Update payload accepted by the cluster controller.",
+                "properties": {
+                    "name": {
+                        "type": "string"
+                    },
+                    "description": {
+                        "type": "string"
+                    }
+                },
+                "additionalProperties": true
+            },
+            "ClusterUpgradeRequest": {
+                "type": "object",
+                "properties": {
+                    "kubernetes_version": {
+                        "type": "string",
+                        "description": "Target Kubernetes version. It must be listed in the selected control plane family's `supported_k8s_versions`."
+                    }
+                },
+                "required": [
+                    "kubernetes_version"
+                ]
+            },
+            "NodeGroupCreateRequest": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "description": "Nodegroup name"
+                    },
+                    "family": {
+                        "type": "string",
+                        "description": "Nodegroup family. When omitted, the backend defaults to `general`."
+                    },
+                    "flavour": {
+                        "type": "string",
+                        "description": "Nodegroup flavour to use"
+                    },
+                    "description": {
+                        "type": "string",
+                        "description": "Nodegroup description"
+                    },
+                    "user_inputs_values": {
+                        "type": "object",
+                        "description": "Explicit values for the selected nodegroup flavour inputs",
+                        "additionalProperties": true
+                    }
+                },
+                "required": [
+                    "name",
+                    "flavour"
+                ]
+            },
+            "NodeGroupUpdateRequest": {
+                "type": "object",
+                "description": "Update payload accepted by the nodegroup controller.",
+                "properties": {
+                    "name": {
+                        "type": "string"
+                    },
+                    "description": {
+                        "type": "string"
+                    }
+                },
+                "additionalProperties": true
+            },
+            "NodeGroupScaleRequest": {
+                "type": "object",
+                "properties": {
+                    "target": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "description": "Desired number of worker nodes"
+                    }
+                },
+                "required": [
+                    "target"
+                ]
+            },
+            "ClusterKubeconfig": {
+                "type": "object",
+                "properties": {
+                    "kubeconfig": {
+                        "type": "string",
+                        "description": "Kubeconfig content encoded as YAML text, sourced from the control plane group."
                     }
                 }
             },
@@ -5694,9 +3423,37 @@
                     "message"
                 ]
             },
+            "LifecycleError": {
+                "type": "object",
+                "description": "Recoverable failure context persisted with a Cluster or Kubernetes group.",
+                "properties": {
+                    "message": {
+                        "type": "string"
+                    },
+                    "timestamp": {
+                        "type": "integer",
+                        "format": "int64",
+                        "description": "Unix timestamp when the failure was recorded."
+                    },
+                    "opts": {
+                        "type": "object",
+                        "description": "Sanitized arguments used by lifecycle recovery.",
+                        "additionalProperties": true
+                    },
+                    "step": {
+                        "type": "string",
+                        "description": "Lifecycle step that failed, when available."
+                    }
+                },
+                "required": [
+                    "message",
+                    "timestamp",
+                    "opts"
+                ],
+                "additionalProperties": true
+            },
             "PodSnapshot": {
                 "type": "object",
-                "description": "Pod status reported by the Kubernetes monitor.",
                 "properties": {
                     "pod": {
                         "type": "string",
@@ -5724,7 +3481,6 @@
                 ]
             },
             "Pod": {
-                "description": "Pod status with its hosting VM and group information.",
                 "allOf": [
                     {
                         "$ref": "#/components/schemas/PodSnapshot"
@@ -5753,6 +3509,31 @@
                             "vm_id"
                         ]
                     }
+                ]
+            },
+            "K8sVmRecord": {
+                "type": "object",
+                "description": "VM membership and monitor snapshot stored by a Kubernetes group.",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "description": "OpenNebula VM ID."
+                    },
+                    "ready": {
+                        "type": "boolean",
+                        "description": "Whether the Kubernetes node is ready."
+                    },
+                    "pods": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/PodSnapshot"
+                        }
+                    }
+                },
+                "required": [
+                    "id",
+                    "ready",
+                    "pods"
                 ]
             },
             "K8sGroupBody": {
@@ -5809,29 +3590,7 @@
                         "type": "array",
                         "description": "VMs currently associated with the group.",
                         "items": {
-                            "type": "object",
-                            "description": "VM membership and monitor snapshot stored by a Kubernetes group.",
-                            "properties": {
-                                "id": {
-                                    "type": "integer",
-                                    "description": "OpenNebula VM ID."
-                                },
-                                "ready": {
-                                    "type": "boolean",
-                                    "description": "Whether the Kubernetes node is ready."
-                                },
-                                "pods": {
-                                    "type": "array",
-                                    "items": {
-                                        "$ref": "#/components/schemas/PodSnapshot"
-                                    }
-                                }
-                            },
-                            "required": [
-                                "id",
-                                "ready",
-                                "pods"
-                            ]
+                            "$ref": "#/components/schemas/K8sVmRecord"
                         }
                     },
                     "dependencies": {
@@ -5863,33 +3622,7 @@
                     "error": {
                         "allOf": [
                             {
-                                "type": "object",
-                                "description": "Recoverable failure context persisted with a Cluster or Kubernetes group.",
-                                "properties": {
-                                    "message": {
-                                        "type": "string"
-                                    },
-                                    "timestamp": {
-                                        "type": "integer",
-                                        "format": "int64",
-                                        "description": "Unix timestamp when the failure was recorded."
-                                    },
-                                    "opts": {
-                                        "type": "object",
-                                        "description": "Sanitized arguments used by lifecycle recovery.",
-                                        "additionalProperties": true
-                                    },
-                                    "step": {
-                                        "type": "string",
-                                        "description": "Lifecycle step that failed, when available."
-                                    }
-                                },
-                                "required": [
-                                    "message",
-                                    "timestamp",
-                                    "opts"
-                                ],
-                                "additionalProperties": true
+                                "$ref": "#/components/schemas/LifecycleError"
                             }
                         ],
                         "nullable": true
@@ -5897,9 +3630,176 @@
                 },
                 "additionalProperties": true
             },
-            "Application": {
+            "Observation": {
                 "type": "object",
-                "description": "Application available in the catalogue.",
+                "properties": {
+                    "resource": {
+                        "type": "string",
+                        "description": "Kubernetes resource kind in plural form."
+                    },
+                    "namespace": {
+                        "type": "string",
+                        "description": "Kubernetes namespace."
+                    },
+                    "name": {
+                        "type": "string",
+                        "description": "Kubernetes resource name."
+                    },
+                    "path": {
+                        "type": "string",
+                        "description": "Observed field path."
+                    },
+                    "value": {
+                        "nullable": true,
+                        "description": "Observed scalar value.",
+                        "oneOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "integer"
+                            },
+                            {
+                                "type": "number"
+                            },
+                            {
+                                "type": "boolean"
+                            }
+                        ]
+                    },
+                    "createdAt": {
+                        "type": "integer",
+                        "format": "int64",
+                        "minimum": 0,
+                        "description": "Unix timestamp."
+                    }
+                },
+                "required": [
+                    "resource",
+                    "namespace",
+                    "name",
+                    "path",
+                    "value",
+                    "createdAt"
+                ]
+            },
+            "HistoricEvent": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/HistoricEntry"
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "kind": {
+                                "type": "string",
+                                "enum": [
+                                    "Cluster",
+                                    "ControlPlane",
+                                    "NodeGroup"
+                                ]
+                            },
+                            "resource_id": {
+                                "type": "integer"
+                            },
+                            "resource_name": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "kind",
+                            "resource_id",
+                            "resource_name"
+                        ]
+                    }
+                ]
+            },
+            "LogResponse": {
+                "type": "object",
+                "properties": {
+                    "meta": {
+                        "type": "object",
+                        "properties": {
+                            "mode": {
+                                "type": "string",
+                                "enum": [
+                                    "all"
+                                ]
+                            },
+                            "page": {
+                                "type": "integer"
+                            },
+                            "per_page": {
+                                "type": "integer"
+                            },
+                            "total_pages": {
+                                "type": "integer"
+                            },
+                            "total_lines": {
+                                "type": "integer"
+                            }
+                        },
+                        "required": [
+                            "total_lines"
+                        ]
+                    },
+                    "lines": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "level": {
+                                    "type": "string"
+                                },
+                                "text": {
+                                    "type": "string"
+                                }
+                            },
+                            "required": [
+                                "level",
+                                "text"
+                            ]
+                        }
+                    }
+                },
+                "required": [
+                    "meta",
+                    "lines"
+                ]
+            },
+            "RecoveryRequest": {
+                "type": "object",
+                "properties": {
+                    "action": {
+                        "type": "string",
+                        "default": "retry",
+                        "enum": [
+                            "retry",
+                            "success",
+                            "failure",
+                            "delete-db"
+                        ],
+                        "description": "Recovery decision. delete-db is only available for Cluster recovery."
+                    }
+                }
+            },
+            "EncryptedMonitorPayload": {
+                "type": "object",
+                "description": "AES-256-GCM encrypted monitor payload encoded as Base64.",
+                "properties": {
+                    "payload": {
+                        "type": "string",
+                        "format": "byte",
+                        "description": "Base64-encoded nonce, ciphertext and authentication tag."
+                    }
+                },
+                "required": [
+                    "payload"
+                ]
+            },
+            "ApplicationSummary": {
+                "type": "object",
+                "description": "Public Application catalogue summary. Metadata fields are flattened into this object.",
                 "properties": {
                     "id": {
                         "type": "string",
@@ -5954,9 +3854,80 @@
                 ],
                 "additionalProperties": true
             },
+            "ApplicationDefinition": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/ApplicationSummary"
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "authSecret": {
+                                "type": "string"
+                            },
+                            "defaultValuesContent": {
+                                "type": "string"
+                            },
+                            "deploymentConstraints": {
+                                "type": "array",
+                                "items": {
+                                    "type": "string"
+                                }
+                            },
+                            "installDefaults": {
+                                "type": "object",
+                                "properties": {
+                                    "releaseName": {
+                                        "type": "string"
+                                    },
+                                    "targetNamespace": {
+                                        "type": "string"
+                                    },
+                                    "createNamespace": {
+                                        "type": "boolean"
+                                    }
+                                },
+                                "required": [
+                                    "releaseName",
+                                    "targetNamespace",
+                                    "createNamespace"
+                                ]
+                            },
+                            "dependencies": {
+                                "type": "array",
+                                "items": {
+                                    "type": "object",
+                                    "properties": {
+                                        "id": {
+                                            "type": "string"
+                                        },
+                                        "name": {
+                                            "type": "string"
+                                        },
+                                        "repo": {
+                                            "type": "string"
+                                        },
+                                        "chart": {
+                                            "type": "string"
+                                        },
+                                        "version": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "id",
+                                        "name",
+                                        "chart",
+                                        "version"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                ]
+            },
             "InstalledApplication": {
                 "type": "object",
-                "description": "Application installed on a Kubernetes cluster.",
                 "properties": {
                     "id": {
                         "type": "string",
@@ -6014,525 +3985,32 @@
                     "resource_version"
                 ]
             },
-            "Model": {
+            "InstallApplicationRequest": {
                 "type": "object",
-                "description": "OpenNebula JSON document representing a registered OneLLM model",
                 "properties": {
-                    "DOCUMENT": {
+                    "application_id": {
+                        "type": "string",
+                        "description": "Application catalogue UUID."
+                    },
+                    "release_name": {
+                        "type": "string",
+                        "description": "Optional RFC 1123 Helm release override."
+                    },
+                    "target_namespace": {
+                        "type": "string",
+                        "description": "Optional RFC 1123 namespace override."
+                    },
+                    "create_namespace": {
+                        "type": "boolean"
+                    },
+                    "user_input_values": {
                         "type": "object",
-                        "properties": {
-                            "ID": {
-                                "type": "string",
-                                "description": "ID of the resource in OpenNebula"
-                            },
-                            "UID": {
-                                "type": "string",
-                                "description": "User ID"
-                            },
-                            "GID": {
-                                "type": "string",
-                                "description": "Group ID"
-                            },
-                            "UNAME": {
-                                "type": "string",
-                                "description": "Username"
-                            },
-                            "GNAME": {
-                                "type": "string",
-                                "description": "Group name"
-                            },
-                            "NAME": {
-                                "type": "string",
-                                "description": "Name of the object"
-                            },
-                            "TYPE": {
-                                "type": "string",
-                                "description": "OpenNebula document type.",
-                                "enum": [
-                                    "122"
-                                ]
-                            },
-                            "PERMISSIONS": {
-                                "type": "object",
-                                "description": "Permission bits for the object (U: Use, M: Manage, A: Admin)",
-                                "properties": {
-                                    "OWNER_U": {
-                                        "type": "string",
-                                        "enum": [
-                                            "0",
-                                            "1"
-                                        ]
-                                    },
-                                    "OWNER_M": {
-                                        "type": "string",
-                                        "enum": [
-                                            "0",
-                                            "1"
-                                        ]
-                                    },
-                                    "OWNER_A": {
-                                        "type": "string",
-                                        "enum": [
-                                            "0",
-                                            "1"
-                                        ]
-                                    },
-                                    "GROUP_U": {
-                                        "type": "string",
-                                        "enum": [
-                                            "0",
-                                            "1"
-                                        ]
-                                    },
-                                    "GROUP_M": {
-                                        "type": "string",
-                                        "enum": [
-                                            "0",
-                                            "1"
-                                        ]
-                                    },
-                                    "GROUP_A": {
-                                        "type": "string",
-                                        "enum": [
-                                            "0",
-                                            "1"
-                                        ]
-                                    },
-                                    "OTHER_U": {
-                                        "type": "string",
-                                        "enum": [
-                                            "0",
-                                            "1"
-                                        ]
-                                    },
-                                    "OTHER_M": {
-                                        "type": "string",
-                                        "enum": [
-                                            "0",
-                                            "1"
-                                        ]
-                                    },
-                                    "OTHER_A": {
-                                        "type": "string",
-                                        "enum": [
-                                            "0",
-                                            "1"
-                                        ]
-                                    }
-                                }
-                            },
-                            "TEMPLATE": {
-                                "type": "object",
-                                "properties": {
-                                    "MODEL_BODY": {
-                                        "type": "object",
-                                        "properties": {
-                                            "name": {
-                                                "type": "string",
-                                                "description": "RFC 1123 name: lowercase letters, digits and hyphens; start and end with a letter or digit.",
-                                                "minLength": 1,
-                                                "maxLength": 63,
-                                                "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$"
-                                            },
-                                            "description": {
-                                                "type": "string",
-                                                "nullable": true
-                                            },
-                                            "publisher": {
-                                                "type": "string",
-                                                "nullable": true
-                                            },
-                                            "source": {
-                                                "type": "object",
-                                                "properties": {
-                                                    "type": {
-                                                        "type": "string",
-                                                        "enum": [
-                                                            "huggingface"
-                                                        ]
-                                                    },
-                                                    "reference": {
-                                                        "type": "string",
-                                                        "description": "Registered repository identifier."
-                                                    },
-                                                    "revision": {
-                                                        "type": "string",
-                                                        "description": "Commit SHA resolved during registration."
-                                                    },
-                                                    "size": {
-                                                        "type": "integer",
-                                                        "format": "int64",
-                                                        "minimum": 1,
-                                                        "description": "Repository size in bytes resolved from source file metadata."
-                                                    },
-                                                    "credentials": {
-                                                        "description": "Omitted if no credentials were registered. Otherwise __redacted__ by default. The credentials object is returned only with include_sensitive=true for the owning user or oneadmin.",
-                                                        "oneOf": [
-                                                            {
-                                                                "type": "string",
-                                                                "enum": [
-                                                                    "__redacted__"
-                                                                ]
-                                                            },
-                                                            {
-                                                                "type": "object",
-                                                                "properties": {
-                                                                    "token": {
-                                                                        "type": "string",
-                                                                        "description": "Hugging Face token with access to the repository.",
-                                                                        "minLength": 1,
-                                                                        "format": "password"
-                                                                    }
-                                                                },
-                                                                "required": [
-                                                                    "token"
-                                                                ]
-                                                            }
-                                                        ]
-                                                    }
-                                                },
-                                                "required": [
-                                                    "type",
-                                                    "reference",
-                                                    "revision"
-                                                ]
-                                            },
-                                            "registration_time": {
-                                                "type": "integer",
-                                                "format": "int64",
-                                                "minimum": 0,
-                                                "description": "Registration time as Unix seconds."
-                                            }
-                                        },
-                                        "required": [
-                                            "name",
-                                            "source",
-                                            "registration_time"
-                                        ]
-                                    }
-                                },
-                                "required": [
-                                    "MODEL_BODY"
-                                ]
-                            }
-                        },
-                        "required": [
-                            "TEMPLATE"
-                        ]
+                        "description": "Application input values keyed by input name.",
+                        "additionalProperties": true
                     }
                 },
                 "required": [
-                    "DOCUMENT"
-                ]
-            },
-            "ModelDeployment": {
-                "type": "object",
-                "description": "OpenNebula JSON document representing a OneLLM model deployment",
-                "properties": {
-                    "DOCUMENT": {
-                        "type": "object",
-                        "properties": {
-                            "ID": {
-                                "type": "string",
-                                "description": "ID of the resource in OpenNebula"
-                            },
-                            "UID": {
-                                "type": "string",
-                                "description": "User ID"
-                            },
-                            "GID": {
-                                "type": "string",
-                                "description": "Group ID"
-                            },
-                            "UNAME": {
-                                "type": "string",
-                                "description": "Username"
-                            },
-                            "GNAME": {
-                                "type": "string",
-                                "description": "Group name"
-                            },
-                            "NAME": {
-                                "type": "string",
-                                "description": "Name of the object"
-                            },
-                            "TYPE": {
-                                "type": "string",
-                                "description": "OpenNebula document type.",
-                                "enum": [
-                                    "123"
-                                ]
-                            },
-                            "PERMISSIONS": {
-                                "type": "object",
-                                "description": "Permission bits for the object (U: Use, M: Manage, A: Admin)",
-                                "properties": {
-                                    "OWNER_U": {
-                                        "type": "string",
-                                        "enum": [
-                                            "0",
-                                            "1"
-                                        ]
-                                    },
-                                    "OWNER_M": {
-                                        "type": "string",
-                                        "enum": [
-                                            "0",
-                                            "1"
-                                        ]
-                                    },
-                                    "OWNER_A": {
-                                        "type": "string",
-                                        "enum": [
-                                            "0",
-                                            "1"
-                                        ]
-                                    },
-                                    "GROUP_U": {
-                                        "type": "string",
-                                        "enum": [
-                                            "0",
-                                            "1"
-                                        ]
-                                    },
-                                    "GROUP_M": {
-                                        "type": "string",
-                                        "enum": [
-                                            "0",
-                                            "1"
-                                        ]
-                                    },
-                                    "GROUP_A": {
-                                        "type": "string",
-                                        "enum": [
-                                            "0",
-                                            "1"
-                                        ]
-                                    },
-                                    "OTHER_U": {
-                                        "type": "string",
-                                        "enum": [
-                                            "0",
-                                            "1"
-                                        ]
-                                    },
-                                    "OTHER_M": {
-                                        "type": "string",
-                                        "enum": [
-                                            "0",
-                                            "1"
-                                        ]
-                                    },
-                                    "OTHER_A": {
-                                        "type": "string",
-                                        "enum": [
-                                            "0",
-                                            "1"
-                                        ]
-                                    }
-                                }
-                            },
-                            "TEMPLATE": {
-                                "type": "object",
-                                "properties": {
-                                    "MODEL_DEPLOYMENT_BODY": {
-                                        "type": "object",
-                                        "properties": {
-                                            "name": {
-                                                "type": "string",
-                                                "description": "RFC 1123 name: lowercase letters, digits and hyphens; start and end with a letter or digit.",
-                                                "minLength": 1,
-                                                "maxLength": 63,
-                                                "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$"
-                                            },
-                                            "description": {
-                                                "type": "string",
-                                                "nullable": true
-                                            },
-                                            "model_id": {
-                                                "type": "integer",
-                                                "minimum": 0,
-                                                "description": "Registered Model ID."
-                                            },
-                                            "cluster_id": {
-                                                "type": "integer",
-                                                "minimum": 0,
-                                                "description": "Eligible OneKS Kubernetes Cluster ID."
-                                            },
-                                            "orchestrator": {
-                                                "type": "object",
-                                                "properties": {
-                                                    "type": {
-                                                        "type": "string",
-                                                        "enum": [
-                                                            "kserve"
-                                                        ]
-                                                    }
-                                                },
-                                                "required": [
-                                                    "type"
-                                                ],
-                                                "additionalProperties": false,
-                                                "description": "KServe serving-resource orchestration on the shared OneLLM Ready platform. No additional standard inputs."
-                                            },
-                                            "engine": {
-                                                "type": "object",
-                                                "properties": {
-                                                    "type": {
-                                                        "type": "string",
-                                                        "enum": [
-                                                            "vllm"
-                                                        ]
-                                                    }
-                                                },
-                                                "required": [
-                                                    "type"
-                                                ],
-                                                "additionalProperties": false,
-                                                "description": "vLLM runtime. GPU=0 selects the CPU image; a positive GPU count selects the GPU image. No additional standard inputs."
-                                            },
-                                            "roles": {
-                                                "type": "object",
-                                                "properties": {
-                                                    "main": {
-                                                        "type": "object",
-                                                        "properties": {
-                                                            "replicas": {
-                                                                "type": "integer",
-                                                                "enum": [
-                                                                    1
-                                                                ],
-                                                                "description": "The standard configuration supports one main replica."
-                                                            },
-                                                            "resources": {
-                                                                "type": "object",
-                                                                "properties": {
-                                                                    "cpu": {
-                                                                        "type": "number",
-                                                                        "minimum": 0,
-                                                                        "exclusiveMinimum": true,
-                                                                        "description": "Positive finite CPU core request; fractional values are accepted.",
-                                                                        "example": 4
-                                                                    },
-                                                                    "memory": {
-                                                                        "type": "string",
-                                                                        "description": "Positive Kubernetes memory quantity.",
-                                                                        "pattern": "^(?:[1-9]\\d*(?:\\.\\d+)?|0\\.\\d*[1-9]\\d*)(?:[KMGTPE]i|[numkKMGTPE]|[eE][+-]?\\d+)?$",
-                                                                        "example": "16Gi"
-                                                                    },
-                                                                    "gpu": {
-                                                                        "type": "integer",
-                                                                        "minimum": 0,
-                                                                        "description": "NVIDIA GPU count. Use 0 for CPU inference.",
-                                                                        "example": 0
-                                                                    }
-                                                                },
-                                                                "required": [
-                                                                    "cpu",
-                                                                    "memory",
-                                                                    "gpu"
-                                                                ],
-                                                                "additionalProperties": false
-                                                            }
-                                                        },
-                                                        "required": [
-                                                            "replicas",
-                                                            "resources"
-                                                        ],
-                                                        "additionalProperties": false
-                                                    }
-                                                },
-                                                "required": [
-                                                    "main"
-                                                ],
-                                                "additionalProperties": false
-                                            },
-                                            "state": {
-                                                "type": "string",
-                                                "enum": [
-                                                    "PENDING",
-                                                    "DEPLOYING",
-                                                    "RUNNING",
-                                                    "DEPLOYING_FAILURE",
-                                                    "DELETING",
-                                                    "DELETING_FAILURE",
-                                                    "DONE"
-                                                ]
-                                            },
-                                            "url": {
-                                                "type": "string",
-                                                "description": "Inference URL supplied by the monitor when ready; not a OneKS management endpoint.",
-                                                "nullable": true
-                                            },
-                                            "manifest": {
-                                                "type": "string",
-                                                "description": "Saved Kubernetes YAML, not a live export of Kubernetes objects."
-                                            },
-                                            "registration_time": {
-                                                "type": "integer",
-                                                "format": "int64",
-                                                "minimum": 0
-                                            },
-                                            "error": {
-                                                "allOf": [
-                                                    {
-                                                        "type": "object",
-                                                        "description": "Recoverable failure context persisted with a Cluster or Kubernetes group.",
-                                                        "properties": {
-                                                            "message": {
-                                                                "type": "string"
-                                                            },
-                                                            "timestamp": {
-                                                                "type": "integer",
-                                                                "format": "int64",
-                                                                "description": "Unix timestamp when the failure was recorded."
-                                                            },
-                                                            "opts": {
-                                                                "type": "object",
-                                                                "description": "Sanitized arguments used by lifecycle recovery.",
-                                                                "additionalProperties": true
-                                                            },
-                                                            "step": {
-                                                                "type": "string",
-                                                                "description": "Lifecycle step that failed, when available."
-                                                            }
-                                                        },
-                                                        "required": [
-                                                            "message",
-                                                            "timestamp",
-                                                            "opts"
-                                                        ],
-                                                        "additionalProperties": true
-                                                    }
-                                                ],
-                                                "nullable": true
-                                            }
-                                        },
-                                        "required": [
-                                            "name",
-                                            "model_id",
-                                            "cluster_id",
-                                            "orchestrator",
-                                            "engine",
-                                            "roles",
-                                            "state",
-                                            "manifest",
-                                            "registration_time"
-                                        ]
-                                    }
-                                },
-                                "required": [
-                                    "MODEL_DEPLOYMENT_BODY"
-                                ]
-                            }
-                        },
-                        "required": [
-                            "TEMPLATE"
-                        ]
-                    }
-                },
-                "required": [
-                    "DOCUMENT"
+                    "application_id"
                 ]
             }
         },

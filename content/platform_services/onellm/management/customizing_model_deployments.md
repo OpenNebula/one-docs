@@ -121,7 +121,7 @@ curl -u "$(cat /var/lib/one/.one/one_auth)" \
   --data-binary @prepared-deployment.json
 ```
 
-For further details about the API, see the [OneKS REST API Reference]({{% relref "platform_services/oneks/references/oneks_api.md" %}}).
+For further details about the API, see the [OneLLM REST API Reference]({{% relref "platform_services/onellm/references/onellm_api.md" %}}).
 {{% /tab %}}
 
 {{< /tabpane >}}
@@ -173,7 +173,7 @@ curl -u "$(cat /var/lib/one/.one/one_auth)" \
   | jq -r '.DOCUMENT.TEMPLATE.MODEL_DEPLOYMENT_BODY.manifest' > manifest.yaml
 ```
 
-For further details about the API, see the [OneKS REST API Reference]({{% relref "platform_services/oneks/references/oneks_api.md" %}}).
+For further details about the API, see the [OneLLM REST API Reference]({{% relref "platform_services/onellm/references/onellm_api.md" %}}).
 {{% /tab %}}
 
 {{< /tabpane >}}

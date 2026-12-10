@@ -82,7 +82,7 @@ curl -u "$(cat /var/lib/one/.one/one_auth)" \
   http://127.0.0.1:10780/api/v1/model-deployments/48/logs
 ```
 
-The response contains log entries in `lines` and pagination details in `meta`. Add `?all=true` to retrieve the full log history. For further details about the API, see the [OneKS REST API Reference]({{% relref "platform_services/oneks/references/oneks_api.md" %}}).
+The response contains log entries in `lines` and pagination details in `meta`. Add `?all=true` to retrieve the full log history. For further details about the API, see the [OneLLM REST API Reference]({{% relref "platform_services/onellm/references/onellm_api.md" %}}).
 
 {{% /tab %}}
 {{< /tabpane >}}

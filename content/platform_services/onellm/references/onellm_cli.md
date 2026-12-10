@@ -27,7 +27,7 @@ The CLI also accepts plural forms:
 * `models`: Alias for Model resources.
 * `deployments`: Alias for Model Deployment resources.
 
-Run `onellm help` for available commands and `onellm <command> --help` for command options. For service access and authentication, see the [shared OneKS API reference]({{% relref "platform_services/oneks/references/oneks_api.md#api-authentication" %}}).
+Run `onellm help` for available commands and `onellm <command> --help` for command options. For service access and authentication, see the [OneLLM API reference]({{% relref "platform_services/onellm/references/onellm_api.md#api-authentication" %}}).
 
 ## Common commands
 
@@ -60,7 +60,7 @@ onellm create model
 onellm create deployment --wait
 ```
 
-Alternatively, pass a JSON document through `--file` using the request fields described in the [OneKS REST API Reference]({{% relref "platform_services/oneks/references/oneks_api.md" %}}). See [Models Management]({{% relref "platform_services/onellm/management/models_management.md" %}}) and [Create a Model Deployment]({{% relref "platform_services/onellm/management/model_deployments_management.md#create-a-model-deployment" %}}) for the interactive forms.
+Alternatively, pass a JSON document through `--file` using the request fields described in the [OneLLM REST API Reference]({{% relref "platform_services/onellm/references/onellm_api.md" %}}). See [Models Management]({{% relref "platform_services/onellm/management/models_management.md" %}}) and [Create a Model Deployment]({{% relref "platform_services/onellm/management/model_deployments_management.md#create-a-model-deployment" %}}) for the interactive forms.
 
 List and inspect resources:
 
@@ -77,7 +77,7 @@ Prepare a deployment document by completing the interactive form without creatin
 onellm create deployment --dry --output prepared-deployment.yaml
 ```
 
-See [Customizing Deployments]({{% relref "platform_services/onellm/management/customizing_model_deployments.md" %}}) for editing and submitting the generated YAML. `--output` requires `--dry`, and `--dry` cannot be combined with `--wait`. Alternatively, pass the structured settings as JSON through `--file`, following the request fields in the [OneKS REST API Reference]({{% relref "platform_services/oneks/references/oneks_api.md" %}}), and supply the Kubernetes YAML through `--manifest`.
+See [Customizing Deployments]({{% relref "platform_services/onellm/management/customizing_model_deployments.md" %}}) for editing and submitting the generated YAML. `--output` requires `--dry`, and `--dry` cannot be combined with `--wait`. Alternatively, pass the structured settings as JSON through `--file`, following the request fields in the [OneLLM REST API Reference]({{% relref "platform_services/onellm/references/onellm_api.md" %}}), and supply the Kubernetes YAML through `--manifest`.
 
 Export the saved manifest:
 

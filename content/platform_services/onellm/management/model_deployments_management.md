@@ -96,7 +96,7 @@ Press Enter to leave the optional GPU memory utilization setting empty. Answer `
 
 The returned ID, `48` in this example, identifies the new Model Deployment. Add `--wait` to follow lifecycle logs after creation, or inspect its state with `onellm show deployment 48`.
 
-Alternatively, use `--file deployment.json` to provide a JSON document using the request fields described in the [OneKS REST API Reference]({{% relref "platform_services/oneks/references/oneks_api.md" %}}).
+Alternatively, use `--file deployment.json` to provide a JSON document using the request fields described in the [OneLLM REST API Reference]({{% relref "platform_services/onellm/references/onellm_api.md" %}}).
 {{% /tab %}}
 
 {{% tab header="API"%}}
@@ -134,7 +134,7 @@ curl -u "$(cat /var/lib/one/.one/one_auth)" \
 
 Creation returns `201 Created` with the new deployment ID and starts an asynchronous operation. Use that ID to inspect the deployment and wait for `RUNNING` before accessing its inference URL.
 
-Omit `manifest` to use the generated Kubernetes YAML. For custom manifests, see [Customizing Deployments]({{% relref "platform_services/onellm/management/customizing_model_deployments.md" %}}). For further details about the API, see the [OneKS REST API Reference]({{% relref "platform_services/oneks/references/oneks_api.md" %}}).
+Omit `manifest` to use the generated Kubernetes YAML. For custom manifests, see [Customizing Deployments]({{% relref "platform_services/onellm/management/customizing_model_deployments.md" %}}). For further details about the API, see the [OneLLM REST API Reference]({{% relref "platform_services/onellm/references/onellm_api.md" %}}).
 {{% /tab %}}
 
 {{< /tabpane >}}
@@ -194,7 +194,7 @@ curl -u "$(cat /var/lib/one/.one/one_auth)" \
   | jq '.DOCUMENT.TEMPLATE.MODEL_DEPLOYMENT_BODY | {state, url}'
 ```
 
-Use the returned `url` when `state` is `RUNNING`. For further details about the API, see the [OneKS REST API Reference]({{% relref "platform_services/oneks/references/oneks_api.md" %}}).
+Use the returned `url` when `state` is `RUNNING`. For further details about the API, see the [OneLLM REST API Reference]({{% relref "platform_services/onellm/references/onellm_api.md" %}}).
 {{% /tab %}}
 
 {{< /tabpane >}}
@@ -245,7 +245,7 @@ curl -u "$(cat /var/lib/one/.one/one_auth)" \
   }'
 ```
 
-The request can update `name` and `description`. For further details about the API, see the [OneKS REST API Reference]({{% relref "platform_services/oneks/references/oneks_api.md" %}}).
+The request can update `name` and `description`. For further details about the API, see the [OneLLM REST API Reference]({{% relref "platform_services/onellm/references/onellm_api.md" %}}).
 {{% /tab %}}
 
 {{< /tabpane >}}
@@ -334,7 +334,7 @@ curl -u "$(cat /var/lib/one/.one/one_auth)" \
   }'
 ```
 
-For further details about the API, see the [OneKS REST API Reference]({{% relref "platform_services/oneks/references/oneks_api.md" %}}).
+For further details about the API, see the [OneLLM REST API Reference]({{% relref "platform_services/onellm/references/onellm_api.md" %}}).
 {{% /tab %}}
 
 {{< /tabpane >}}
@@ -398,7 +398,7 @@ curl -u "$(cat /var/lib/one/.one/one_auth)" \
 
 An accepted recovery returns `202 Accepted` without a response body. Retrieve the deployment with `GET /model-deployments/48` to follow its state. The other `action` values are `success`, `failure`, and `delete-db`; see the table above for their effects.
 
-For further details about the API, see the [OneKS REST API Reference]({{% relref "platform_services/oneks/references/oneks_api.md" %}}).
+For further details about the API, see the [OneLLM REST API Reference]({{% relref "platform_services/onellm/references/onellm_api.md" %}}).
 {{% /tab %}}
 
 {{< /tabpane >}}
@@ -453,7 +453,7 @@ curl -u "$(cat /var/lib/one/.one/one_auth)" \
 
 An accepted deletion returns `202 Accepted` without a response body. Cleanup continues asynchronously; the deployment disappears from `GET /model-deployments` after cleanup completes.
 
-For further details about the API, see the [OneKS REST API Reference]({{% relref "platform_services/oneks/references/oneks_api.md" %}}).
+For further details about the API, see the [OneLLM REST API Reference]({{% relref "platform_services/onellm/references/onellm_api.md" %}}).
 {{% /tab %}}
 
 {{< /tabpane >}}

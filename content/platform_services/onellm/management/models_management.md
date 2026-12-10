@@ -71,7 +71,7 @@ There are some parameters that require user input.
 ID: 47
 ```
 
-Leave the token empty for this public repository. Alternatively, use `--file model.json` to provide a JSON document using the request fields described in the [OneKS REST API Reference]({{% relref "platform_services/oneks/references/oneks_api.md" %}}).
+Leave the token empty for this public repository. Alternatively, use `--file model.json` to provide a JSON document using the request fields described in the [OneLLM REST API Reference]({{% relref "platform_services/onellm/references/onellm_api.md" %}}).
 {{% /tab %}}
 
 {{% tab header="API"%}}
@@ -97,7 +97,7 @@ curl -u "$(cat /var/lib/one/.one/one_auth)" \
 
 Registration returns `201 Created` with the new Model ID. For private or gated repositories, include the access token in `source.credentials.token`.
 
-For further details about the API, see the [OneKS REST API Reference]({{% relref "platform_services/oneks/references/oneks_api.md" %}}).
+For further details about the API, see the [OneLLM REST API Reference]({{% relref "platform_services/onellm/references/onellm_api.md" %}}).
 {{% /tab %}}
 
 {{< /tabpane >}}
@@ -148,7 +148,7 @@ curl -u "$(cat /var/lib/one/.one/one_auth)" \
   }'
 ```
 
-The request can update `name`, `description`, and `publisher`. For further details about the API, see the [OneKS REST API Reference]({{% relref "platform_services/oneks/references/oneks_api.md" %}}).
+The request can update `name`, `description`, and `publisher`. For further details about the API, see the [OneLLM REST API Reference]({{% relref "platform_services/onellm/references/onellm_api.md" %}}).
 {{% /tab %}}
 
 {{< /tabpane >}}
@@ -237,7 +237,7 @@ curl -u "$(cat /var/lib/one/.one/one_auth)" \
   }'
 ```
 
-For further details about the API, see the [OneKS REST API Reference]({{% relref "platform_services/oneks/references/oneks_api.md" %}}).
+For further details about the API, see the [OneLLM REST API Reference]({{% relref "platform_services/onellm/references/onellm_api.md" %}}).
 {{% /tab %}}
 
 {{< /tabpane >}}
@@ -282,7 +282,7 @@ curl -u "$(cat /var/lib/one/.one/one_auth)" \
   http://127.0.0.1:10780/api/v1/models/47
 ```
 
-Deletion returns `204 No Content`. For further details about the API, see the [OneKS REST API Reference]({{% relref "platform_services/oneks/references/oneks_api.md" %}}).
+Deletion returns `204 No Content`. For further details about the API, see the [OneLLM REST API Reference]({{% relref "platform_services/onellm/references/onellm_api.md" %}}).
 {{% /tab %}}
 
 {{< /tabpane >}}
