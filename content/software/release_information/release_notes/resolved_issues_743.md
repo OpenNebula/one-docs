@@ -65,3 +65,4 @@ The following issues have been solved in 7.4.3:
 * Fix stale Veeam backup mappings left by failed VM backups so they are cleared when a new backup starts for the same VM [#8303](https://github.com/OpenNebula/one/issues/8303).
 * Fix hard-coded oVirtAPI timeouts and retry limits for Veeam backups and restores [#8213](https://github.com/OpenNebula/one/issues/8213).
 * Fix LXC container SSH login on rhel8 appliances running on Ubuntu 2404 [#8369](https://github.com/OpenNebula/one/issues/8639).
+* Fix purefa TM mv doesn't check LCM_STATE and fails when the source host is unreachable [#8350](https://github.com/OpenNebula/one/issues/8350).
