@@ -15,7 +15,7 @@ group's four-page run. This configuration starts from the getting-started build
 settings but has independent repository/template settings, so update this file
 when changing builds. Existing documentation screenshots are never overwritten.
 
-The provisioning config requests 16 GiB RAM, 4 vCPUs and 4 CPU units using
+The provisioning config requests 16 GiB RAM, 6 vCPUs and 6 CPU units using
 `vm_resources`. These overrides affect only the new VM instance; the underlying
 OpenNebula template and other groups are unchanged. The outer cloud must have
 enough unallocated capacity to schedule this VM. The template must still provide
@@ -36,6 +36,31 @@ at least a minute apart, while polling readiness with a five-minute deadline.
 Authentication/configuration errors are not retried as service-startup errors.
 If deployment
 stalls, inspect `/var/log/one/oneks.log` and `oneks logs cluster <id>` in the lab.
+
+Setup gives the General Purpose family's seed and cluster-router dependencies
+at least **2,000 seconds** each. The packaged router limit of 500 seconds includes
+seed scheduling, boot and cold bootstrap; it expired before router creation in
+the nested screenshot lab. Existing larger limits are preserved. Edit
+`DEPENDENCY_TIMEOUT` in `scripts/prepare-oneks.sh` to change this allowance.
+The recipe waits up to 40 minutes for the cluster to become `RUNNING`.
+
+The original `/var/lib/one/oneks/controlplanes/general/controlplane.conf` and its
+permissions are recorded privately before editing. OneKS restarts before cluster
+creation because family definitions are cached. Successful cleanup restores the
+original file and reloads the service; external configuration edits prevent
+automatic cleanup. The baseline image is not modified.
+
+If the log contains `EVENT API one.vrouter.allocate subscriber timed out after
+500 seconds`, compare the seed and router VM creation times. A router created
+after the deadline can leave the cluster in `PROVISIONING_FAILURE` even when its
+VMs later reach `RUNNING`. The new timeout applies to newly created clusters;
+existing failed jobs retain their recorded dependency options. Use a fresh lab
+for a clean retry:
+
+```bash
+python3 tools/sunstone-screenshots/run-group.py oneks-quickstart labs \
+  --debug --keep-open-on-failure
+```
 
 ## Workflow
 

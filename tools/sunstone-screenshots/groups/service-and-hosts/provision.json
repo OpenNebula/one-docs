@@ -1,7 +1,7 @@
 {
   "endpoint": "http://localhost:2633/RPC2",
   "auth_file": "~/.one/one_auth",
-  "template_id": 175,
+  "template_id": 176,
   "provision_mode": "preinstalled",
   "management_nic_id": 0,
   "ssh_user": "root",

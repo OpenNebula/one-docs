@@ -1,0 +1,254 @@
+{
+  "setup": [
+    {
+      "action": "goto",
+      "url": "${SUNSTONE_URL}/fireedge/sunstone/"
+    },
+    {
+      "action": "fill",
+      "selector": "input[type='text']",
+      "value": "${SUNSTONE_USER}"
+    },
+    {
+      "action": "fill",
+      "selector": "input[type='password']",
+      "value": "${SUNSTONE_PASSWORD}"
+    },
+    {
+      "action": "click",
+      "role": "button",
+      "name": "Sign In Now",
+      "exact": true
+    },
+    {
+      "action": "waitForSelector",
+      "selector": "[data-cy='sidebar-paper']:visible"
+    },
+    {
+      "action": "hover",
+      "selector": "[data-cy='sidebar-paper']:visible .sidebar-header"
+    },
+    {
+      "action": "click",
+      "selector": "[data-cy='sidebar-fixed-toggle-button']:visible"
+    },
+    {
+      "action": "defocus"
+    }
+  ],
+  "themeSteps": {
+    "light": [
+      {
+        "action": "waitTime",
+        "timeout": 1000
+      }
+    ],
+    "dark": [
+      {
+        "action": "waitTime",
+        "timeout": 1000
+      }
+    ]
+  },
+  "captures": [
+    {
+      "id": "vm-template-cost",
+      "steps": [
+        {
+          "action": "goto",
+          "url": "${SUNSTONE_URL}/fireedge/sunstone/vm-template"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": ".list-item:visible:has(:text-is('${LAB_TEMPLATE_NAME}'))"
+        },
+        {
+          "action": "click",
+          "selector": ".list-item:visible:has(:text-is('${LAB_TEMPLATE_NAME}'))"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "[class^='detailsdrawer']:visible, [class*=' detailsdrawer']:visible"
+        },
+        {
+          "action": "click",
+          "selector": "[data-cy='action-update_dialog']:visible"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "input[data-cy='general-CPU_COST'], input[data-cy='general-showback-CPU_COST']"
+        },
+        {
+          "action": "evaluate",
+          "script": "document.querySelector(\"input[data-cy='general-CPU_COST'], input[data-cy='general-showback-CPU_COST']\").scrollIntoView({block:'center'})"
+        },
+        {
+          "action": "defocus"
+        }
+      ],
+      "screenshot": {
+        "selector": "body"
+      }
+    },
+    {
+      "id": "vm-template-cost-field",
+      "steps": [
+        {
+          "action": "goto",
+          "url": "${SUNSTONE_URL}/fireedge/sunstone/vm-template"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": ".list-item:visible:has(:text-is('${LAB_TEMPLATE_NAME}'))"
+        },
+        {
+          "action": "click",
+          "selector": ".list-item:visible:has(:text-is('${LAB_TEMPLATE_NAME}'))"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "[class^='detailsdrawer']:visible, [class*=' detailsdrawer']:visible"
+        },
+        {
+          "action": "click",
+          "selector": "[data-cy='action-instantiate_dialog']:visible"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "input[data-cy='information-name']"
+        },
+        {
+          "action": "fill",
+          "selector": "input[data-cy='information-name']",
+          "value": "application-preview"
+        },
+        {
+          "action": "defocus"
+        }
+      ],
+      "screenshot": {
+        "selector": "body"
+      }
+    },
+    {
+      "id": "storage-cost-field",
+      "steps": [
+        {
+          "action": "click",
+          "selector": "[data-cy='stepper-next-button']:visible"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "[data-cy='tab-storage']:visible"
+        },
+        {
+          "action": "click",
+          "selector": "[data-cy='tab-storage']:visible"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "[data-cy='tab-content-storage']:visible"
+        },
+        {
+          "action": "defocus"
+        }
+      ],
+      "screenshot": {
+        "selector": "body"
+      }
+    },
+    {
+      "id": "showback-calculate",
+      "steps": [
+        {
+          "action": "goto",
+          "url": "${SUNSTONE_URL}/fireedge/sunstone/settings"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "[data-cy='setting-menu']:visible"
+        },
+        {
+          "action": "click",
+          "selector": "[data-cy='setting-showback']:visible"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "button:has-text('Calculate Showback')"
+        },
+        {
+          "action": "defocus"
+        }
+      ],
+      "screenshot": {
+        "selector": "body"
+      }
+    },
+    {
+      "id": "showback-user",
+      "steps": [
+        {
+          "action": "goto",
+          "url": "${SUNSTONE_URL}/fireedge/sunstone/user"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": ".list-item:visible:has(:text-is('${LAB_USER_NAME}'))"
+        },
+        {
+          "action": "click",
+          "selector": ".list-item:visible:has(:text-is('${LAB_USER_NAME}'))"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "[class^='detailsdrawer']:visible, [class*=' detailsdrawer']:visible"
+        },
+        {
+          "action": "click",
+          "selector": "[data-cy='tab-showback']:visible"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "[data-cy='tab-content-showback']:visible"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "canvas:visible, svg.recharts-surface:visible"
+        },
+        {
+          "action": "defocus"
+        }
+      ],
+      "screenshot": {
+        "selector": "body"
+      }
+    }
+  ],
+  "teardown": [
+    {
+      "action": "press",
+      "selector": "body",
+      "key": "Escape"
+    },
+    {
+      "action": "goto",
+      "url": "${SUNSTONE_URL}/fireedge/sunstone/dashboard"
+    },
+    {
+      "action": "waitForSelector",
+      "selector": "[data-cy='sidebar-user-menu']:visible"
+    },
+    {
+      "action": "click",
+      "selector": "[data-cy='sidebar-user-menu']:visible"
+    },
+    {
+      "action": "click",
+      "selector": "[data-cy='sidebar-logout-button']:visible"
+    },
+    {
+      "action": "waitForSelector",
+      "selector": "input[type='password']"
+    }
+  ]
+}

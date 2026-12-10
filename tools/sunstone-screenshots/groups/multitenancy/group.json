@@ -1,0 +1,15 @@
+{
+  "$schema": "../../schemas/group.schema.json",
+  "version": 1,
+  "provision": "provision.json",
+  "destroyOnSuccess": true,
+  "manifests": [
+    "users.json",
+    "groups.json",
+    "vdcs.json",
+    "sunstone-views.json",
+    "permissions-and-acls.json",
+    "accounting.json",
+    "showback.json"
+  ]
+}

@@ -476,6 +476,22 @@ class ProvisionTests(unittest.TestCase):
             env = lab.capture_environment(self.run)
         self.assertEqual(env['SUNSTONE_PASSWORD'], 'inner:password')
 
+    def test_capture_reports_the_recorded_vm_identity_and_state_before_ssh(self):
+        self.run.mkdir()
+        lab.save(self.run / 'state.json', {'phase': 'ready', 'vm_id': 17,
+                 'vm_name': 'lab', 'config': {}, 'sunstone_url': 'http://192.0.2.4:80'})
+        for state, lcm in ((6, 0), (8, 0), (3, 0)):
+            with self.subTest(state=state, lcm=lcm):
+                one = Mock()
+                one.vm.info.return_value = SimpleNamespace(NAME='lab', STATE=state, LCM_STATE=lcm)
+                with patch.object(lab, 'connect', return_value=one), patch.object(lab, 'ssh') as ssh:
+                    with self.assertRaisesRegex(lab.ProvisionError,
+                                                f'Recorded lab VM 17.*STATE={state}, LCM_STATE={lcm}') as error:
+                        lab.capture_environment(self.run)
+                self.assertIn(str(self.run), str(error.exception))
+                one.vm.info.assert_called_once_with(17)
+                ssh.assert_not_called()
+
 
 if __name__ == '__main__':
     unittest.main()

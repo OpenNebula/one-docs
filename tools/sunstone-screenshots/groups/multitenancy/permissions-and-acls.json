@@ -1,0 +1,176 @@
+{
+  "$schema": "../../schemas/manifest.schema.json",
+  "version": 1,
+  "group": "group.json",
+  "hooks": {
+    "setup": [
+      {
+        "script": "../getting-started/scripts/prepare-theme.sh",
+        "timeout": 30
+      },
+      {
+        "script": "scripts/prepare-multitenancy.sh",
+        "timeout": 1200
+      }
+    ],
+    "teardown": [
+      {
+        "script": "../getting-started/scripts/restore-theme.sh",
+        "timeout": 30
+      }
+    ]
+  },
+  "defaults": {
+    "viewport": {
+      "width": 1600,
+      "height": 900
+    },
+    "locale": "en-US"
+  },
+  "screenshots": [
+    {
+      "id": "permissions-and-acls.permissions-panel",
+      "doc": "content/product/cloud_system_administration/multitenancy/chmod.md",
+      "image": "assets/images/sunstone/common/light/permissions_panel.png",
+      "darkImage": "assets/images/sunstone/common/dark/permissions_panel.png",
+      "recipe": "recipes/permissions-and-acls.json",
+      "capture": "permissions-panel",
+      "tags": [
+        "multitenancy"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "permissions-and-acls.acl-list",
+      "doc": "content/product/cloud_system_administration/multitenancy/chmod.md",
+      "image": "assets/images/sunstone/common/light/sunstone_acl_list.png",
+      "darkImage": "assets/images/sunstone/common/dark/sunstone_acl_list.png",
+      "recipe": "recipes/permissions-and-acls.json",
+      "capture": "acl-list",
+      "tags": [
+        "multitenancy"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "permissions-and-acls.acl-from-string",
+      "doc": "content/product/cloud_system_administration/multitenancy/chmod.md",
+      "image": "assets/images/sunstone/common/light/acl_from_string.png",
+      "darkImage": "assets/images/sunstone/common/dark/acl_from_string.png",
+      "recipe": "recipes/permissions-and-acls.json",
+      "capture": "acl-from-string",
+      "tags": [
+        "multitenancy"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "permissions-and-acls.acl-string-validation",
+      "doc": "content/product/cloud_system_administration/multitenancy/chmod.md",
+      "image": "assets/images/sunstone/common/light/create_acl_string_validation.png",
+      "darkImage": "assets/images/sunstone/common/dark/create_acl_string_validation.png",
+      "recipe": "recipes/permissions-and-acls.json",
+      "capture": "acl-string-validation",
+      "tags": [
+        "multitenancy"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "permissions-and-acls.acl-rule-invalid",
+      "doc": "content/product/cloud_system_administration/multitenancy/chmod.md",
+      "image": "assets/images/sunstone/common/light/acl_rule_not_valid.png",
+      "darkImage": "assets/images/sunstone/common/dark/acl_rule_not_valid.png",
+      "recipe": "recipes/permissions-and-acls.json",
+      "capture": "acl-rule-invalid",
+      "tags": [
+        "multitenancy"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "permissions-and-acls.create-acl-form",
+      "doc": "content/product/cloud_system_administration/multitenancy/chmod.md",
+      "image": "assets/images/sunstone/common/light/create_acl_form.png",
+      "darkImage": "assets/images/sunstone/common/dark/create_acl_form.png",
+      "recipe": "recipes/permissions-and-acls.json",
+      "capture": "create-acl-form",
+      "tags": [
+        "multitenancy"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "permissions-and-acls.acl-user",
+      "doc": "content/product/cloud_system_administration/multitenancy/chmod.md",
+      "image": "assets/images/sunstone/common/light/create_acl_form_1.png",
+      "darkImage": "assets/images/sunstone/common/dark/create_acl_form_1.png",
+      "recipe": "recipes/permissions-and-acls.json",
+      "capture": "acl-user",
+      "tags": [
+        "multitenancy"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "permissions-and-acls.acl-resources",
+      "doc": "content/product/cloud_system_administration/multitenancy/chmod.md",
+      "image": "assets/images/sunstone/common/light/create_acl_form_2.png",
+      "darkImage": "assets/images/sunstone/common/dark/create_acl_form_2.png",
+      "recipe": "recipes/permissions-and-acls.json",
+      "capture": "acl-resources",
+      "tags": [
+        "multitenancy"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "permissions-and-acls.acl-resource-identifier",
+      "doc": "content/product/cloud_system_administration/multitenancy/chmod.md",
+      "image": "assets/images/sunstone/common/light/create_acl_form_3.png",
+      "darkImage": "assets/images/sunstone/common/dark/create_acl_form_3.png",
+      "recipe": "recipes/permissions-and-acls.json",
+      "capture": "acl-resource-identifier",
+      "tags": [
+        "multitenancy"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "permissions-and-acls.acl-rights",
+      "doc": "content/product/cloud_system_administration/multitenancy/chmod.md",
+      "image": "assets/images/sunstone/common/light/create_acl_form_4.png",
+      "darkImage": "assets/images/sunstone/common/dark/create_acl_form_4.png",
+      "recipe": "recipes/permissions-and-acls.json",
+      "capture": "acl-rights",
+      "tags": [
+        "multitenancy"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "permissions-and-acls.acl-zone",
+      "doc": "content/product/cloud_system_administration/multitenancy/chmod.md",
+      "image": "assets/images/sunstone/common/light/create_acl_form_5.png",
+      "darkImage": "assets/images/sunstone/common/dark/create_acl_form_5.png",
+      "recipe": "recipes/permissions-and-acls.json",
+      "capture": "acl-zone",
+      "tags": [
+        "multitenancy"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "permissions-and-acls.acl-summary",
+      "doc": "content/product/cloud_system_administration/multitenancy/chmod.md",
+      "image": "assets/images/sunstone/common/light/create_acl_form_6.png",
+      "darkImage": "assets/images/sunstone/common/dark/create_acl_form_6.png",
+      "recipe": "recipes/permissions-and-acls.json",
+      "capture": "acl-summary",
+      "tags": [
+        "multitenancy"
+      ],
+      "status": "draft"
+    }
+  ]
+}

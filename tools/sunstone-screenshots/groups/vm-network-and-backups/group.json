@@ -1,0 +1,15 @@
+{
+  "$schema": "../../schemas/group.schema.json",
+  "version": 1,
+  "provision": "provision.json",
+  "destroyOnSuccess": true,
+  "manifests": [
+    "vm-templates.json",
+    "vm-instances.json",
+    "images.json",
+    "network-templates.json",
+    "security-groups.json",
+    "virtual-routers.json",
+    "backup-operations.json"
+  ]
+}

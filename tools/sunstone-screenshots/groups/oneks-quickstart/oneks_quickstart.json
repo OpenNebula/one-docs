@@ -4,8 +4,8 @@
   "group": "group.json",
   "defaults": {
     "viewport": {
-      "width": 1440,
-      "height": 1000
+      "width": 1600,
+      "height": 900
     },
     "locale": "en-US"
   },
@@ -13,7 +13,7 @@
     "setup": [
       {
         "script": "scripts/prepare-oneks.sh",
-        "timeout": 420
+        "timeout": 900
       },
       {
         "script": "../getting-started/scripts/prepare-theme.sh",
@@ -23,7 +23,7 @@
     "teardown": [
       {
         "command": "if [ -f /root/screenshot-lab/oneks-workflow.py ]; then python3 /root/screenshot-lab/oneks-workflow.py cleanup; elif [ -e /root/screenshot-lab/oneks-workflow.json ]; then echo 'OneKS helper is missing; marker retained.' >&2; exit 1; fi",
-        "timeout": 1200
+        "timeout": 1500
       },
       {
         "script": "../getting-started/scripts/restore-theme.sh",

@@ -10,7 +10,7 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Any
 
-from .manifest import manifest_defaults, screenshot_variants
+from .manifest import manifest_defaults, recipe_entry_skipped, recipe_steps, screenshot_variants
 from .highlights import LOCATORS, render_highlights, validate_highlights
 
 
@@ -98,6 +98,8 @@ def capture_screenshots(
                         capture_id = capture.get("id")
                         if not capture_id:
                             raise CaptureError(f"{recipe_path}: capture is missing id")
+                        if _skip_recipe_entry(capture, f'{recipe_path.name} capture {capture_id}'):
+                            continue
 
                         env = {"SCREENSHOT_CAPTURE": str(capture_id)}
                         for step_index, step in enumerate(capture.get("steps", []), start=1):
@@ -175,9 +177,11 @@ def _failure_debug_prompt(page):
             steps = value if isinstance(value, list) else [value]
             if not steps or any(not isinstance(step, dict) or not step.get('action') for step in steps):
                 raise CaptureError('Enter an action object or a nonempty array of action objects.')
-            for step in steps:
-                page = _run_step(page, step, {})
-                print('Action completed: ' + str(step['action']))
+            for index, step in enumerate(steps, start=1):
+                page = _run_debug_step(page, step, {}, label=f'debug step {index}',
+                                       debug=False, pause_before_step=False, pause_after_step=False)
+                if not recipe_entry_skipped(step):
+                    print('Action completed: ' + str(step['action']))
         except Exception as exc:
             print('Debug action failed: ' + str(exc))
 
@@ -239,6 +243,11 @@ def _load_recipe(path: Path) -> dict[str, Any]:
         raise CaptureError(f"{path}: invalid JSON: {exc}") from exc
     if not isinstance(recipe.get("captures"), list):
         raise CaptureError(f"{path}: captures must be a list")
+    try:
+        for entry in [*recipe_steps(recipe), *recipe['captures']]:
+            recipe_entry_skipped(entry)
+    except ValueError as exc:
+        raise CaptureError(f'{path}: {exc}') from exc
     for capture in recipe['captures']:
         try:
             validate_highlights(capture.get('screenshot', {}).get('highlights', []))
@@ -248,6 +257,8 @@ def _load_recipe(path: Path) -> dict[str, Any]:
 
 
 def _run_step(page: Any, step: dict[str, Any], variables: dict[str, str]) -> Any:
+    if _skip_recipe_entry(step, 'recipe step'):
+        return page
     action = step.get("action")
     if action == "guestCommand":
         from .workflow import run_guest
@@ -312,6 +323,17 @@ def _run_step(page: Any, step: dict[str, Any], variables: dict[str, str]) -> Any
     raise CaptureError(f"Unsupported recipe action: {action}")
 
 
+def _skip_recipe_entry(entry: dict[str, Any], label: str) -> bool:
+    try:
+        skipped = recipe_entry_skipped(entry)
+    except ValueError as exc:
+        raise CaptureError(f'{label}: {exc}') from exc
+    if skipped:
+        action = ' ' + str(entry['action']) if entry.get('action') else ''
+        print(f'{label}: skipped{action} (skip=true)')
+    return skipped
+
+
 def _wait_for_selector(page, step, variables):
     selector = _expand(step['selector'], variables)
     timeout = step.get('timeout', 30000)
@@ -349,6 +371,8 @@ def _run_debug_step(
     pause_before_step: bool,
     pause_after_step: bool,
 ) -> Any:
+    if _skip_recipe_entry(step, label):
+        return page
     if debug:
         print(f"{label}: {_step_summary(step, variables)}")
 

@@ -1,0 +1,50 @@
+{
+  "$schema": "../../schemas/manifest.schema.json",
+  "version": 1,
+  "group": "group.json",
+  "hooks": {
+    "setup": [
+      {
+        "script": "../getting-started/scripts/prepare-theme.sh",
+        "timeout": 30
+      },
+      {
+        "script": "scripts/prepare-multitenancy.sh",
+        "timeout": 1200
+      }
+    ],
+    "teardown": [
+      {
+        "script": "../getting-started/scripts/restore-theme.sh",
+        "timeout": 30
+      }
+    ]
+  },
+  "defaults": {
+    "viewport": {
+      "width": 1600,
+      "height": 900
+    },
+    "locale": "en-US"
+  },
+  "screenshots": [
+    {
+      "id": "vdcs.vdc-list",
+      "doc": "content/product/cloud_system_administration/multitenancy/manage_vdcs.md",
+      "image": "assets/images/sunstone/misc/light/vdc_list.png",
+      "darkImage": "assets/images/sunstone/misc/dark/vdc_list.png",
+      "recipe": "recipes/vdcs.json",
+      "capture": "vdc-list",
+      "tags": [
+        "multitenancy"
+      ],
+      "status": "draft"
+    }
+  ],
+  "deferredScreenshots": [
+    {
+      "image": "assets/images/vdc_organization.svg",
+      "reason": "Architecture diagram; not a Sunstone screenshot."
+    }
+  ]
+}

@@ -48,6 +48,14 @@
           "selector": "[data-cy='dashboard-panel']:visible"
         },
         {
+          "action": "hover",
+          "selector": "[data-cy='sidebar-paper']:visible .sidebar-header"
+        },
+        {
+          "action": "click",
+          "selector": "[data-cy='sidebar-fixed-toggle-button']:visible"
+        },
+        {
           "action": "defocus"
         }
       ],

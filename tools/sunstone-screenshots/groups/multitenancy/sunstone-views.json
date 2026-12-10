@@ -1,0 +1,116 @@
+{
+  "$schema": "../../schemas/manifest.schema.json",
+  "version": 1,
+  "group": "group.json",
+  "hooks": {
+    "setup": [
+      {
+        "script": "../getting-started/scripts/prepare-theme.sh",
+        "timeout": 30
+      },
+      {
+        "script": "scripts/prepare-multitenancy.sh",
+        "timeout": 1200
+      }
+    ],
+    "teardown": [
+      {
+        "script": "../getting-started/scripts/restore-theme.sh",
+        "timeout": 30
+      }
+    ]
+  },
+  "defaults": {
+    "viewport": {
+      "width": 1600,
+      "height": 900
+    },
+    "locale": "en-US"
+  },
+  "screenshots": [
+    {
+      "id": "sunstone-views.admin-view",
+      "doc": "content/product/cloud_system_administration/multitenancy/fireedge_sunstone_views.md",
+      "image": "assets/images/sunstone/common/light/admin_view.png",
+      "darkImage": "assets/images/sunstone/common/dark/admin_view.png",
+      "recipe": "recipes/sunstone-views.json",
+      "capture": "admin-view",
+      "tags": [
+        "multitenancy"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "sunstone-views.user-view",
+      "doc": "content/product/cloud_system_administration/multitenancy/fireedge_sunstone_views.md",
+      "image": "assets/images/sunstone/common/light/user_view.png",
+      "darkImage": "assets/images/sunstone/common/dark/user_view.png",
+      "recipe": "recipes/sunstone-views.json",
+      "capture": "user-view",
+      "tags": [
+        "multitenancy"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "sunstone-views.group-admin-view",
+      "doc": "content/product/cloud_system_administration/multitenancy/fireedge_sunstone_views.md",
+      "image": "assets/images/sunstone/common/light/group_admin_view.png",
+      "darkImage": "assets/images/sunstone/common/dark/group_admin_view.png",
+      "recipe": "recipes/sunstone-views.json",
+      "capture": "group-admin-view",
+      "tags": [
+        "multitenancy"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "sunstone-views.cloud-view-dashboard",
+      "doc": "content/product/cloud_system_administration/multitenancy/fireedge_sunstone_views.md",
+      "image": "assets/images/sunstone/common/light/cloud_view_dashboard.png",
+      "darkImage": "assets/images/sunstone/common/dark/cloud_view_dashboard.png",
+      "recipe": "recipes/sunstone-views.json",
+      "capture": "cloud-view-dashboard",
+      "tags": [
+        "multitenancy"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "sunstone-views.group-view-configuration",
+      "doc": "content/product/cloud_system_administration/multitenancy/fireedge_sunstone_views.md",
+      "image": "assets/images/sunstone/common/light/group_view_configuration.png",
+      "darkImage": "assets/images/sunstone/common/dark/group_view_configuration.png",
+      "recipe": "recipes/sunstone-views.json",
+      "capture": "group-view-configuration",
+      "tags": [
+        "multitenancy"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "sunstone-views.view-dropdown",
+      "doc": "content/product/cloud_system_administration/multitenancy/fireedge_sunstone_views.md",
+      "image": "assets/images/sunstone/common/light/view_dropdown.png",
+      "darkImage": "assets/images/sunstone/common/dark/view_dropdown.png",
+      "recipe": "recipes/sunstone-views.json",
+      "capture": "view-dropdown",
+      "tags": [
+        "multitenancy"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "sunstone-views.custom-group-views",
+      "doc": "content/product/cloud_system_administration/multitenancy/fireedge_sunstone_views.md",
+      "image": "assets/images/sunstone/common/light/custom_group_views.png",
+      "darkImage": "assets/images/sunstone/common/dark/custom_group_views.png",
+      "recipe": "recipes/sunstone-views.json",
+      "capture": "custom-group-views",
+      "tags": [
+        "multitenancy"
+      ],
+      "status": "draft"
+    }
+  ]
+}

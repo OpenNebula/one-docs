@@ -1,0 +1,332 @@
+{
+  "setup": [
+    {
+      "action": "goto",
+      "url": "${SUNSTONE_URL}/fireedge/sunstone/"
+    },
+    {
+      "action": "fill",
+      "selector": "input[type='text']",
+      "value": "${SUNSTONE_USER}"
+    },
+    {
+      "action": "fill",
+      "selector": "input[type='password']",
+      "value": "${SUNSTONE_PASSWORD}"
+    },
+    {
+      "action": "click",
+      "role": "button",
+      "name": "Sign In Now",
+      "exact": true
+    },
+    {
+      "action": "waitForSelector",
+      "selector": "[data-cy='sidebar-paper']:visible"
+    },
+    {
+      "action": "hover",
+      "selector": "[data-cy='sidebar-paper']:visible .sidebar-header"
+    },
+    {
+      "action": "click",
+      "selector": "[data-cy='sidebar-fixed-toggle-button']:visible"
+    },
+    {
+      "action": "defocus"
+    }
+  ],
+  "themeSteps": {
+    "light": [
+      {
+        "action": "waitTime",
+        "timeout": 1000
+      }
+    ],
+    "dark": [
+      {
+        "action": "waitTime",
+        "timeout": 1000
+      }
+    ]
+  },
+  "captures": [
+    {
+      "id": "template-backup",
+      "steps": [
+        {
+          "action": "goto",
+          "url": "${SUNSTONE_URL}/fireedge/sunstone/vm-template"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": ".list-item:visible:has(:text-is('${LAB_TEMPLATE_NAME}'))"
+        },
+        {
+          "action": "click",
+          "selector": ".list-item:visible:has(:text-is('${LAB_TEMPLATE_NAME}'))"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "[class^='detailsdrawer']:visible, [class*=' detailsdrawer']:visible"
+        },
+        {
+          "action": "click",
+          "selector": "[data-cy='action-update_dialog']:visible"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "input[data-cy='general-information-NAME']"
+        },
+        {
+          "action": "click",
+          "selector": "[data-cy='stepper-next-button']:visible"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "[data-cy='tab-content-storage']:visible"
+        },
+        {
+          "action": "click",
+          "selector": "[data-cy='tab-backup']:visible"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "[data-cy='tab-content-backup']:visible"
+        },
+        {"action": "waitForSelector","selector": "div[name$='BACKUP_CONFIG.BACKUP_VOLATILE']"},
+        {
+          "action": "defocus"
+        }
+      ],
+      "screenshot": {
+        "selector": "body"
+      }
+    },
+    {
+      "id": "vm-backup-tab",
+      "steps": [
+        {
+          "action": "goto",
+          "url": "${SUNSTONE_URL}/fireedge/sunstone/vm"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": ".list-item:visible:has(:text-is('${LAB_VM_NAME}'))"
+        },
+        {
+          "action": "click",
+          "selector": ".list-item:visible:has(:text-is('${LAB_VM_NAME}'))"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "[class^='detailsdrawer']:visible, [class*=' detailsdrawer']:visible"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "[data-cy='vm-info-title']:visible"
+        },
+        {
+          "action": "click",
+          "selector": "[data-cy='tab-backup']:visible"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "[data-cy='tab-content-backup']:visible"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "[data-cy='backup-vm']:visible"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "[data-cy='tab-content-backup']:visible tbody tr"
+        },
+        {
+          "action": "defocus"
+        }
+      ],
+      "screenshot": {
+        "selector": "body"
+      }
+    },
+    {
+      "id": "vm-backup-config",
+      "steps": [
+        {
+          "action": "click",
+          "selector": "[data-cy='backup-vm']:visible"
+        },
+        {"action": "waitForSelector","selector": "[role='dialog']:visible div[name$='BACKUP_CONFIG._INCLUDE_ALL_VM_DISKS']"},
+        {
+          "action": "defocus"
+        }
+      ],
+      "screenshot": {
+        "selector": "[role='dialog']",
+        "buffer": 10
+      }
+    },
+    {
+      "id": "create-backup",
+      "steps": [
+        {
+          "action": "press",
+          "selector": "body",
+          "key": "Escape"
+        },
+        {
+          "action": "goto",
+          "url": "${SUNSTONE_URL}/fireedge/sunstone/vm"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": ".list-item:visible:has(:text-is('${LAB_VM_NAME}'))"
+        },
+        {
+          "action": "click",
+          "selector": ".list-item:visible:has(:text-is('${LAB_VM_NAME}'))"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "[class^='detailsdrawer']:visible, [class*=' detailsdrawer']:visible"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "[data-cy='vm-info-title']:visible"
+        },
+        {
+          "action": "click",
+          "selector": "[data-cy='tab-backup']:visible"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "[data-cy='tab-content-backup']:visible"
+        },
+        {
+          "action": "click",
+          "selector": "[data-cy='compact-toolbar-overflow']:visible"
+        },
+        {"action": "hover","selector": "[data-cy='action-vm-host']"},
+        {"action": "hover","selector": ".menu-button-option-label:visible:text-is('Create Backup')"}
+      ],
+      "screenshot": {
+        "selector": "body",
+        "highlights": [
+          {
+            "selector":".menu-button-option-label:visible:text-is('Create Backup')",
+            "buffer": 10,
+            "color": "#f31b22",
+            "width": 3
+          }
+        ]
+      }
+    },
+    {
+      "id": "schedule-backup",
+      "steps": [
+        {
+          "action": "press",
+          "selector": "body",
+          "key": "Escape"
+        },
+        {
+          "action": "goto",
+          "url": "${SUNSTONE_URL}/fireedge/sunstone/vm"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": ".list-item:visible:has(:text-is('${LAB_VM_NAME}'))"
+        },
+        {
+          "action": "click",
+          "selector": ".list-item:visible:has(:text-is('${LAB_VM_NAME}'))"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "[class^='detailsdrawer']:visible, [class*=' detailsdrawer']:visible"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "[data-cy='vm-info-title']:visible"
+        },
+        {
+          "action": "click",
+          "selector": "[data-cy='tab-sched_actions']:visible"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "[data-cy='tab-content-sched_actions']:visible"
+        },
+        {
+          "action": "click",
+          "role": "button",
+          "name": "Add action",
+          "exact": true
+        },
+        {
+          "action": "click",
+          "selector": "[data-cy='action-sched-add']:visible"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "input[data-cy='form-sched-action-ACTION']"
+        },
+        {
+          "action": "fill",
+          "selector": "input[data-cy='form-sched-action-ACTION']",
+          "value": "Backup"
+        },
+        {
+          "action": "click",
+          "role": "option",
+          "name": "Backup",
+          "exact": true
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "input[data-cy$='ARGS-DS_ID']"
+        },
+        {
+          "action": "fill",
+          "selector": "input[data-cy$='ARGS-DS_ID']",
+          "value": "${LAB_BACKUP_DATASTORE_NAME}"
+        },
+        {
+          "action": "defocus"
+        }
+      ],
+      "screenshot": {
+        "selector": "[role='dialog']",
+        "buffer": 10
+      }
+    }
+  ],
+  "teardown": [
+    {
+      "action": "press",
+      "selector": "body",
+      "key": "Escape"
+    },
+    {
+      "action": "goto",
+      "url": "${SUNSTONE_URL}/fireedge/sunstone/dashboard"
+    },
+    {
+      "action": "waitForSelector",
+      "selector": "[data-cy='sidebar-user-menu']:visible"
+    },
+    {
+      "action": "click",
+      "selector": "[data-cy='sidebar-user-menu']:visible"
+    },
+    {
+      "action": "click",
+      "selector": "[data-cy='sidebar-logout-button']:visible"
+    },
+    {
+      "action": "waitForSelector",
+      "selector": "input[type='password']"
+    }
+  ]
+}

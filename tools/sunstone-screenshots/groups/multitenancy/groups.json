@@ -1,0 +1,104 @@
+{
+  "$schema": "../../schemas/manifest.schema.json",
+  "version": 1,
+  "group": "group.json",
+  "hooks": {
+    "setup": [
+      {
+        "script": "../getting-started/scripts/prepare-theme.sh",
+        "timeout": 30
+      },
+      {
+        "script": "scripts/prepare-multitenancy.sh",
+        "timeout": 1200
+      }
+    ],
+    "teardown": [
+      {
+        "script": "../getting-started/scripts/restore-theme.sh",
+        "timeout": 30
+      }
+    ]
+  },
+  "defaults": {
+    "viewport": {
+      "width": 1600,
+      "height": 900
+    },
+    "locale": "en-US"
+  },
+  "screenshots": [
+    {
+      "id": "groups.create-group",
+      "doc": "content/product/cloud_system_administration/multitenancy/manage_groups.md",
+      "image": "assets/images/sunstone/groups/light/create_group.png",
+      "darkImage": "assets/images/sunstone/groups/dark/create_group.png",
+      "recipe": "recipes/groups.json",
+      "capture": "create-group",
+      "tags": [
+        "multitenancy"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "groups.edit-administrators",
+      "doc": "content/product/cloud_system_administration/multitenancy/manage_groups.md",
+      "image": "assets/images/sunstone/groups/light/edit_administrators.png",
+      "darkImage": "assets/images/sunstone/groups/dark/edit_administrators.png",
+      "recipe": "recipes/groups.json",
+      "capture": "edit-administrators",
+      "tags": [
+        "multitenancy"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "groups.change-template-group",
+      "doc": "content/product/cloud_system_administration/multitenancy/manage_groups.md",
+      "image": "assets/images/sunstone/groups/light/change_template_group.png",
+      "darkImage": "assets/images/sunstone/groups/dark/change_template_group.png",
+      "recipe": "recipes/groups.json",
+      "capture": "change-template-group",
+      "tags": [
+        "multitenancy"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "groups.group-permissions",
+      "doc": "content/product/cloud_system_administration/multitenancy/manage_groups.md",
+      "image": "assets/images/sunstone/groups/light/group_permissions.png",
+      "darkImage": "assets/images/sunstone/groups/dark/group_permissions.png",
+      "recipe": "recipes/groups.json",
+      "capture": "group-permissions",
+      "tags": [
+        "multitenancy"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "groups.group-list",
+      "doc": "content/product/cloud_system_administration/multitenancy/manage_groups.md",
+      "image": "assets/images/sunstone/groups/light/sunstone_group_list.png",
+      "darkImage": "assets/images/sunstone/groups/dark/sunstone_group_list.png",
+      "recipe": "recipes/groups.json",
+      "capture": "group-list",
+      "tags": [
+        "multitenancy"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "groups.group-filters",
+      "doc": "content/product/cloud_system_administration/multitenancy/manage_groups.md",
+      "image": "assets/images/sunstone/groups/light/group_filters.png",
+      "darkImage": "assets/images/sunstone/groups/dark/group_filters.png",
+      "recipe": "recipes/groups.json",
+      "capture": "group-filters",
+      "tags": [
+        "multitenancy"
+      ],
+      "status": "draft"
+    }
+  ]
+}

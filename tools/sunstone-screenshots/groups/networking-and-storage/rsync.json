@@ -1,0 +1,49 @@
+{
+  "$schema": "../../schemas/manifest.schema.json",
+  "version": 1,
+  "group": "group.json",
+  "hooks": {
+    "setup": [
+      {
+        "script": "../getting-started/scripts/prepare-theme.sh",
+        "timeout": 30
+      },
+      {
+        "script": "scripts/prepare-network-storage.sh",
+        "timeout": 300
+      }
+    ],
+    "teardown": [
+      {
+        "script": "scripts/cleanup-network-storage.sh",
+        "timeout": 300
+      },
+      {
+        "script": "../getting-started/scripts/restore-theme.sh",
+        "timeout": 30
+      }
+    ]
+  },
+  "defaults": {
+    "viewport": {
+      "width": 1600,
+      "height": 900
+    },
+    "locale": "en-US"
+  },
+  "screenshots": [
+    {
+      "id": "rsync.create",
+      "doc": "content/product/cluster_configuration/backup_system/rsync.md",
+      "image": "assets/images/storage/light/backup_rsync_create.png",
+      "darkImage": "assets/images/storage/dark/backup_rsync_create.png",
+      "recipe": "recipes/rsync.json",
+      "capture": "rsync-create",
+      "tags": [
+        "networking-and-storage"
+      ],
+      "status": "draft",
+      "notes": "Configuration form only; the datastore is not submitted and no cache or backup operation starts."
+    }
+  ]
+}

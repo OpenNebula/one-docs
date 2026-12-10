@@ -1,0 +1,235 @@
+{
+  "setup": [
+    {
+      "action": "goto",
+      "url": "${SUNSTONE_URL}/fireedge/sunstone/"
+    },
+    {
+      "action": "fill",
+      "selector": "input[type='text']",
+      "value": "${SUNSTONE_USER}"
+    },
+    {
+      "action": "fill",
+      "selector": "input[type='password']",
+      "value": "${SUNSTONE_PASSWORD}"
+    },
+    {
+      "action": "click",
+      "role": "button",
+      "name": "Sign In Now",
+      "exact": true
+    },
+    {
+      "action": "waitForSelector",
+      "selector": "[data-cy='sidebar-paper']:visible"
+    },
+    {
+      "action": "hover",
+      "selector": "[data-cy='sidebar-paper']:visible .sidebar-header"
+    },
+    {
+      "action": "click",
+      "selector": "[data-cy='sidebar-fixed-toggle-button']:visible"
+    },
+    {
+      "action": "defocus"
+    }
+  ],
+  "themeSteps": {
+    "light": [
+      {
+        "action": "waitTime",
+        "timeout": 1000
+      }
+    ],
+    "dark": [
+      {
+        "action": "waitTime",
+        "timeout": 1000
+      }
+    ]
+  },
+  "captures": [
+    {
+      "id": "network-list",
+      "steps": [
+        {
+          "action": "goto",
+          "url": "${SUNSTONE_URL}/fireedge/sunstone/virtual-network"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": ".list-item:visible:has(:text-is('${LAB_NETWORK_NAME}'))"
+        },
+        {
+          "action": "defocus"
+        }
+      ],
+      "screenshot": {
+        "selector": "body"
+      }
+    },
+    {
+      "id": "network-create-option",
+      "steps": [
+        {
+          "action": "click",
+          "role": "button",
+          "name": "Create Virtual Network",
+          "exact": true
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "[data-cy='vnet-create-scratch']:visible"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "[data-cy='vnet-create-template']:visible"
+        },
+        {
+          "action": "defocus"
+        }
+      ],
+      "screenshot": {
+        "selector": "[role='dialog']:visible"
+      }
+    },
+    {
+      "id": "network-create-general",
+      "steps": [
+        {
+          "action": "click",
+          "selector": "[data-cy='vnet-create-scratch']:visible"
+        },
+        {
+          "action": "click",
+          "selector": "[data-cy='vnet-create-confirm']:visible"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "input[data-cy='general-information-NAME']"
+        },
+        {
+          "action": "fill",
+          "selector": "input[data-cy='general-information-NAME']",
+          "value": "${LAB_PREVIEW_NETWORK}"
+        },
+        {
+          "action": "fill",
+          "selector": "[data-cy='general-information-DESCRIPTION']",
+          "value": "Private network for application workloads"
+        },
+        {
+          "action": "defocus"
+        }
+      ],
+      "screenshot": {
+        "selector": "body"
+      }
+    },
+    {
+      "id": "network-create-advanced",
+      "steps": [
+        {
+          "action": "click",
+          "selector": "[data-cy='stepper-next-button']:visible"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "[data-cy='tab-content-configuration']:visible"
+        },
+        {"action": "click","selector": "[data-cy='configuration-VN_MAD']"},
+        {"action": "click", "role": "option", "name": "Bridged", "exact": true},
+        {"action": "click","selector": "input[data-cy='configuration-BRIDGE_SWITCH']"},
+        {
+          "action": "waitForSelector",
+          "selector": "input[data-cy='configuration-BRIDGE']"
+        },
+        {
+          "action": "fill",
+          "selector": "input[data-cy='configuration-BRIDGE']",
+          "value": "${LAB_BRIDGE}"
+        },
+        {
+          "action": "defocus"
+        }
+      ],
+      "screenshot": {
+        "selector": "body"
+      }
+    },
+    {
+      "id": "network-from-template",
+      "steps": [
+        {
+          "action": "goto",
+          "url": "${SUNSTONE_URL}/fireedge/sunstone/virtual-network"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": ".list-item:visible:has(:text-is('${LAB_NETWORK_NAME}'))"
+        },
+        {
+          "action": "click",
+          "role": "button",
+          "name": "Create Virtual Network",
+          "exact": true
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "[data-cy='vnet-create-template']:visible"
+        },
+        {
+          "action": "click",
+          "selector": "[data-cy='vnet-create-template']:visible"
+        },
+        {
+          "action": "click",
+          "selector": "[data-cy='vnet-create-confirm']:visible"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "[role='dialog']:visible :text-is('${LAB_VNET_TEMPLATE_NAME}')"
+        },
+        {
+          "action": "click",
+          "selector": "[role='dialog']:visible :text-is('${LAB_VNET_TEMPLATE_NAME}')"
+        },
+        {
+          "action": "defocus"
+        }
+      ],
+      "screenshot": {
+        "selector": "[role='dialog']:visible:has(:text-is('${LAB_VNET_TEMPLATE_NAME}'))"
+      }
+    }
+  ],
+  "teardown": [
+    {
+      "action": "press",
+      "selector": "body",
+      "key": "Escape"
+    },
+    {
+      "action": "goto",
+      "url": "${SUNSTONE_URL}/fireedge/sunstone/dashboard"
+    },
+    {
+      "action": "waitForSelector",
+      "selector": "[data-cy='sidebar-user-menu']:visible"
+    },
+    {
+      "action": "click",
+      "selector": "[data-cy='sidebar-user-menu']:visible"
+    },
+    {
+      "action": "click",
+      "selector": "[data-cy='sidebar-logout-button']:visible"
+    },
+    {
+      "action": "waitForSelector",
+      "selector": "input[type='password']"
+    }
+  ]
+}

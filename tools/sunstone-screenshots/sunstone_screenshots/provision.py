@@ -1,4 +1,4 @@
-"""Single-VM lab provisioning. Outer-cloud credentials never enter the guest."""
+"""Lab provisioning. Outer-cloud credentials never enter the guest."""
 
 import hashlib
 import ipaddress
@@ -138,6 +138,8 @@ def configuration(path):
         raise ProvisionError('Provisioning configuration must be a JSON object.')
     mode = provision_mode(cfg)
     resource_template(cfg)
+    from . import support_vms
+    support_vms.validate(cfg)
     if type(cfg.get('minione_force', False)) is not bool:
         raise ProvisionError('minione_force must be a boolean.')
     if type(cfg.get('disable_automatic_updates', False)) is not bool:
@@ -459,12 +461,15 @@ def resume_readiness(run_dir):
     state_path = run_dir / 'state.json'
     state = load(state_path)
     validate_readiness_resume(state)
-    address = running_address(connect(state['config']), state)
+    one = connect(state['config'])
+    address = running_address(one, state)
     if address != state['address']:
         raise ProvisionError('Recorded VM is not running at its saved address; refusing readiness resume.')
     print(f'Rechecking installed lab VM {state["vm_id"]}; miniONE will not be reinstalled.', flush=True)
     try:
         check_services(state, run_dir)
+        from . import support_vms
+        support_vms.provision(one, state, run_dir)
     except BaseException:
         state['failed_phase'] = state['phase']
         state['phase'] = 'failed'
@@ -474,6 +479,8 @@ def resume_readiness(run_dir):
 
 def provision(config_path, run_dir):
     cfg = configuration(config_path)
+    if cfg.get('oneform_token_env'):
+        enterprise_token({'minione_token_env': cfg['oneform_token_env']})
     mode = provision_mode(cfg)
     one = connect(cfg)
     run_dir = Path(run_dir).resolve()
@@ -511,6 +518,8 @@ def provision(config_path, run_dir):
             print('Preparing preinstalled miniONE lab; output is in prepare.log...', flush=True)
             prepare_preinstalled(state, run_dir)
         check_services(state, run_dir)
+        from . import support_vms
+        support_vms.provision(one, state, run_dir)
     except BaseException:
         state['failed_phase'] = state['phase']
         state['phase'] = 'failed'
@@ -538,6 +547,10 @@ def destroy(run_dir):
         raise ProvisionError('No recorded VM ID. Check outer cloud for the recorded vm_name before cleanup.')
     one = connect(state['config'])
     vm = owned_vm(one, state)
+    from . import support_vms
+    # Verify the full lab before terminating any VM.
+    support_vms.validate_owned(one, state)
+    support_vms.destroy(one, state, path)
     if int(vm.STATE) != 6:
         one.vm.action('terminate-hard', state['vm_id'])
         state['phase'] = 'terminating'
@@ -545,7 +558,7 @@ def destroy(run_dir):
         wait_for(lambda: int(owned_vm(one, state).STATE) == 6, 300, 'VM termination')
     state['phase'] = 'destroyed'
     save(path, state)
-    print('Lab VM destroyed; local logs and screenshots retained.')
+    print('Lab VMs destroyed; local logs and screenshots retained.')
 
 
 def capture_environment(run_dir):
@@ -555,9 +568,13 @@ def capture_environment(run_dir):
         raise ProvisionError('Provisioned run is not ready.')
     vm = owned_vm(connect(state['config']), state)
     if int(vm.STATE) != 3 or int(vm.LCM_STATE) != 3:
-        raise ProvisionError('Lab VM is not running.')
+        raise ProvisionError(f'Recorded lab VM {state["vm_id"]} is not running '
+                             f'(STATE={int(vm.STATE)}, LCM_STATE={int(vm.LCM_STATE)}). '
+                             f'Run directory: {run_dir}. Use the run directory belonging to the running lab.')
     result = ssh(state, run_dir, 'cat /var/lib/one/.one/one_auth\n')
     if result is None or result.returncode or ':' not in result.stdout:
         raise ProvisionError('Could not retrieve inner OpenNebula credentials over SSH.')
     username, password = result.stdout.strip().split(':', 1)
-    return {'SUNSTONE_URL': state['sunstone_url'], 'SUNSTONE_USER': username, 'SUNSTONE_PASSWORD': password}
+    from . import support_vms
+    return {'SUNSTONE_URL': state['sunstone_url'], 'SUNSTONE_USER': username, 'SUNSTONE_PASSWORD': password,
+            **support_vms.capture_variables(state), **support_vms.runtime_variables(state, run_dir)}

@@ -168,12 +168,12 @@ class WorkflowTests(unittest.TestCase):
     def test_second_group_has_independent_provision_and_destruction_policy(self):
         root = Path(__file__).resolve().parents[3]
         base = root / 'tools/sunstone-screenshots/groups'
-        first_config, _, first_destroy = workflow.load_group(base / 'single-node/group.json', root)
+        first_config, _, first_destroy = workflow.load_group(base / 'getting-started/group.json', root)
         second_config, pages, destroy = workflow.load_group(base / 'service-and-hosts/group.json', root)
         self.assertNotEqual(first_config, second_config)
         self.assertTrue(first_destroy)
         self.assertTrue(destroy)
-        self.assertEqual([p.name for p in pages], ['oneslurm.json', 'host-pci.json'])
+        self.assertEqual([p.name for p in pages], ['oneslurm.json'])
 
     def test_destroy_policy_is_strict_boolean(self):
         root = Path(__file__).resolve().parents[3]

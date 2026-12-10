@@ -1,0 +1,12 @@
+{
+  "$schema": "../../schemas/group.schema.json",
+  "version": 1,
+  "provision": "provision.json",
+  "destroyOnSuccess": true,
+  "manifests": [
+    "onprem-provider.json",
+    "onprem-nfs.json",
+    "onprem-ssh.json",
+    "provision-operations.json"
+  ]
+}

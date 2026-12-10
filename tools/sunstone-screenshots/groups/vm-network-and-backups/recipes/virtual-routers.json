@@ -1,0 +1,185 @@
+{
+  "setup": [
+    {
+      "action": "goto",
+      "url": "${SUNSTONE_URL}/fireedge/sunstone/"
+    },
+    {
+      "action": "fill",
+      "selector": "input[type='text']",
+      "value": "${SUNSTONE_USER}"
+    },
+    {
+      "action": "fill",
+      "selector": "input[type='password']",
+      "value": "${SUNSTONE_PASSWORD}"
+    },
+    {
+      "action": "click",
+      "role": "button",
+      "name": "Sign In Now",
+      "exact": true
+    },
+    {
+      "action": "waitForSelector",
+      "selector": "[data-cy='sidebar-paper']:visible"
+    },
+    {
+      "action": "hover",
+      "selector": "[data-cy='sidebar-paper']:visible .sidebar-header"
+    },
+    {
+      "action": "click",
+      "selector": "[data-cy='sidebar-fixed-toggle-button']:visible"
+    },
+    {
+      "action": "defocus"
+    }
+  ],
+  "themeSteps": {
+    "light": [
+      {
+        "action": "waitTime",
+        "timeout": 1000
+      }
+    ],
+    "dark": [
+      {
+        "action": "waitTime",
+        "timeout": 1000
+      }
+    ]
+  },
+  "captures": [
+    {
+      "id": "router-create",
+      "steps": [
+        {
+          "action": "goto",
+          "url": "${SUNSTONE_URL}/fireedge/sunstone/vrouter-template"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": ".list-item:visible:has(:text-is('${LAB_ROUTER_TEMPLATE_NAME}'))"
+        },
+        {
+          "action": "click",
+          "selector": ".list-item:visible:has(:text-is('${LAB_ROUTER_TEMPLATE_NAME}'))"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "[class^='detailsdrawer']:visible, [class*=' detailsdrawer']:visible"
+        },
+        {
+          "action": "click",
+          "selector": "[data-cy='action-instantiate_dialog']:visible"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "input[data-cy='general-name']"
+        },
+        {
+          "action": "fill",
+          "selector": "input[data-cy='general-name']",
+          "value": "new-router"
+        },
+        {
+          "action": "click",
+          "selector": "[data-cy='stepper-next-button']:visible"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "[data-cy='add-nic']:visible"
+        },
+        {
+          "action": "click",
+          "selector": "[data-cy='add-nic']:visible"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "tbody tr:has(:text-is('${LAB_NETWORK_NAME}'))"
+        },
+        {
+          "action": "click",
+          "selector": "tbody tr:has(:text-is('${LAB_NETWORK_NAME}'))"
+        },
+        {
+          "action": "defocus"
+        }
+      ],
+      "screenshot": {
+        "selector": "body"
+      }
+    },
+    {
+      "id": "router-details",
+      "steps": [
+        {
+          "action": "goto",
+          "url": "${SUNSTONE_URL}/fireedge/sunstone/vrouter"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": ".list-item:visible:has(:text-is('${LAB_ROUTER_NAME}'))"
+        },
+        {
+          "action": "click",
+          "selector": ".list-item:visible:has(:text-is('${LAB_ROUTER_NAME}'))"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "[class^='detailsdrawer']:visible, [class*=' detailsdrawer']:visible"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "[data-cy='tab-content-info']:visible"
+        },
+        {
+          "action": "click",
+          "selector": "[data-cy='tab-nics']:visible"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "[data-cy='tab-content-nics']:visible"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "[data-cy='tab-content-nics']:visible :text-is('${LAB_NETWORK_NAME}')"
+        },
+        {
+          "action": "defocus"
+        }
+      ],
+      "screenshot": {
+        "selector": "body"
+      }
+    }
+  ],
+  "teardown": [
+    {
+      "action": "press",
+      "selector": "body",
+      "key": "Escape"
+    },
+    {
+      "action": "goto",
+      "url": "${SUNSTONE_URL}/fireedge/sunstone/dashboard"
+    },
+    {
+      "action": "waitForSelector",
+      "selector": "[data-cy='sidebar-user-menu']:visible"
+    },
+    {
+      "action": "click",
+      "selector": "[data-cy='sidebar-user-menu']:visible"
+    },
+    {
+      "action": "click",
+      "selector": "[data-cy='sidebar-logout-button']:visible"
+    },
+    {
+      "action": "waitForSelector",
+      "selector": "input[type='password']"
+    }
+  ]
+}

@@ -1,0 +1,140 @@
+{
+  "$schema": "../../schemas/manifest.schema.json",
+  "version": 1,
+  "group": "group.json",
+  "hooks": {
+    "setup": [
+      {
+        "script": "../getting-started/scripts/prepare-theme.sh",
+        "timeout": 30
+      },
+      {
+        "script": "scripts/prepare-vm-operations.sh",
+        "timeout": 2400
+      }
+    ],
+    "teardown": [
+      {
+        "script": "../getting-started/scripts/restore-theme.sh",
+        "timeout": 30
+      }
+    ]
+  },
+  "defaults": {
+    "viewport": {
+      "width": 1600,
+      "height": 900
+    },
+    "locale": "en-US"
+  },
+  "screenshots": [
+    {
+      "id": "vm-templates.vtpm-selector",
+      "doc": "content/product/virtual_machines_operation/virtual_machines/vm_templates.md",
+      "recipe": "recipes/vm-templates.json",
+      "capture": "vtpm-selector",
+      "tags": [
+        "vm-network-and-backups"
+      ],
+      "status": "draft",
+      "image": "assets/images/virtual_machines/management/light/vtpm_selector.png",
+      "darkImage": "assets/images/virtual_machines/management/dark/vtpm_selector.png"
+    },
+    {
+      "id": "vm-templates.user-inputs-flat",
+      "doc": "content/product/virtual_machines_operation/virtual_machines/vm_templates.md",
+      "recipe": "recipes/vm-templates.json",
+      "capture": "user-inputs-flat",
+      "tags": [
+        "vm-network-and-backups"
+      ],
+      "status": "draft",
+      "image": "assets/images/virtual_machines/management/light/sunstone_user_inputs_no_convention.png",
+      "darkImage": "assets/images/virtual_machines/management/dark/sunstone_user_inputs_no_convention.png"
+    },
+    {
+      "id": "vm-templates.user-inputs-blog",
+      "doc": "content/product/virtual_machines_operation/virtual_machines/vm_templates.md",
+      "recipe": "recipes/vm-templates.json",
+      "capture": "user-inputs-blog",
+      "tags": [
+        "vm-network-and-backups"
+      ],
+      "status": "draft",
+      "image": "assets/images/virtual_machines/management/light/user_inputs_convention_blog.png",
+      "darkImage": "assets/images/virtual_machines/management/dark/user_inputs_convention_blog.png"
+    },
+    {
+      "id": "vm-templates.user-inputs-sql",
+      "doc": "content/product/virtual_machines_operation/virtual_machines/vm_templates.md",
+      "recipe": "recipes/vm-templates.json",
+      "capture": "user-inputs-sql",
+      "tags": [
+        "vm-network-and-backups"
+      ],
+      "status": "draft",
+      "image": "assets/images/virtual_machines/management/light/user_inputs_convention_sql.png",
+      "darkImage": "assets/images/virtual_machines/management/dark/user_inputs_convention_sql.png"
+    },
+    {
+      "id": "vm-templates.user-inputs-sql-additional",
+      "doc": "content/product/virtual_machines_operation/virtual_machines/vm_templates.md",
+      "recipe": "recipes/vm-templates.json",
+      "capture": "user-inputs-sql-additional",
+      "tags": [
+        "vm-network-and-backups"
+      ],
+      "status": "draft",
+      "image": "assets/images/virtual_machines/management/light/user_inputs_convention_sql_additional.png",
+      "darkImage": "assets/images/virtual_machines/management/dark/user_inputs_convention_sql_additional.png"
+    },
+    {
+      "id": "vm-templates.user-inputs-metadata-blog",
+      "doc": "content/product/virtual_machines_operation/virtual_machines/vm_templates.md",
+      "recipe": "recipes/vm-templates.json",
+      "capture": "user-inputs-metadata-blog",
+      "tags": [
+        "vm-network-and-backups"
+      ],
+      "status": "draft",
+      "image": "assets/images/virtual_machines/management/light/user_inputs_metadata_1.png",
+      "darkImage": "assets/images/virtual_machines/management/dark/user_inputs_metadata_1.png"
+    },
+    {
+      "id": "vm-templates.user-inputs-metadata-sql",
+      "doc": "content/product/virtual_machines_operation/virtual_machines/vm_templates.md",
+      "recipe": "recipes/vm-templates.json",
+      "capture": "user-inputs-metadata-sql",
+      "tags": [
+        "vm-network-and-backups"
+      ],
+      "status": "draft",
+      "image": "assets/images/virtual_machines/management/light/user_inputs_metadata_2.png",
+      "darkImage": "assets/images/virtual_machines/management/dark/user_inputs_metadata_2.png"
+    },
+    {
+      "id": "vm-templates.template-list",
+      "doc": "content/product/virtual_machines_operation/virtual_machines/vm_templates.md",
+      "recipe": "recipes/vm-templates.json",
+      "capture": "template-list",
+      "tags": [
+        "vm-network-and-backups"
+      ],
+      "status": "draft",
+      "image": "assets/images/virtual_machines/management/light/sunstone_vm_templates_view.png",
+      "darkImage": "assets/images/virtual_machines/management/dark/sunstone_vm_templates_view.png"
+    },
+    {
+      "id": "vm-templates.template-details",
+      "doc": "content/product/virtual_machines_operation/virtual_machines/vm_templates.md",
+      "recipe": "recipes/vm-templates.json",
+      "capture": "template-details",
+      "tags": [
+        "vm-network-and-backups"
+      ],
+      "status": "draft",
+      "image": "assets/images/virtual_machines/management/light/sunstone_vm_template_details_view.png",
+      "darkImage": "assets/images/virtual_machines/management/dark/sunstone_vm_template_details_view.png"
+    }
+  ]
+}

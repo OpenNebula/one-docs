@@ -107,6 +107,26 @@ class LauncherTests(unittest.TestCase):
         launcher.cli.main.assert_not_called()
         launcher.subprocess.run.assert_not_called()
 
+    def test_recipe_selection_and_skip_hooks_are_forwarded(self):
+        manifest = self.group.with_name('page.json')
+        manifest.write_text(json.dumps({'version': 1, 'screenshots': [
+            {'id': 'example', 'recipe': 'recipes/example.json'}]}))
+        with patch.object(launcher.workflow, 'load_group', return_value=(self.config, [manifest], True)):
+            self.assertEqual(self.run_launcher('example', 'labs', '--recipe', 'example',
+                                             '--recipe', 'recipes/example.json', '--skip-hooks'), 0)
+        command = launcher.cli.main.call_args.args[0]
+        self.assertEqual([command[index + 1] for index, value in enumerate(command) if value == '--recipe'],
+                         ['example', 'recipes/example.json'])
+        self.assertIn('--skip-hooks', command)
+
+    def test_unknown_recipe_stops_before_sudo_and_dotenv(self):
+        with patch.object(launcher, 'load_env') as load_env:
+            self.assertEqual(self.run_launcher('example', 'labs', '--recipe', 'missing'), 1)
+        load_env.assert_not_called()
+        launcher.subprocess.run.assert_not_called()
+        launcher.cli.main.assert_not_called()
+        self.assertIn('Unknown recipe', self.stderr.getvalue())
+
     def test_sudo_failure_stops_before_group_execution(self):
         launcher.subprocess.run.return_value.returncode = 1
         self.assertEqual(self.run_launcher('example', 'labs'), 1)
@@ -129,6 +149,22 @@ class LauncherTests(unittest.TestCase):
         load_env.assert_not_called()
         token.assert_not_called()
         launcher.subprocess.run.assert_called_once_with(['sudo', '-v'])
+
+    def test_preinstalled_oneform_group_loads_its_token_without_printing_it(self):
+        self.config.write_text(json.dumps({'provision_mode': 'preinstalled',
+                                          'oneform_token_env': 'LAUNCHER_TEST_TOKEN'}))
+        self.assertEqual(self.run_launcher('example', 'labs'), 0)
+        self.assertEqual(os.environ['LAUNCHER_TEST_TOKEN'], 'private-test-token')
+        self.assertNotIn('private-test-token', str(launcher.cli.main.call_args)
+                         + self.stdout.getvalue() + self.stderr.getvalue())
+
+    def test_missing_oneform_token_stops_before_sudo_or_group_execution(self):
+        self.config.write_text(json.dumps({'provision_mode': 'preinstalled', 'ssh_local_user': 'oneadmin',
+                                          'oneform_token_env': 'LAUNCHER_TEST_TOKEN'}))
+        (self.root / '.env').unlink()
+        self.assertEqual(self.run_launcher('example', 'labs'), 1)
+        launcher.subprocess.run.assert_not_called()
+        launcher.cli.main.assert_not_called()
 
     def test_group_without_ssh_local_user_does_not_require_sudo(self):
         self.config.write_text('{}')

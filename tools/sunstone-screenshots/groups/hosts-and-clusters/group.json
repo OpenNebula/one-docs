@@ -1,0 +1,11 @@
+{
+  "$schema": "../../schemas/group.schema.json",
+  "version": 1,
+  "provision": "provision.json",
+  "destroyOnSuccess": true,
+  "manifests": [
+    "hosts.json",
+    "clusters.json",
+    "pci-passthrough.json"
+  ]
+}

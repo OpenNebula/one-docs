@@ -252,24 +252,20 @@
           "selector": "[class^='detailsdrawer']:visible, [class*=' detailsdrawer']:visible"
         },
         {
-          "action": "click",
+          "action": "hover",
           "selector": "[aria-label='Save as Template']:visible"
-        },
-        {
-          "action": "waitForSelector",
-          "selector": "[role='dialog']:visible"
-        },
-        {
-          "action": "fill",
-          "selector": "input[data-cy='form-dg-name']",
-          "value": "saved-template"
-        },
-        {
-          "action": "defocus"
         }
       ],
       "screenshot": {
-        "selector": "body"
+        "selector": "body",
+        "highlights": [
+          {
+            "selector": "[aria-label='Save as Template']:visible",
+            "buffer": 20,
+            "color": "#f31b22",
+            "width": 3
+          }
+        ]
       }
     },
     {
@@ -316,7 +312,10 @@
         }
       ],
       "screenshot": {
-        "selector": "body"
+        "selector": "body",
+        "clip": {
+          "bottomPercent": 50
+        }
       }
     },
     {
@@ -366,27 +365,64 @@
       "steps": [
         {
           "action": "goto",
-          "url": "${SUNSTONE_URL}/fireedge/sunstone/user"
+          "url": "${SUNSTONE_URL}/fireedge/sunstone/dashboard"
         },
         {
           "action": "waitForSelector",
-          "selector": "[data-cy^='users-']:visible:has(:text-is('cloud-user'))"
+          "selector": "[data-cy='sidebar-user-menu']:visible"
         },
         {
           "action": "click",
-          "selector": "[data-cy^='users-']:visible:has(:text-is('cloud-user'))"
-        },
-        {
-          "action": "waitForSelector",
-          "selector": "[data-cy='tab-showback']:visible"
+          "selector": "[data-cy='sidebar-user-menu']:visible"
         },
         {
           "action": "click",
-          "selector": "[data-cy='tab-showback']:visible"
+          "selector": "[data-cy='sidebar-logout-button']:visible"
         },
         {
           "action": "waitForSelector",
-          "selector": "[data-cy='tab-content-showback']:visible"
+          "selector": "input[type='password']"
+        },
+        {
+          "action": "goto",
+          "url": "${SUNSTONE_URL}"
+        },
+        {
+          "action": "fill",
+          "selector": "input[type='text']",
+          "value": "oneadmin"
+        },
+        {
+          "action": "fill",
+          "selector": "input[type='password']",
+          "value": "${SUNSTONE_PASSWORD}"
+        },
+        {
+          "action": "click",
+          "role": "button",
+          "name": "Sign In Now",
+          "exact": true
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "[data-cy='sidebar-paper']:visible"
+        },
+        {
+          "action": "press",
+          "selector": "body",
+          "key": "Escape"
+        },
+        {
+          "action": "goto",
+          "url": "${SUNSTONE_URL}/fireedge/sunstone/settings"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "[data-cy='setting-menu']:visible"
+        },
+        {
+          "action": "click",
+          "selector": "[data-cy='setting-showback']:visible"
         },
         {
           "action": "defocus"

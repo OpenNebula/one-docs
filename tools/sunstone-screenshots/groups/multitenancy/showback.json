@@ -1,0 +1,96 @@
+{
+  "$schema": "../../schemas/manifest.schema.json",
+  "version": 1,
+  "group": "group.json",
+  "hooks": {
+    "setup": [
+      {
+        "script": "../getting-started/scripts/prepare-theme.sh",
+        "timeout": 30
+      },
+      {
+        "script": "scripts/prepare-multitenancy.sh",
+        "timeout": 1200
+      }
+    ],
+    "teardown": [
+      {
+        "script": "scripts/cleanup-multitenancy.sh",
+        "timeout": 600
+      },
+      {
+        "script": "../getting-started/scripts/restore-theme.sh",
+        "timeout": 30
+      }
+    ]
+  },
+  "defaults": {
+    "viewport": {
+      "width": 1600,
+      "height": 900
+    },
+    "locale": "en-US"
+  },
+  "screenshots": [
+    {
+      "id": "showback.vm-template-cost",
+      "doc": "content/product/cloud_system_administration/multitenancy/showback.md",
+      "image": "assets/images/sunstone/common/light/vm_template_cost.png",
+      "darkImage": "assets/images/sunstone/common/dark/vm_template_cost.png",
+      "recipe": "recipes/showback.json",
+      "capture": "vm-template-cost",
+      "tags": [
+        "multitenancy"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "showback.vm-template-cost-field",
+      "doc": "content/product/cloud_system_administration/multitenancy/showback.md",
+      "image": "assets/images/sunstone/common/light/vm_template_cost_field.png",
+      "darkImage": "assets/images/sunstone/common/dark/vm_template_cost_field.png",
+      "recipe": "recipes/showback.json",
+      "capture": "vm-template-cost-field",
+      "tags": [
+        "multitenancy"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "showback.storage-cost-field",
+      "doc": "content/product/cloud_system_administration/multitenancy/showback.md",
+      "image": "assets/images/sunstone/common/light/storage_cost_field.png",
+      "darkImage": "assets/images/sunstone/common/dark/storage_cost_field.png",
+      "recipe": "recipes/showback.json",
+      "capture": "storage-cost-field",
+      "tags": [
+        "multitenancy"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "showback.showback-calculate",
+      "doc": "content/product/cloud_system_administration/multitenancy/showback.md",
+      "image": "assets/images/sunstone/common/light/showback_calculate.png",
+      "darkImage": "assets/images/sunstone/common/dark/showback_calculate.png",
+      "recipe": "recipes/showback.json",
+      "capture": "showback-calculate",
+      "tags": [
+        "multitenancy"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "showback.showback-user",
+      "doc": "content/product/cloud_system_administration/multitenancy/showback.md",
+      "image": "assets/images/sunstone/common/light/showback_user.png",
+      "darkImage": "assets/images/sunstone/common/dark/showback_user.png",
+      "recipe": "recipes/showback.json",
+      "capture": "showback-user",
+      "tags": [
+        "multitenancy"
+      ],
+      "status": "draft"
+    }
+  ]
+}

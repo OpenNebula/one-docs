@@ -2,6 +2,8 @@ set -eu
 install -d -m 700 /root/screenshot-lab
 umask 077
 cat > /root/screenshot-lab/oneks-workflow.py <<'PY'
+import base64
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -17,6 +19,10 @@ PRIVATE = 'private-k8s'
 CLUSTER = 'k8s-cluster-1'
 WORKER = 'worker1'
 DNS = '1.1.1.1'
+# Both dependency clocks include seed scheduling/boot and cold bootstrap.
+DEPENDENCY_TIMEOUT = 2000  # Seconds; the packaged router default is only 500.
+CLUSTER_READY_TIMEOUT = 2400
+CONTROLPLANE_CONFIG = Path('/var/lib/one/oneks/controlplanes/general/controlplane.conf')
 
 
 def one(*args, input=None):
@@ -140,6 +146,83 @@ def ensure_oneks_ready():
         time.sleep(min(3, max(0, deadline - time.monotonic())))
 
 
+def dependency_configuration(text):
+    # Use the installed Ruby YAML parser; do not require a guest Python package.
+    script = r'''
+config = YAML.load(STDIN.read)
+timeouts = {}
+changed = false
+%w[seed_vm cluster_router].each do |name|
+  matches = config.fetch('dependencies').select { |dep| dep['object'] == name }
+  raise "Expected one #{name} dependency" unless matches.size == 1
+  options = matches.first.fetch('options')
+  current = options.fetch('creation_timeout')
+  raise "Invalid #{name} creation_timeout" unless current.is_a?(Integer) && current.positive?
+  wanted = [current, Integer(ARGV[0])].max
+  changed ||= wanted != current
+  options['creation_timeout'] = wanted
+  timeouts[name] = wanted
+end
+puts JSON.generate({'changed' => changed, 'text' => YAML.dump(config), 'timeouts' => timeouts})
+'''
+    result = subprocess.run(['ruby', '-ryaml', '-rjson', '-e', script, str(DEPENDENCY_TIMEOUT)],
+                            input=text, capture_output=True, text=True, timeout=30)
+    if result.returncode:
+        raise SystemExit('Could not read OneKS dependency configuration: ' + result.stderr.strip())
+    return json.loads(result.stdout)
+
+
+def restart_oneks_for_config():
+    result = subprocess.run(['systemctl', 'restart', 'opennebula-ks'],
+                            capture_output=True, text=True, timeout=90)
+    if result.returncode:
+        raise SystemExit('Could not reload OneKS configuration: ' + result.stderr.strip())
+    ensure_oneks_ready()
+
+
+def configure_dependency_timeouts(state):
+    original = CONTROLPLANE_CONFIG.read_bytes()
+    config = dependency_configuration(original.decode())
+    if config['changed']:
+        stat = CONTROLPLANE_CONFIG.stat()
+        modified = config['text'].encode()
+        state['dependency_config'] = dict(content=base64.b64encode(original).decode(),
+            mode=stat.st_mode & 0o777, uid=stat.st_uid, gid=stat.st_gid,
+            modified_sha256=hashlib.sha256(modified).hexdigest())
+        save(state)  # Keep the original before changing the disposable guest.
+        CONTROLPLANE_CONFIG.write_bytes(modified)  # Preserve owner and mode.
+        # Family definitions are cached when OneKS starts, so reload before
+        # the browser creates a cluster. Existing failed jobs keep their options.
+        restart_oneks_for_config()
+    print('OneKS dependency timeouts: ' + ', '.join(
+        f'{name}={timeout}s' for name, timeout in config['timeouts'].items()), flush=True)
+
+
+def original_dependency_configuration(state):
+    backup = state.get('dependency_config')
+    if backup is None:
+        return None
+    original = base64.b64decode(backup['content'], validate=True)
+    current = CONTROLPLANE_CONFIG.read_bytes()
+    if current != original and hashlib.sha256(current).hexdigest() != backup['modified_sha256']:
+        raise SystemExit('OneKS dependency configuration changed outside this workflow; refusing cleanup.')
+    return original
+
+
+def restore_dependency_timeouts(state):
+    original = original_dependency_configuration(state)
+    if original is None:
+        return
+    backup = state['dependency_config']
+    CONTROLPLANE_CONFIG.write_bytes(original)
+    CONTROLPLANE_CONFIG.chmod(backup['mode'])
+    os.chown(CONTROLPLANE_CONFIG, backup['uid'], backup['gid'])
+    restart_oneks_for_config()
+    del state['dependency_config']
+    save(state)
+    print('Restored the original OneKS dependency timeouts.', flush=True)
+
+
 def prepare():
     memory = next(int(line.split()[1]) for line in Path('/proc/meminfo').read_text().splitlines()
                   if line.startswith('MemTotal:'))
@@ -162,10 +245,12 @@ def prepare():
     current = ET.fromstring(one('onevnet', 'show', public_id, '-x'))
     if current.find('TEMPLATE') is None:
         raise SystemExit('Public vnet template is missing.')
-    save(dict(version=1, workflow_id=os.environ['SUNSTONE_WORKFLOW_ID'], public_id=public_id,
+    state = dict(version=1, workflow_id=os.environ['SUNSTONE_WORKFLOW_ID'], public_id=public_id,
               original_dns=current.findtext('TEMPLATE/DNS'),
               previous_networks=[r.findtext('ID') for r in networks],
-              previous_clusters=[str(r['ID']) for r in previous_clusters], private_id=None, cluster_id=None))
+              previous_clusters=[str(r['ID']) for r in previous_clusters], private_id=None, cluster_id=None)
+    save(state)
+    configure_dependency_timeouts(state)
     print('OneKS baseline recorded; the browser will create private-k8s and the screenshot cluster.')
 
 
@@ -231,6 +316,7 @@ def cleanup():
         return
     state = read_state()
     # Verify the complete ownership chain before requesting any deletion.
+    original_dependency_configuration(state)
     public_network(state)
     private = private_network(state)
     cluster = cluster_document(state, private)
@@ -272,6 +358,7 @@ def cleanup():
     one('onevnet', 'update', state['public_id'], input=ET.tostring(template, encoding='unicode'))
     if public_network(state).findtext('TEMPLATE/DNS') != state['original_dns']:
         raise SystemExit('Could not verify original DNS restoration; marker retained.')
+    restore_dependency_timeouts(state)
     MARKER.unlink()
     print('OneKS cluster removed, private network deleted and original public DNS restored.')
 
@@ -283,7 +370,7 @@ if __name__ == '__main__':
     elif stage == 'cleanup':
         cleanup()
     elif stage.startswith('wait-'):
-        wait_for(stage[5:], 1800 if stage == 'wait-cluster' else 1200)
+        wait_for(stage[5:], CLUSTER_READY_TIMEOUT if stage == 'wait-cluster' else 1200)
     else:
         checkpoint(stage)
 PY

@@ -8,11 +8,16 @@ the OpenNebula documentation. It is intentionally split into small layers:
 - Playwright recipes that drive Sunstone and save replacement screenshots
 - a static visual QA report for current-vs-replacement review
 
-The provisioning backend creates a single VM on a local OpenNebula installation,
+The provisioning backend creates a frontend VM on a local OpenNebula installation,
 using a preinstalled miniONE template or installing miniONE over SSH, and supplies
-the resulting Sunstone connection to the capture runner. See VM Provisioning below.
+the resulting Sunstone connection to the capture runner. Groups can also declare
+dedicated target VMs, as used by Cluster Provisioning. See VM Provisioning below.
 
 ## Quick Group Launcher
+
+At the end of a group run, the output includes a ready-to-copy `review` command
+for that run's images. It also appears after capture or teardown failures so you
+can inspect any images already captured. The command selects an available port.
 
 Run a group by its folder name and choose an output subfolder:
 
@@ -34,14 +39,16 @@ For live miniONE installation runs, the launcher loads single-line `NAME=value` 
 repository's `.env` file, including `OPENNEBULA_EE_TOKEN`. Quotes, comments and
 an optional `export` prefix are supported; values already exported in the
 terminal take precedence. Values are read as data without shell expansion or
-execution. Preinstalled runs do not read `.env` or require the repository token.
+execution. Ordinary preinstalled runs do not read `.env` or require the repository
+token. A group that explicitly sets `oneform_token_env` loads that variable for
+OneForm node installation; its frontend still uses the preinstalled image.
 The token is never printed. When the group's provisioning settings
 use `ssh_local_user`, the launcher prompts with `sudo -v` and automatically
 enables `--keep-sudo-alive` in the same process. `--check` validates the group
 offline without loading `.env`, prompting for sudo or creating directories.
 
-The launcher accepts `--check`, `--debug`, `--keep-open-on-failure`, `--reuse`
-and `--keep-sudo-alive`. With `--reuse`, the second positional argument names
+The launcher accepts `--check`, `--debug`, `--keep-open-on-failure`, `--reuse`,
+`--recipe`, `--skip-hooks` and `--keep-sudo-alive`. With `--reuse`, the second positional argument names
 an existing run below `OUTPUT_ROOT`; no timestamp is appended:
 
 ```bash
@@ -49,15 +56,93 @@ python3 tools/sunstone-screenshots/run-group.py service-and-hosts \
   labs/service-and-hosts-20261125-100000 --reuse --debug
 ```
 
-The group's usual cleanup policy still applies, including VM destruction after
-a successful run when `destroyOnSuccess` is enabled. Use the underlying
-`bin/sunstone-screenshots` CLI for suites and other operations.
+To debug a single recipe in an existing lab:
+
+```bash
+python3 tools/sunstone-screenshots/run-group.py vm-network-and-backups \
+  labs/vm-network-and-backups-20261202-094220 --reuse \
+  --recipe backup-operations --skip-hooks --debug --keep-open-on-failure
+```
+
+`--recipe` accepts a recipe filename or stem, such as `backup-operations.json`
+or `backup-operations`, or its path relative to the group, such as
+`recipes/backup-operations.json`. Repeat the option to select several recipes.
+They run in their normal group order. When a page uses several recipes, only
+screenshots belonging to the selected recipes are captured and included in that
+run's QA reports. `--check` can validate a selection without contacting the lab.
+Unknown or ambiguous recipe names fail before authentication or provisioning.
+
+Selected recipe runs retain the lab after success for further debugging.
+Their selected pages still run their usual guest setup and teardown hooks unless
+`--skip-hooks` is supplied. With that option, existing fixtures and the Sunstone
+browser-theme setting must already be prepared; you manage resource cleanup and
+settings restoration manually. Browser login, capture steps and logout still
+run. Selection starts each chosen recipe from its beginning; it does not resume
+at a previous capture or reconstruct prerequisites from skipped recipes.
+
+Full group runs keep their normal cleanup policy, including VM destruction after
+success when `destroyOnSuccess` is enabled. Use `run-pipeline.py` below for the
+complete pipeline, or the underlying `bin/sunstone-screenshots` CLI for custom suites
+and other operations. Its `run-group`
+command also accepts `--recipe` and `--skip-hooks`.
+
+The `cluster-provisioning` group creates a preinstalled frontend and three fresh
+dedicated Ubuntu target VMs for real NFS, SSH and recovery workflows. See its
+[group README](groups/cluster-provisioning/README.md) for image coverage, resource
+sizes, runtime credentials and native OneForm cleanup.
+
+## Whole Pipeline Launcher
+
+Run all ten current groups, in inventory order through Multitenancy:
+
+```bash
+python3 tools/sunstone-screenshots/run-pipeline.py --check
+python3 tools/sunstone-screenshots/run-pipeline.py --debug --keep-open-on-failure
+```
+
+With no folder argument, this creates
+`.sunstone-screenshots/pipelines/pipeline-YYYYMMDD-HHMMSS/`, using Madrid time.
+A numeric suffix avoids timestamp collisions. To choose the exact run folder
+under `.sunstone-screenshots`, supply it as the optional positional argument:
+
+```bash
+python3 tools/sunstone-screenshots/run-pipeline.py pipelines/full-review \
+  --debug --keep-open-on-failure
+```
+
+An explicit folder is used directly, with no added timestamp, and must be new.
+This differs from the group launcher's output-parent argument. Paths must stay
+within `OUTPUT_ROOT`, which can be changed at the top of `run-pipeline.py`.
+The script finds the repository relative to its own location, so it can also
+be launched by absolute path from another working directory.
+
+[pipeline.json](pipeline.json) is the editable ordered list of current groups.
+Add new groups there as their manifests and recipes become ready. The launcher
+uses the existing suite runner: each group gets its own directory, such as
+`01-getting-started`, and a fresh lab. Successful groups destroy their labs
+before the next group starts. A failure stops the pipeline, retains the failing
+lab and leaves later groups pending. `--keep-open-on-failure` also keeps the
+failed browser open at `recipe-debug>` until you finish inspection.
+
+All group files and required tokens are checked before provisioning begins.
+The launcher loads `.env` only when a group requires it, including Cluster
+Provisioning's `OPENNEBULA_EE_TOKEN`, and prompts for sudo once when required.
+Sudo authorization is refreshed throughout the pipeline. `--check` stays
+offline and does not load `.env`, prompt for sudo or create output directories.
+
+The final output includes the suite results path and a command to review images
+across the whole pipeline, including after a partial run. To debug a failed
+group, pass its directory below the pipeline run to `run-group.py` with `--reuse`;
+its `--recipe` option remains available for running individual recipes.
 
 ## Directory Layout
 
 ```text
 tools/sunstone-screenshots/
 ├── bin/sunstone-screenshots          # CLI entry point
+├── run-pipeline.py                  # Whole pipeline launcher; optional run folder
+├── pipeline.json                    # Ordered current groups
+├── run-group.py                     # Individual group/recipe launcher
 ├── manifest.example.json             # Example screenshot database
 ├── recipes/                          # Playwright recipe JSON files
 ├── requirements.txt                  # Playwright and Pillow capture dependencies
@@ -843,13 +928,13 @@ Configure `provision.example.json` for the outer (local) OpenNebula installation
 - `provision_mode`: `preinstalled` boots an existing miniONE baseline;
   `minione` installs into a clean OS template. Omitting this setting retains
   the original `minione` behavior. The supplied configurations now use
-  `"provision_mode": "preinstalled"` and `"template_id": 175`, the
-  `docs-742-baseline` template containing OpenNebula EE 7.4.2. Each run still
+  `"provision_mode": "preinstalled"` and `"template_id": 176`, containing
+  OpenNebula EE 7.4.2. Each run still
   creates a separate VM, with the usual capture and cleanup policy.
 - `endpoint` and `auth_file`: outer XML-RPC endpoint and credential file.
 - `template_id`: select a preinstalled baseline or a clean OS template according
   to `provision_mode`. Baseline disk Images must be non-persistent so test VMs
-  use independent copies. Template 175 uses non-persistent Image 15. Its network
+  use independent copies. The template's network
   and disk configuration are used unchanged. CPU and memory are inherited unless
   `vm_resources` overrides are provided. Start with 4 vCPUs, 8 GiB RAM and 40 GiB
   disk for a small lab, adjusting for workloads.
@@ -1545,15 +1630,94 @@ See [GUI Views](groups/gui-views/README.md) for prerequisites, capture coverage,
 cleanup rules, and review commands. Offline validation does not replace a live
 capture and visual review.
 
+### Hosts and Clusters
+
+`groups/hosts-and-clusters/group.json` covers Host Management, Cluster Management
+and Generic PCI Devices. It uses template 176's existing monitored KVM host,
+creates a real example cluster, and captures nine points as 18 light/dark images.
+The EVC recipe applies a monitored CPU model through Sunstone and verifies the
+saved cluster attribute. PCI forms are inspected without assigning devices.
+The earlier PCI capture has moved out of `service-and-hosts` into this group.
+
+```bash
+python3 tools/sunstone-screenshots/run-group.py hosts-and-clusters labs --check
+python3 tools/sunstone-screenshots/run-group.py hosts-and-clusters labs \
+  --debug --keep-open-on-failure
+```
+
+See [Hosts and Clusters](groups/hosts-and-clusters/README.md) for capture coverage,
+fixture configuration, cleanup and review commands. Live selector verification
+and screenshot polish remain pending.
+
+### Networking and Storage
+
+`groups/networking-and-storage/group.json` combines Virtual Networks, Datastores,
+Local Storage, Restic and Rsync into one template 176 lab. Five page manifests
+cover nine capture points as 18 light/dark images. Shared setup creates an
+example network and a selectable network template. The datastore recipes show
+the existing datastore list and the local-cache, Restic and Rsync configuration
+forms. These forms are not submitted. Local Storage's two SVG diagrams are
+explicitly excluded from browser captures.
+
+```bash
+python3 tools/sunstone-screenshots/run-group.py networking-and-storage labs --check
+python3 tools/sunstone-screenshots/run-group.py networking-and-storage labs \
+  --debug --keep-open-on-failure
+```
+
+See [Networking and Storage](groups/networking-and-storage/README.md) for editable
+fixture names, scope, cleanup and review commands. Live selector verification
+and visual review remain pending.
+
+### VM, Network and Backup Operations
+
+`groups/vm-network-and-backups/group.json` combines the next three inventory
+sections: Virtual Machines, Virtual Networks and Backups. Seven page manifests
+cover 29 capture points and 57 PNGs, including the existing light-only SSH
+console image. The requested Windows/RDP deferral accounts for five PNGs;
+the VM execution architecture SVG is also outside browser capture.
+
+Setup uses template 176 and the preinstalled Alpine disk, creates one running
+VM, a small LUKS data image, and a local rsync backup datastore, then takes one
+real full backup. Network and security-group examples share these fixtures.
+The native router object has a NIC but no routing appliance VMs. The template
+wizard and subsequent backup/schedule dialogs remain unsubmitted.
+
+```bash
+python3 tools/sunstone-screenshots/run-group.py vm-network-and-backups labs --check
+python3 tools/sunstone-screenshots/run-group.py vm-network-and-backups labs \
+  --debug --keep-open-on-failure
+```
+
+See [VM, Network and Backup Operations](groups/vm-network-and-backups/README.md)
+for the editable fixture script, per-page scope, prerequisites and cleanup.
+Live verification and visual review remain pending.
+
+### Multitenancy screenshot group
+
+`groups/multitenancy/group.json` covers Users through Showback in Cloud System
+Administration: seven pages, 34 capture points and 68 light/dark PNGs. It uses
+template 176, disposable users and groups, a real VDC and a cached Alpine VM
+for native Accounting and Showback data.
+
+```bash
+python3 tools/sunstone-screenshots/run-group.py multitenancy labs --check
+python3 tools/sunstone-screenshots/run-group.py multitenancy labs \
+  --debug --keep-open-on-failure
+```
+
+See [Multitenancy](groups/multitenancy/README.md) for editable fixtures, the
+60-second usage collection, temporary custom view and recipe selection.
+
 ### Second Group: Services and Hosts
 
 `groups/service-and-hosts/group.json` provisions a separate miniONE VM using its
-own `provision.json`. This configuration starts from the same outer OS template
-as the first group but creates a distinct VM and has independent build settings.
-Update its repository URL when changing builds; it is not linked to changes in
+own `provision.json`. This configuration starts from the same preinstalled
+template as the first group but creates a distinct VM and has independent build settings.
+Update its configuration when changing builds; it is not linked to changes in
 the root `provision.example.json`.
 
-Its ordered workflows are:
+Its workflow is:
 
 1. `oneslurm.json`: log in, search Storage > Apps for the x86_64 Service OneSlurm
    appliance, import it to the `default` image datastore as
@@ -1561,16 +1725,15 @@ Its ordered workflows are:
    instantiation wizard. Capture the first step, cancel and log out. Guest
    teardown deletes only the newly imported service template, checking the
    invocation marker and prior template IDs. The service is never deployed.
-2. `host-pci.json`: log in, open Infrastructure > Hosts, select `localhost`, open
-   PCI in the information drawer, capture and log out.
+
+Host PCI coverage now belongs to the Hosts and Clusters group above.
 
 The group then destroys its VM because `destroyOnSuccess` is enabled. Imported
 controller/worker VM templates and disk images remain inside that disposable lab
 until destruction; the OneFlow cleanup does not recursively delete shared role
 assets. OneSlurm import needs access to the public Marketplace and disk space for
 its associated appliances. It can take up to 15 minutes for the import UI to
-finish. The host capture shows the real inventory, which can be empty without
-PCI passthrough configured on the outer VM.
+finish.
 
 ```bash
 tools/sunstone-screenshots/bin/sunstone-screenshots run-group \
@@ -1680,6 +1843,37 @@ cleanup leaves another invocation's resources untouched.
 Recipes can also define a `teardown` list of browser actions, which runs after
 the final screenshot and before the browser context closes, including on failure.
 The examples use it for explicit logout. Manifest guest teardown runs afterward.
+
+To bypass an action affected by a known bug, add `"skip": true` to that step:
+
+```json
+{"action": "click", "selector": "[data-cy='known-broken-action']", "skip": true}
+```
+
+This works in recipe setup, capture steps, theme steps and browser teardown,
+including inline `guestCommand` actions and actions entered at `recipe-debug>`.
+The runner logs the skipped step, leaves the current page unchanged and continues
+with the next action. Skipped steps do not resolve variables or selectors, wait,
+open tabs, run guest commands or pause in Playwright Inspector.
+
+To bypass a whole capture, add the same flag to the capture object:
+
+```json
+{
+  "id": "known-broken-dialog",
+  "skip": true,
+  "steps": [{"action": "click", "selector": "[data-cy='known-broken-action']"}],
+  "screenshot": {"selector": "body"}
+}
+```
+
+The runner logs the skipped capture and skips its steps, theme actions and all
+associated images. Later captures continue normally; recipe setup and teardown
+still run. Both flags require a JSON boolean: remove the flag or set it to `false`
+to restore execution. Skipping a step or capture does not replace actions that
+later captures depend on. These flags apply to recipes; `--skip-hooks` separately
+controls manifest guest setup and teardown.
+
 For asynchronous UI state, `waitForSelector` supports `refreshSelector`: it tries
 that refresh control after each five-second selector wait, bounded by the shared
 `timeout` in milliseconds. A refresh click can wait up to five seconds within

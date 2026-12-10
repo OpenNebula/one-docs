@@ -1,0 +1,355 @@
+{
+  "setup": [
+    {
+      "action": "goto",
+      "url": "${SUNSTONE_URL}/fireedge/sunstone/"
+    },
+    {
+      "action": "fill",
+      "selector": "input[type='text']",
+      "value": "${SUNSTONE_USER}"
+    },
+    {
+      "action": "fill",
+      "selector": "input[type='password']",
+      "value": "${SUNSTONE_PASSWORD}"
+    },
+    {
+      "action": "click",
+      "role": "button",
+      "name": "Sign In Now",
+      "exact": true
+    },
+    {
+      "action": "waitForSelector",
+      "selector": "[data-cy='sidebar-paper']:visible"
+    },
+    {
+      "action": "hover",
+      "selector": "[data-cy='sidebar-paper']:visible .sidebar-header"
+    },
+    {
+      "action": "click",
+      "selector": "[data-cy='sidebar-fixed-toggle-button']:visible"
+    },
+    {
+      "action": "defocus"
+    }
+  ],
+  "themeSteps": {
+    "light": [
+      {
+        "action": "waitTime",
+        "timeout": 1000
+      }
+    ],
+    "dark": [
+      {
+        "action": "waitTime",
+        "timeout": 1000
+      }
+    ]
+  },
+  "captures": [
+    {
+      "id": "nic-security-menu",
+      "steps": [
+        {
+          "action": "goto",
+          "url": "${SUNSTONE_URL}/fireedge/sunstone/vm"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": ".list-item:visible:has(:text-is('${LAB_VM_NAME}'))"
+        },
+        {
+          "action": "click",
+          "selector": ".list-item:visible:has(:text-is('${LAB_VM_NAME}'))"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "[class^='detailsdrawer']:visible, [class*=' detailsdrawer']:visible"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "[data-cy='vm-info-title']:visible"
+        },
+        {
+          "action": "click",
+          "selector": "[data-cy='tab-network']:visible"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "[data-cy='tab-content-network']:visible"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "[data-cy='tab-content-network'] tbody tr"
+        },
+        {
+          "action": "click",
+          "selector": "[data-cy='tab-content-network'] tbody tr:first-child td:last-child button"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": ".menu-button-option-label:visible:text-is('Security groups')"
+        },
+        {
+          "action": "defocus"
+        }
+      ],
+      "screenshot": {
+        "selector": "body"
+      }
+    },
+    {
+      "id": "attach-security-group",
+      "steps": [
+        {"action": "click","selector": "[data-cy^='nic-actions']"},
+        {"action": "click","selector": ".menu-button-option-label:visible:text-is('Security groups')"},
+        {"action": "waitForSelector","selector": "[role='dialog']:visible :text-is('${LAB_SECURITY_GROUP_NAME}')"},
+        {"action": "click","role": "button","name": "Add Security Group","exact": true},
+        {"action": "waitForSelector","selector": "[data-cy='modal-attach-secgroup']:visible"},
+        {"action": "waitForSelector","selector": "[data-cy='modal-attach-secgroup'] :text-is('${LAB_EXTRA_SECURITY_GROUP_NAME}')"},
+        {
+          "action": "defocus"
+        }
+      ],
+      "screenshot": {
+        "selector": "body"
+      }
+    },
+    {
+      "id": "charter-menu",
+      "steps": [
+        {
+          "action": "goto",
+          "url": "${SUNSTONE_URL}/fireedge/sunstone/vm"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": ".list-item:visible:has(:text-is('${LAB_VM_NAME}'))"
+        },
+        {
+          "action": "click",
+          "selector": ".list-item:visible:has(:text-is('${LAB_VM_NAME}'))"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "[class^='detailsdrawer']:visible, [class*=' detailsdrawer']:visible"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "[data-cy='vm-info-title']:visible"
+        },
+        {
+          "action": "click",
+          "selector": "[data-cy='tab-sched_actions']:visible"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "[data-cy='tab-content-sched_actions']:visible"
+        },
+        {
+          "action": "click",
+          "role": "button",
+          "name": "Add action",
+          "exact": true
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "[data-cy='action-charter_create']:visible"
+        },
+        {
+          "action": "defocus"
+        }
+      ],
+      "screenshot": {
+        "selector": "body"
+      }
+    },
+    {
+      "id": "charter-info",
+      "steps": [
+        {
+          "action": "click",
+          "selector": "[data-cy='action-charter_create']:visible"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "[role='dialog']:visible"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "[data-cy='legend-form-charter']:visible, [data-cy^='form-charter-']:visible"
+        },
+        {
+          "action": "defocus"
+        }
+      ],
+      "screenshot": {
+        "selector": "body"
+      }
+    },
+    {
+      "id": "vnc-configuration",
+      "steps": [
+        {
+          "action": "goto",
+          "url": "${SUNSTONE_URL}/fireedge/sunstone/vm-template"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": ".list-item:visible:has(:text-is('${LAB_TEMPLATE_NAME}'))"
+        },
+        {
+          "action": "click",
+          "selector": ".list-item:visible:has(:text-is('${LAB_TEMPLATE_NAME}'))"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "[class^='detailsdrawer']:visible, [class*=' detailsdrawer']:visible"
+        },
+        {
+          "action": "click",
+          "selector": "[data-cy='action-update_dialog']:visible"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "input[data-cy='general-information-NAME']"
+        },
+        {
+          "action": "click",
+          "selector": "[data-cy='stepper-next-button']:visible"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "[data-cy='tab-content-storage']:visible"
+        },
+        {
+          "action": "click",
+          "selector": "[data-cy='tab-input_output']:visible"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "[data-cy='tab-content-input_output']:visible"
+        },
+        {"action": "waitForSelector","selector": "input[data-cy$='GRAPHICS-LISTEN']"},
+        {
+          "action": "defocus"
+        }
+      ],
+      "screenshot": {
+        "selector": "body"
+      }
+    },
+    {
+      "id": "ssh-dropdown",
+      "steps": [
+        {
+          "action": "goto",
+          "url": "${SUNSTONE_URL}/fireedge/sunstone/vm"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": ".list-item:visible:has(:text-is('${LAB_VM_NAME}'))"
+        },
+        {
+          "action": "click",
+          "selector": ".list-item:visible:has(:text-is('${LAB_VM_NAME}'))"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "[class^='detailsdrawer']:visible, [class*=' detailsdrawer']:visible"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "[data-cy='vm-info-title']:visible"
+        },
+        {
+          "action": "click",
+          "selector": "[data-cy='compact-toolbar-overflow']:visible"
+        },
+        {
+          "action": "hover",
+          "selector": ".menu-button-option:visible:has(> .menu-button-option-label:text-is('Console'))"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "[data-cy$='-ssh']:visible"
+        },
+        {
+          "action": "defocus"
+        }
+      ],
+      "screenshot": {
+        "selector": "body"
+      }
+    },
+    {
+      "id": "ssh-console",
+      "steps": [
+        {
+          "action": "hover",
+          "selector": ".menu-button-option:visible:has(> .menu-button-option-label:text-is('Console'))"
+        },
+        {
+          "action": "click",
+          "selector": ".menu-button-option-label:text-is('SSH')",
+          "opensPage": true
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "canvas",
+          "timeout": 60000
+        },
+        {
+          "action": "waitForSelector",
+          "selector": ":text-is('Connected')",
+          "timeout": 60000
+        },
+        {
+          "action": "waitTime",
+          "timeout": 3000
+        },
+        {
+          "action": "defocus"
+        }
+      ],
+      "screenshot": {
+        "selector": "body"
+      }
+    }
+  ],
+  "teardown": [
+    {
+      "action": "switchToPage",
+      "target": "first"
+    },
+    {
+      "action": "press",
+      "selector": "body",
+      "key": "Escape"
+    },
+    {
+      "action": "goto",
+      "url": "${SUNSTONE_URL}/fireedge/sunstone/dashboard"
+    },
+    {
+      "action": "waitForSelector",
+      "selector": "[data-cy='sidebar-user-menu']:visible"
+    },
+    {
+      "action": "click",
+      "selector": "[data-cy='sidebar-user-menu']:visible"
+    },
+    {
+      "action": "click",
+      "selector": "[data-cy='sidebar-logout-button']:visible"
+    },
+    {
+      "action": "waitForSelector",
+      "selector": "input[type='password']"
+    }
+  ]
+}

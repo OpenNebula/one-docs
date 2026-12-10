@@ -82,7 +82,7 @@
       "screenshot": {
         "selector": "body",
         "clip": {
-          "bottomPercent": 50
+          "bottomPercent": 60
         }
       }
     },
@@ -97,7 +97,7 @@
       "screenshot": {
         "selector": "body",
         "clip": {
-          "bottomPercent": 50
+          "bottomPercent": 60
         },
         "highlights": [
           {

@@ -140,7 +140,7 @@ class PreinstalledProvisionTests(unittest.TestCase):
                 active = json.loads((BASE / name).read_text())
                 self.assertEqual(old['template_id'], 80)
                 self.assertEqual(lab.provision_mode(old), 'minione')
-                self.assertEqual(active, dict(old, template_id=175, provision_mode='preinstalled'))
+                self.assertEqual(active, dict(old, template_id=176, provision_mode='preinstalled'))
 
 
 class PreinstalledGuestTests(unittest.TestCase):

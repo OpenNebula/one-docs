@@ -1,0 +1,388 @@
+{
+  "setup": [
+    {
+      "action": "goto",
+      "url": "${SUNSTONE_URL}/fireedge/sunstone/"
+    },
+    {
+      "action": "fill",
+      "selector": "input[type='text']",
+      "value": "${SUNSTONE_USER}"
+    },
+    {
+      "action": "fill",
+      "selector": "input[type='password']",
+      "value": "${SUNSTONE_PASSWORD}"
+    },
+    {
+      "action": "click",
+      "role": "button",
+      "name": "Sign In Now",
+      "exact": true
+    },
+    {
+      "action": "waitForSelector",
+      "selector": "[data-cy='sidebar-paper']:visible"
+    },
+    {
+      "action": "hover",
+      "selector": "[data-cy='sidebar-paper']:visible .sidebar-header"
+    },
+    {
+      "action": "click",
+      "selector": "[data-cy='sidebar-fixed-toggle-button']:visible"
+    },
+    {
+      "action": "defocus"
+    }
+  ],
+  "themeSteps": {
+    "light": [
+      {
+        "action": "waitTime",
+        "timeout": 1000
+      }
+    ],
+    "dark": [
+      {
+        "action": "waitTime",
+        "timeout": 1000
+      }
+    ]
+  },
+  "captures": [
+    {
+      "id": "permissions-panel",
+      "steps": [
+        {
+          "action": "goto",
+          "url": "${SUNSTONE_URL}/fireedge/sunstone/vm-template"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": ".list-item:visible:has(:text-is('${LAB_TEMPLATE_NAME}'))"
+        },
+        {
+          "action": "click",
+          "selector": ".list-item:visible:has(:text-is('${LAB_TEMPLATE_NAME}'))"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "[class^='detailsdrawer']:visible, [class*=' detailsdrawer']:visible"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "input[data-cy^='permission-']:visible"
+        },
+        {
+          "action": "defocus"
+        }
+      ],
+      "screenshot": {
+        "selector": "body"
+      }
+    },
+    {
+      "id": "acl-list",
+      "steps": [
+        {
+          "action": "goto",
+          "url": "${SUNSTONE_URL}/fireedge/sunstone/acl"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "[data-cy='action-create_dialog']:visible"
+        },
+        {
+          "action": "defocus"
+        }
+      ],
+      "screenshot": {
+        "selector": "body"
+      }
+    },
+    {
+      "id": "acl-from-string",
+      "steps": [
+        {
+          "action": "goto",
+          "url": "${SUNSTONE_URL}/fireedge/sunstone/acl"
+        },
+        {
+          "action": "click",
+          "selector": "[data-cy='action-create_dialog']:visible"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "[data-cy='acl-create-string']:visible"
+        },
+        {
+          "action": "click",
+          "selector": "[data-cy='acl-create-string']:visible"
+        },
+        {
+          "action": "defocus"
+        }
+      ],
+      "screenshot": {
+        "selector": "body"
+      }
+    },
+    {
+      "id": "acl-string-validation",
+      "steps": [
+        {
+          "action": "click",
+          "selector": "[data-cy='acl-create-continue']:visible"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "input[data-cy='stringEditor-RULE'], textarea[data-cy='stringEditor-RULE']"
+        },
+        {
+          "action": "fill",
+          "selector": "input[data-cy='stringEditor-RULE'], textarea[data-cy='stringEditor-RULE']",
+          "value": "${LAB_ACL_RULE}"
+        },
+        {
+          "action": "defocus"
+        }
+      ],
+      "screenshot": {
+        "selector": "body"
+      }
+    },
+    {
+      "id": "acl-rule-invalid",
+      "steps": [
+        {
+          "action": "fill",
+          "selector": "input[data-cy='stringEditor-RULE'], textarea[data-cy='stringEditor-RULE']",
+          "value": "invalid rule"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "[role='alert']:visible"
+        },
+        {
+          "action": "defocus"
+        }
+      ],
+      "screenshot": {
+        "selector": "body"
+      }
+    },
+    {
+      "id": "create-acl-form",
+      "steps": [
+        {
+          "action": "goto",
+          "url": "${SUNSTONE_URL}/fireedge/sunstone/acl"
+        },
+        {
+          "action": "click",
+          "selector": "[data-cy='action-create_dialog']:visible"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "[data-cy='acl-create-normal']:visible"
+        },
+        {
+          "action": "click",
+          "selector": "[data-cy='acl-create-normal']:visible"
+        },
+        {
+          "action": "defocus"
+        }
+      ],
+      "screenshot": {
+        "selector": "body"
+      }
+    },
+    {
+      "id": "acl-user",
+      "steps": [
+        {
+          "action": "click",
+          "selector": "[data-cy='acl-create-continue']:visible"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "[data-cy='user-TYPE']:visible"
+        },
+        {
+          "action": "click",
+          "selector": "[data-cy='user-TYPE-INDIVIDUAL']"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "tr:has(:text-is('${LAB_USER_NAME}'))"
+        },
+        {
+          "action": "click",
+          "selector": "tr:has(:text-is('${LAB_USER_NAME}'))"
+        },
+        {
+          "action": "defocus"
+        }
+      ],
+      "screenshot": {
+        "selector": "body"
+      }
+    },
+    {
+      "id": "acl-resources",
+      "steps": [
+        {
+          "action": "click",
+          "selector": "[data-cy='stepper-next-button']:visible"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "[data-cy='resources-IMAGE']:visible"
+        },
+        {
+          "action": "click",
+          "selector": "[data-cy='resources-IMAGE']:visible"
+        },
+        {
+          "action": "click",
+          "selector": "[data-cy='resources-TEMPLATE']:visible"
+        },
+        {
+          "action": "defocus"
+        }
+      ],
+      "screenshot": {
+        "selector": "body"
+      }
+    },
+    {
+      "id": "acl-resource-identifier",
+      "steps": [
+        {
+          "action": "click",
+          "selector": "[data-cy='stepper-next-button']:visible"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "[data-cy='resourcesIdentifier-TYPE']:visible"
+        },
+        {
+          "action": "click",
+          "selector": "[data-cy='resourcesIdentifier-TYPE-GROUP']"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "tr:has(:text-is('${LAB_GROUP_NAME}'))"
+        },
+        {
+          "action": "click",
+          "selector": "tr:has(:text-is('${LAB_GROUP_NAME}'))"
+        },
+        {
+          "action": "defocus"
+        }
+      ],
+      "screenshot": {
+        "selector": "body"
+      }
+    },
+    {
+      "id": "acl-rights",
+      "steps": [
+        {
+          "action": "click",
+          "selector": "[data-cy='stepper-next-button']:visible"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "[data-cy='rights-USE']:visible"
+        },
+        {
+          "action": "click",
+          "selector": "[data-cy='rights-USE']:visible"
+        },
+        {
+          "action": "click",
+          "selector": "[data-cy='rights-MANAGE']:visible"
+        },
+        {
+          "action": "defocus"
+        }
+      ],
+      "screenshot": {
+        "selector": "body"
+      }
+    },
+    {
+      "id": "acl-zone",
+      "steps": [
+        {
+          "action": "click",
+          "selector": "[data-cy='stepper-next-button']:visible"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "[data-cy='zone-TYPE']:visible"
+        },
+        {
+          "action": "click",
+          "selector": "[data-cy='zone-TYPE-ALL']"
+        },
+        {
+          "action": "defocus"
+        }
+      ],
+      "screenshot": {
+        "selector": "body"
+      }
+    },
+    {
+      "id": "acl-summary",
+      "steps": [
+        {
+          "action": "click",
+          "selector": "[data-cy='stepper-next-button']:visible"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "[data-cy='stepper-next-button']:visible"
+        },
+        {
+          "action": "defocus"
+        }
+      ],
+      "screenshot": {
+        "selector": "body"
+      }
+    }
+  ],
+  "teardown": [
+    {
+      "action": "press",
+      "selector": "body",
+      "key": "Escape"
+    },
+    {
+      "action": "goto",
+      "url": "${SUNSTONE_URL}/fireedge/sunstone/dashboard"
+    },
+    {
+      "action": "waitForSelector",
+      "selector": "[data-cy='sidebar-user-menu']:visible"
+    },
+    {
+      "action": "click",
+      "selector": "[data-cy='sidebar-user-menu']:visible"
+    },
+    {
+      "action": "click",
+      "selector": "[data-cy='sidebar-logout-button']:visible"
+    },
+    {
+      "action": "waitForSelector",
+      "selector": "input[type='password']"
+    }
+  ]
+}

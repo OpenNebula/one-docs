@@ -1,0 +1,44 @@
+{
+  "$schema": "../../schemas/manifest.schema.json",
+  "version": 1,
+  "group": "group.json",
+  "hooks": {
+    "setup": [
+      {
+        "script": "../getting-started/scripts/prepare-theme.sh",
+        "timeout": 30
+      },
+      {
+        "script": "scripts/prepare-network-storage.sh",
+        "timeout": 300
+      }
+    ],
+    "teardown": [
+      {
+        "script": "../getting-started/scripts/restore-theme.sh",
+        "timeout": 30
+      }
+    ]
+  },
+  "defaults": {
+    "viewport": {
+      "width": 1600,
+      "height": 900
+    },
+    "locale": "en-US"
+  },
+  "screenshots": [
+    {
+      "id": "datastores.list",
+      "doc": "content/product/cluster_configuration/storage_system/datastores.md",
+      "image": "assets/images/storage/light/sunstone_datastores.png",
+      "darkImage": "assets/images/storage/dark/sunstone_datastores.png",
+      "recipe": "recipes/datastores.json",
+      "capture": "datastore-list",
+      "tags": [
+        "networking-and-storage"
+      ],
+      "status": "draft"
+    }
+  ]
+}

@@ -1,0 +1,270 @@
+{
+  "setup": [
+    {
+      "action": "goto",
+      "url": "${SUNSTONE_URL}/fireedge/sunstone/"
+    },
+    {
+      "action": "fill",
+      "selector": "input[type='text']",
+      "value": "${SUNSTONE_USER}"
+    },
+    {
+      "action": "fill",
+      "selector": "input[type='password']",
+      "value": "${SUNSTONE_PASSWORD}"
+    },
+    {
+      "action": "click",
+      "role": "button",
+      "name": "Sign In Now",
+      "exact": true
+    },
+    {
+      "action": "waitForSelector",
+      "selector": "[data-cy='sidebar-paper']:visible"
+    },
+    {
+      "action": "hover",
+      "selector": "[data-cy='sidebar-paper']:visible .sidebar-header"
+    },
+    {
+      "action": "click",
+      "selector": "[data-cy='sidebar-fixed-toggle-button']:visible"
+    },
+    {
+      "action": "defocus"
+    }
+  ],
+  "themeSteps": {
+    "light": [
+      {
+        "action": "waitTime",
+        "timeout": 1000
+      }
+    ],
+    "dark": [
+      {
+        "action": "waitTime",
+        "timeout": 1000
+      }
+    ]
+  },
+  "captures": [
+    {
+      "id": "cluster-create",
+      "steps": [
+        {
+          "action": "goto",
+          "url": "${SUNSTONE_URL}/fireedge/sunstone/cluster"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": ".list-item:visible:has(:text-is('${LAB_CLUSTER_NAME}'))"
+        },
+        {
+          "action": "click",
+          "role": "button",
+          "name": "Create Cluster",
+          "exact": true
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "[data-cy='cluster-opennebula']:visible"
+        },
+        {
+          "action": "click",
+          "selector": "[data-cy='cluster-opennebula']:visible"
+        },
+        {
+          "action": "click",
+          "selector": "[data-cy='dg-accept-button']:visible"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "input[data-cy='general-NAME']"
+        },
+        {
+          "action": "fill",
+          "selector": "input[data-cy='general-NAME']",
+          "value": "${LAB_PREVIEW_CLUSTER}"
+        },
+        {
+          "action": "defocus"
+        }
+      ],
+      "screenshot": {
+        "selector": "body",
+        "clip": {
+          "bottomPercent": 55
+        }
+      }
+    },
+    {
+      "id": "cluster-list",
+      "steps": [
+        {
+          "action": "goto",
+          "url": "${SUNSTONE_URL}/fireedge/sunstone/cluster"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": ".list-item:visible:has(:text-is('${LAB_CLUSTER_NAME}'))"
+        },
+        {
+          "action": "defocus"
+        }
+      ],
+      "screenshot": {
+        "selector": "body",
+        "clip": {
+          "bottomPercent": 55
+        }
+      }
+    },
+    {
+      "id": "cluster-details",
+      "steps": [
+        {
+          "action": "click",
+          "selector": ".list-item:visible:has(:text-is('${LAB_CLUSTER_NAME}'))"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "[class^='detailsdrawer']:visible, [class*=' detailsdrawer']:visible"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "[data-cy='tab-content-info']:visible"
+        },
+        {"action": "waitForSelector", "selector": ".overcommitment-card:visible"},
+        {
+          "action": "defocus"
+        }
+      ],
+      "screenshot": {
+        "selector": "body"
+      }
+    },
+    {
+      "id": "cluster-evc",
+      "steps": [
+        {
+          "action": "click",
+          "selector": "[data-cy='action-update_dialog']:visible"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "input[data-cy='general-NAME']"
+        },
+        {
+          "action": "click",
+          "selector": "[data-cy='stepper-next-button']:visible"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "input[data-cy='hosts-EVC_MODE']"
+        },
+        {
+          "action": "fill",
+          "selector": "input[data-cy='hosts-EVC_MODE']",
+          "value": "${LAB_EVC_MODEL}"
+        },
+        {
+          "action": "click",
+          "role": "option",
+          "name": "${LAB_EVC_MODEL}",
+          "exact": true
+        },
+        {
+          "action": "defocus"
+        }
+      ],
+      "screenshot": {
+        "selector": "body",
+        "clip": {
+          "bottomPercent": 65
+        }
+      }
+    },
+    {
+      "id": "cluster-evc-details",
+      "steps": [
+        {
+          "action": "click",
+          "selector": "[data-cy='stepper-next-button']:visible"
+        },
+        {
+          "action": "click",
+          "selector": "[data-cy='stepper-next-button']:visible"
+        },
+        {
+          "action": "click",
+          "selector": "[data-cy='stepper-next-button']:visible"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": ".list-item:visible:has(:text-is('${LAB_CLUSTER_NAME}'))"
+        },
+        {
+          "action": "guestCommand",
+          "command": "python3 -u /root/screenshot-lab/hosts-clusters.py verify-evc",
+          "timeout": 90
+        },
+        {
+          "action": "click",
+          "selector": ".list-item:visible:has(:text-is('${LAB_CLUSTER_NAME}'))"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "[class^='detailsdrawer']:visible, [class*=' detailsdrawer']:visible"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "[data-cy='tab-content-info']:visible"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "[data-cy='tab-content-info']:visible :text-is('EVC_MODE')"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "[data-cy='tab-content-info']:visible :text-is('${LAB_EVC_MODEL}')"
+        },
+        {
+          "action": "defocus"
+        }
+      ],
+      "screenshot": {
+        "selector": "body"
+      }
+    }
+  ],
+  "teardown": [
+    {
+      "action": "press",
+      "selector": "body",
+      "key": "Escape"
+    },
+    {
+      "action": "goto",
+      "url": "${SUNSTONE_URL}/fireedge/sunstone/dashboard"
+    },
+    {
+      "action": "waitForSelector",
+      "selector": "[data-cy='sidebar-user-menu']:visible"
+    },
+    {
+      "action": "click",
+      "selector": "[data-cy='sidebar-user-menu']:visible"
+    },
+    {
+      "action": "click",
+      "selector": "[data-cy='sidebar-logout-button']:visible"
+    },
+    {
+      "action": "waitForSelector",
+      "selector": "input[type='password']"
+    }
+  ]
+}

@@ -79,6 +79,39 @@ def load_group(path, repo_root):
     return (path.parent / config).resolve(), resolved, group.get('destroyOnSuccess', False)
 
 
+def select_group_recipes(group_path, manifests, requested):
+    """Resolve recipe names to screenshot IDs, preserving the group's order."""
+    base = Path(group_path).resolve().parent
+    references = {
+        path: [(shot['id'], (path.parent / shot['recipe']).resolve())
+               for shot in load_manifest(path)['screenshots']]
+        for path in manifests
+    }
+    available = {recipe for shots in references.values() for _, recipe in shots}
+
+    def label(path):
+        return str(path.relative_to(base)) if path.is_relative_to(base) else str(path)
+
+    selected = set()
+    for name in requested:
+        value = Path(name)
+        if not value.is_absolute() and value.parent == Path('.'):
+            matches = {path for path in available if value.name in (path.name, path.stem)}
+        else:
+            target = (base / value).resolve()
+            candidates = {target, target.with_suffix('.json')} if not target.suffix else {target}
+            matches = available & candidates
+        if not matches:
+            choices = ', '.join(sorted(label(path) for path in available))
+            raise ManifestError(f'Unknown recipe {name!r}. Available recipes: {choices}')
+        if len(matches) > 1:
+            choices = ', '.join(sorted(label(path) for path in matches))
+            raise ManifestError(f'Ambiguous recipe {name!r}; use a group-relative path: {choices}')
+        selected.update(matches)
+    return {path: [identity for identity, recipe in shots if recipe in selected]
+            for path, shots in references.items() if any(recipe in selected for _, recipe in shots)}
+
+
 def load_suite(path, repo_root):
     path = Path(path).resolve()
     suite = json.loads(path.read_text())

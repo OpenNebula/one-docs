@@ -1,0 +1,92 @@
+{
+  "$schema": "../../schemas/manifest.schema.json",
+  "version": 1,
+  "group": "group.json",
+  "hooks": {
+    "setup": [
+      {
+        "script": "../getting-started/scripts/prepare-theme.sh",
+        "timeout": 30
+      },
+      {
+        "script": "scripts/prepare-network-storage.sh",
+        "timeout": 300
+      }
+    ],
+    "teardown": [
+      {
+        "script": "../getting-started/scripts/restore-theme.sh",
+        "timeout": 30
+      }
+    ]
+  },
+  "defaults": {
+    "viewport": {
+      "width": 1600,
+      "height": 900
+    },
+    "locale": "en-US"
+  },
+  "screenshots": [
+    {
+      "id": "virtual-networks.list",
+      "doc": "content/product/cluster_configuration/networking_system/manage_vnets.md",
+      "image": "assets/images/virtual_networks/management/light/sunstone_vnets_list.png",
+      "darkImage": "assets/images/virtual_networks/management/dark/sunstone_vnets_list.png",
+      "recipe": "recipes/virtual-networks.json",
+      "capture": "network-list",
+      "tags": [
+        "networking-and-storage"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "virtual-networks.create-option",
+      "doc": "content/product/cluster_configuration/networking_system/manage_vnets.md",
+      "image": "assets/images/virtual_networks/management/light/create_vnet_option.png",
+      "darkImage": "assets/images/virtual_networks/management/dark/create_vnet_option.png",
+      "recipe": "recipes/virtual-networks.json",
+      "capture": "network-create-option",
+      "tags": [
+        "networking-and-storage"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "virtual-networks.create-general",
+      "doc": "content/product/cluster_configuration/networking_system/manage_vnets.md",
+      "image": "assets/images/virtual_networks/management/light/create_vnet_general.png",
+      "darkImage": "assets/images/virtual_networks/management/dark/create_vnet_general.png",
+      "recipe": "recipes/virtual-networks.json",
+      "capture": "network-create-general",
+      "tags": [
+        "networking-and-storage"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "virtual-networks.create-advanced",
+      "doc": "content/product/cluster_configuration/networking_system/manage_vnets.md",
+      "image": "assets/images/virtual_networks/management/light/create_vnet_advanced.png",
+      "darkImage": "assets/images/virtual_networks/management/dark/create_vnet_advanced.png",
+      "recipe": "recipes/virtual-networks.json",
+      "capture": "network-create-advanced",
+      "tags": [
+        "networking-and-storage"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "virtual-networks.from-template",
+      "doc": "content/product/cluster_configuration/networking_system/manage_vnets.md",
+      "image": "assets/images/virtual_networks/management/light/create_vnet_from_template.png",
+      "darkImage": "assets/images/virtual_networks/management/dark/create_vnet_from_template.png",
+      "recipe": "recipes/virtual-networks.json",
+      "capture": "network-from-template",
+      "tags": [
+        "networking-and-storage"
+      ],
+      "status": "draft"
+    }
+  ]
+}

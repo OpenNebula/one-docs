@@ -1,0 +1,45 @@
+{
+  "$schema": "../../schemas/manifest.schema.json",
+  "version": 1,
+  "group": "group.json",
+  "hooks": {
+    "setup": [
+      {
+        "script": "../getting-started/scripts/prepare-theme.sh",
+        "timeout": 30
+      },
+      {
+        "script": "scripts/prepare-network-storage.sh",
+        "timeout": 300
+      }
+    ],
+    "teardown": [
+      {
+        "script": "../getting-started/scripts/restore-theme.sh",
+        "timeout": 30
+      }
+    ]
+  },
+  "defaults": {
+    "viewport": {
+      "width": 1600,
+      "height": 900
+    },
+    "locale": "en-US"
+  },
+  "screenshots": [
+    {
+      "id": "restic.create",
+      "doc": "content/product/cluster_configuration/backup_system/restic.md",
+      "image": "assets/images/storage/light/backup_restic_create.png",
+      "darkImage": "assets/images/storage/dark/backup_restic_create.png",
+      "recipe": "recipes/restic.json",
+      "capture": "restic-create",
+      "tags": [
+        "networking-and-storage"
+      ],
+      "status": "draft",
+      "notes": "Configuration form only; the datastore is not submitted and no cache or backup operation starts."
+    }
+  ]
+}

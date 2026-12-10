@@ -1,0 +1,141 @@
+{
+  "$schema": "../../schemas/manifest.schema.json",
+  "version": 1,
+  "group": "group.json",
+  "hooks": {
+    "setup": [
+      {
+        "script": "../getting-started/scripts/prepare-theme.sh",
+        "timeout": 30
+      },
+      {
+        "script": "scripts/prepare-vm-operations.sh",
+        "timeout": 2400
+      }
+    ],
+    "teardown": [
+      {
+        "script": "../getting-started/scripts/restore-theme.sh",
+        "timeout": 30
+      }
+    ]
+  },
+  "defaults": {
+    "viewport": {
+      "width": 1600,
+      "height": 900
+    },
+    "locale": "en-US"
+  },
+  "screenshots": [
+    {
+      "id": "vm-instances.nic-security-menu",
+      "doc": "content/product/virtual_machines_operation/virtual_machines/vm_instances.md",
+      "recipe": "recipes/vm-instances.json",
+      "capture": "nic-security-menu",
+      "tags": [
+        "vm-network-and-backups"
+      ],
+      "status": "draft",
+      "image": "assets/images/virtual_machines/management/light/vm_instance_security_groups.png",
+      "darkImage": "assets/images/virtual_machines/management/dark/vm_instance_security_groups.png"
+    },
+    {
+      "id": "vm-instances.attach-security-group",
+      "doc": "content/product/virtual_machines_operation/virtual_machines/vm_instances.md",
+      "recipe": "recipes/vm-instances.json",
+      "capture": "attach-security-group",
+      "tags": [
+        "vm-network-and-backups"
+      ],
+      "status": "draft",
+      "image": "assets/images/virtual_machines/management/light/add_security_group.png",
+      "darkImage": "assets/images/virtual_machines/management/dark/add_security_group.png"
+    },
+    {
+      "id": "vm-instances.charter-menu",
+      "doc": "content/product/virtual_machines_operation/virtual_machines/vm_instances.md",
+      "recipe": "recipes/vm-instances.json",
+      "capture": "charter-menu",
+      "tags": [
+        "vm-network-and-backups"
+      ],
+      "status": "draft",
+      "image": "assets/images/virtual_machines/management/light/add_charter.png",
+      "darkImage": "assets/images/virtual_machines/management/dark/add_charter.png"
+    },
+    {
+      "id": "vm-instances.charter-info",
+      "doc": "content/product/virtual_machines_operation/virtual_machines/vm_instances.md",
+      "recipe": "recipes/vm-instances.json",
+      "capture": "charter-info",
+      "tags": [
+        "vm-network-and-backups"
+      ],
+      "status": "draft",
+      "image": "assets/images/virtual_machines/management/light/charter_info.png",
+      "darkImage": "assets/images/virtual_machines/management/dark/charter_info.png"
+    },
+    {
+      "id": "vm-instances.vnc-configuration",
+      "doc": "content/product/virtual_machines_operation/virtual_machines/vm_instances.md",
+      "recipe": "recipes/vm-instances.json",
+      "capture": "vnc-configuration",
+      "tags": [
+        "vm-network-and-backups"
+      ],
+      "status": "draft",
+      "image": "assets/images/virtual_machines/management/light/sunstone_guac_vnc.png",
+      "darkImage": "assets/images/virtual_machines/management/dark/sunstone_guac_vnc.png"
+    },
+    {
+      "id": "vm-instances.ssh-dropdown",
+      "doc": "content/product/virtual_machines_operation/virtual_machines/vm_instances.md",
+      "recipe": "recipes/vm-instances.json",
+      "capture": "ssh-dropdown",
+      "tags": [
+        "vm-network-and-backups"
+      ],
+      "status": "draft",
+      "image": "assets/images/virtual_machines/management/light/vm_ssh_dropdown.png",
+      "darkImage": "assets/images/virtual_machines/management/dark/vm_ssh_dropdown.png"
+    },
+    {
+      "id": "vm-instances.ssh-console",
+      "doc": "content/product/virtual_machines_operation/virtual_machines/vm_instances.md",
+      "recipe": "recipes/vm-instances.json",
+      "capture": "ssh-console",
+      "tags": [
+        "vm-network-and-backups"
+      ],
+      "status": "draft",
+      "image": "assets/images/virtual_machines/management/light/vm_ssh_console.png"
+    }
+  ],
+  "deferredScreenshots": [
+    {
+      "image": "assets/images/vm_exec_architecture.svg",
+      "reason": "Architecture diagram maintained as SVG; outside browser capture."
+    },
+    {
+      "image": "assets/images/virtual_machines/management/light/sunstone_nic_rdp.png",
+      "reason": "Windows/RDP captures deferred by request until a Windows-capable lab is available."
+    },
+    {
+      "image": "assets/images/virtual_machines/management/dark/sunstone_nic_rdp.png",
+      "reason": "Windows/RDP captures deferred by request until a Windows-capable lab is available."
+    },
+    {
+      "image": "assets/images/virtual_machines/management/light/vm_rdp.png",
+      "reason": "Windows/RDP captures deferred by request until a Windows-capable lab is available."
+    },
+    {
+      "image": "assets/images/virtual_machines/management/dark/vm_rdp.png",
+      "reason": "Windows/RDP captures deferred by request until a Windows-capable lab is available."
+    },
+    {
+      "image": "assets/images/sunstone_guac_rdp_interface.png",
+      "reason": "Windows/RDP captures deferred by request until a Windows-capable lab is available."
+    }
+  ]
+}

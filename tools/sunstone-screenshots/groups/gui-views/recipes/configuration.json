@@ -67,7 +67,11 @@
         }
       ],
       "screenshot": {
-        "selector": "body"
+        "selector": "body",
+        "clip": {
+          "rightPercent": 50,
+          "bottomPercent": 60
+        }
       }
     },
     {
@@ -126,14 +130,23 @@
         }
       ],
       "screenshot": {
-        "selector": "body"
+        "selector": "body",
+        "clip": {
+          "bottomPercent": 60
+        }
       }
     },
     {
       "id": "user-view",
       "steps": [
-        {"action": "click","selector": "[data-cy='header-view-button']:visible"},
-        {"action": "click","selector": "[data-cy='view-user']:visible"},
+        {
+          "action": "click",
+          "selector": "[data-cy='header-view-button']:visible"
+        },
+        {
+          "action": "click",
+          "selector": "[data-cy='view-user']:visible"
+        },
         {
           "action": "click",
           "selector": "[data-cy='header-view-button']:visible"
@@ -147,7 +160,10 @@
         }
       ],
       "screenshot": {
-        "selector": "body"
+        "selector": "body",
+        "clip": {
+          "bottomPercent": 60
+        }
       }
     },
     {
@@ -204,7 +220,16 @@
         },
         {
           "action": "waitForSelector",
-          "selector": "[name='GRAPHICS.TYPE']:visible"
+          "selector": "[data-cy$='GRAPHICS-TYPE']:visible"
+        },
+        {
+          "action": "click",
+          "selector": "[data-cy='io-video-VIDEO-TYPE']:visible"
+        },
+        {
+          "action": "fill",
+          "selector": "[data-cy='io-video-VIDEO-TYPE']:visible",
+          "value": "virtio"
         },
         {
           "action": "defocus"
@@ -212,7 +237,7 @@
       ],
       "screenshot": {
         "selector": "[role='dialog']:visible:has(:text-is('Update configuration'))",
-        "buffer": 6
+        "buffer": 10
       }
     }
   ],

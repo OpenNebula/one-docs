@@ -4,6 +4,7 @@ import argparse
 import csv
 import json
 import os
+import shlex
 import sys
 from contextlib import nullcontext
 from pathlib import Path
@@ -90,6 +91,10 @@ def main(argv: list[str] | None = None) -> int:
     group_parser.add_argument('--reuse', action='store_true', help='Explicitly reuse a ready lab with matching configuration.')
     group_parser.add_argument('--check', action='store_true', help='Validate group files without provisioning or SSH.')
     group_parser.add_argument('--debug', action='store_true')
+    group_parser.add_argument('--recipe', action='append', dest='recipes', metavar='NAME',
+                              help='Run only this recipe filename, stem or group-relative path; repeat to select several. Retains the lab.')
+    group_parser.add_argument('--skip-hooks', action='store_true',
+                              help='Skip manifest guest setup/teardown hooks and use existing fixtures; recipe actions still run.')
     group_parser.add_argument('--keep-open-on-failure', action='store_true',
                               help='Keep the browser open at a failed recipe step until Enter is pressed, before cleanup.')
     group_parser.set_defaults(ids=None, tags=None, headed=False, browser='chromium', slow_mo=0,
@@ -280,6 +285,20 @@ def _capture_workflow(args, repo_root, manifest_path, manifest):
         environment = lab.capture_environment(args.run_dir)
         previous = {key: os.environ.get(key) for key in environment}
         os.environ.update(environment)
+
+    def capture_ready():
+        if args.run_dir:
+            from . import support_vms
+            run = Path(args.run_dir).resolve()
+            # Setup hooks can create capture_env_file on the first page. Refresh
+            # its LAB_* values after setup, without fetching credentials again.
+            values = support_vms.runtime_variables(lab.load(run / 'state.json'), run)
+            for key, value in values.items():
+                if key not in previous:
+                    previous[key] = os.environ.get(key)
+                os.environ[key] = value
+        return _run_capture(args, repo_root, manifest_path, manifest)
+
     try:
         with workflow.guest_session(args.run_dir) if args.run_dir else nullcontext():
             if getattr(args, 'force_workflow', False):
@@ -288,9 +307,9 @@ def _capture_workflow(args, repo_root, manifest_path, manifest):
                 workflow.archive_workflow_markers(manifest)
             if getattr(args, 'skip_hooks', False):
                 print('Skipping manifest guest setup/teardown hooks; required resources must already exist. Recipe actions still run.')
-                _run_capture(args, repo_root, manifest_path, manifest)
+                capture_ready()
             else:
-                workflow.capture_with_hooks(manifest, lambda: _run_capture(args, repo_root, manifest_path, manifest), manifest_path)
+                workflow.capture_with_hooks(manifest, capture_ready, manifest_path)
     finally:
         for key, value in previous.items():
             if value is None:
@@ -302,9 +321,15 @@ def _capture_workflow(args, repo_root, manifest_path, manifest):
 
 def _run_group(args, repo_root):
     config, manifests, destroy_on_success = workflow.load_group(args.group, repo_root)
+    recipes = getattr(args, 'recipes', None)
+    selection = workflow.select_group_recipes(args.group, manifests, recipes) if recipes else None
+    if selection is not None:
+        destroy_on_success = False
+        print('Selected recipes: ' + ', '.join(recipes) + '; retaining the lab for debugging.', flush=True)
     if args.check:
         policy = 'destroy lab after success' if destroy_on_success else 'retain lab'
-        print(f'Group OK: {len(manifests)} page manifests; {policy}; no infrastructure contacted.')
+        count = len(selection) if selection is not None else len(manifests)
+        print(f'Group OK: {count} page manifests; {policy}; no infrastructure contacted.')
         return 0
     run_dir = Path(args.run_dir).resolve()
     resuming = getattr(args, 'resume', False) and (run_dir / 'state.json').is_file()
@@ -329,16 +354,24 @@ def _run_group(args, repo_root):
     summary = {'group': str(Path(args.group).resolve()), 'pages': [], 'lab_status': 'retained'}
     try:
         for index, path in enumerate(manifests, 1):
+            if selection is not None and path not in selection:
+                continue
             entry = {'manifest': str(path), 'status': 'running'}
             summary['pages'].append(entry)
             lab.save(run_dir / 'workflow.json', summary)
             args.manifest = str(path)
             args.output_root = str(output)
+            if selection is not None:
+                args.ids = selection[path]
             try:
                 if _capture(args, repo_root):
                     raise ManifestError(f'Capture validation failed: {path}')
                 report = run_dir / 'qa' / f'{index:03d}.html'
-                write_qa_report(load_manifest(path), repo_root, output, report)
+                report_manifest = load_manifest(path)
+                if selection is not None:
+                    report_manifest = dict(report_manifest, screenshots=[shot for shot in report_manifest['screenshots']
+                                                                         if shot['id'] in selection[path]])
+                write_qa_report(report_manifest, repo_root, output, report)
                 entry.update(status='complete', report=str(report))
             except BaseException:
                 entry['status'] = 'failed'
@@ -356,6 +389,9 @@ def _run_group(args, repo_root):
         lab.save(run_dir / 'workflow.json', summary)
         status = 'destroyed' if summary['lab_status'] == 'destroyed' else 'retained'
         print(f'Lab {status}; workflow results: {run_dir / "workflow.json"}')
+        review_command = [str(Path(__file__).resolve().parents[1] / 'bin/sunstone-screenshots'),
+                          '--repo-root', str(repo_root), 'review', '--run-dir', str(run_dir), '--port', '0']
+        print('Review images:\n' + shlex.join(review_command))
     return 0
 
 

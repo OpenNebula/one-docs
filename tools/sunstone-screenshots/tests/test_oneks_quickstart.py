@@ -27,11 +27,16 @@ class OneKSManifestTests(unittest.TestCase):
         configs = [BASE / 'provision.example.json',
                    BASE / 'groups/getting-started/provision.json',
                    BASE / 'groups/service-and-hosts/provision.json',
-                   GROUP / 'provision.json']
+                   GROUP / 'provision.json',
+                   BASE / 'groups/cluster-provisioning/provision.json',
+                   BASE / 'groups/hosts-and-clusters/provision.json',
+                   BASE / 'groups/networking-and-storage/provision.json',
+                   BASE / 'groups/vm-network-and-backups/provision.json',
+                   BASE / 'groups/multitenancy/provision.json']
         for config in configs:
             with self.subTest(config=config):
                 settings = json.loads(config.read_text())
-                self.assertEqual(settings['template_id'], 175)
+                self.assertEqual(settings['template_id'], 176)
                 self.assertEqual(settings['provision_mode'], 'preinstalled')
                 self.assertEqual(settings['minione_script'], expected)
                 self.assertEqual(settings['opennebula_version'], '7.4.2')
@@ -315,9 +320,11 @@ class OneKSGuestTests(unittest.TestCase):
         actual_path = Path
         def paths(value):
             return Mock(read_text=lambda: 'MemTotal: 16777216 kB') if value == '/proc/meminfo' else actual_path(value)
+        configure_timeouts = Mock()
         with patch.dict(self.ns, Path=paths), patch.object(self.ns['os'], 'cpu_count', return_value=4), \
              patch.object(self.ns['os'], 'access', return_value=True), \
              patch.object(self.ns['shutil'], 'disk_usage', return_value=SimpleNamespace(free=80 * 1024**3)), \
+             patch.dict(self.ns, configure_dependency_timeouts=configure_timeouts), \
              patch.object(self.ns['subprocess'], 'run'):
             self.ns['prepare']()
             saved = json.loads(self.marker.read_text())
@@ -329,6 +336,7 @@ class OneKSGuestTests(unittest.TestCase):
             saved = json.loads(self.marker.read_text())
             self.assertEqual(saved['previous_networks'], ['0', '1'])
             self.assertEqual(saved['previous_clusters'], ['8'])
+            self.assertEqual(configure_timeouts.call_count, 2)
 
     def test_insufficient_capacity_fails_before_service_or_resource_changes(self):
         self.marker.unlink()

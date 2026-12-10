@@ -102,9 +102,10 @@ def validate_manifest(manifest: dict[str, Any], repo_root: Path, manifest_path: 
                 captures = data.get('captures', [])
                 if screenshot.get('capture') not in [c.get('id') for c in captures]:
                     errors.append(f'{prefix}: capture not found in recipe')
-                steps = list(data.get('setup', [])) + list(data.get('teardown', []))
+                steps = list(recipe_steps(data))
+                for entry in [*steps, *captures]:
+                    recipe_entry_skipped(entry)
                 for capture in captures:
-                    steps.extend(capture.get('steps', []))
                     try:
                         validate_highlights(capture.get('screenshot', {}).get('highlights', []))
                     except ValueError as exc:
@@ -128,6 +129,28 @@ def validate_manifest(manifest: dict[str, Any], repo_root: Path, manifest_path: 
             errors.append(f"{screenshot.get('id', '<unknown>')}: unknown environment {environment}")
 
     return errors
+
+
+def recipe_steps(recipe: dict[str, Any]) -> Iterable[dict[str, Any]]:
+    """Include actions in every recipe stage, including per-theme actions."""
+    yield from recipe.get('setup', [])
+    yield from recipe.get('teardown', [])
+    sources = [recipe]
+    for capture in recipe.get('captures', []):
+        yield from capture.get('steps', [])
+        sources.extend([capture, capture.get('screenshot', {})])
+    for source in sources:
+        themes = source.get('themeSteps', {})
+        if isinstance(themes, dict):
+            for steps in themes.values():
+                yield from steps
+
+
+def recipe_entry_skipped(entry: dict[str, Any]) -> bool:
+    skipped = entry.get('skip', False)
+    if type(skipped) is not bool:
+        raise ValueError('skip must be a boolean')
+    return skipped
 
 
 def shared_source(screenshot: dict[str, Any], manifest_path: Path) -> tuple[Path, dict[str, Any], dict[str, Any]]:

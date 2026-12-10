@@ -1,0 +1,13 @@
+{
+  "$schema": "../../schemas/group.schema.json",
+  "version": 1,
+  "provision": "provision.json",
+  "destroyOnSuccess": true,
+  "manifests": [
+    "virtual-networks.json",
+    "datastores.json",
+    "local-storage.json",
+    "restic.json",
+    "rsync.json"
+  ]
+}

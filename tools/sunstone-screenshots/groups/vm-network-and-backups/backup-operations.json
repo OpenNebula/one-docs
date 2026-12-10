@@ -1,0 +1,96 @@
+{
+  "$schema": "../../schemas/manifest.schema.json",
+  "version": 1,
+  "group": "group.json",
+  "hooks": {
+    "setup": [
+      {
+        "script": "../getting-started/scripts/prepare-theme.sh",
+        "timeout": 30
+      },
+      {
+        "script": "scripts/prepare-vm-operations.sh",
+        "timeout": 2400
+      }
+    ],
+    "teardown": [
+      {
+        "script": "scripts/cleanup-vm-operations.sh",
+        "timeout": 900
+      },
+      {
+        "script": "../getting-started/scripts/restore-theme.sh",
+        "timeout": 30
+      }
+    ]
+  },
+  "defaults": {
+    "viewport": {
+      "width": 1600,
+      "height": 900
+    },
+    "locale": "en-US"
+  },
+  "screenshots": [
+    {
+      "id": "backup-operations.template-backup",
+      "doc": "content/product/virtual_machines_operation/virtual_machine_backups/operations.md",
+      "recipe": "recipes/backup-operations.json",
+      "capture": "template-backup",
+      "tags": [
+        "vm-network-and-backups"
+      ],
+      "status": "draft",
+      "image": "assets/images/virtual_machines/templates/light/backup-tab.png",
+      "darkImage": "assets/images/virtual_machines/templates/dark/backup-tab.png"
+    },
+    {
+      "id": "backup-operations.vm-backup-tab",
+      "doc": "content/product/virtual_machines_operation/virtual_machine_backups/operations.md",
+      "recipe": "recipes/backup-operations.json",
+      "capture": "vm-backup-tab",
+      "tags": [
+        "vm-network-and-backups"
+      ],
+      "status": "draft",
+      "image": "assets/images/virtual_machines/management/light/backup-tab.png",
+      "darkImage": "assets/images/virtual_machines/management/dark/backup-tab.png"
+    },
+    {
+      "id": "backup-operations.vm-backup-config",
+      "doc": "content/product/virtual_machines_operation/virtual_machine_backups/operations.md",
+      "recipe": "recipes/backup-operations.json",
+      "capture": "vm-backup-config",
+      "tags": [
+        "vm-network-and-backups"
+      ],
+      "status": "draft",
+      "image": "assets/images/virtual_machines/management/light/backup-config.png",
+      "darkImage": "assets/images/virtual_machines/management/dark/backup-config.png"
+    },
+    {
+      "id": "backup-operations.create-backup",
+      "doc": "content/product/virtual_machines_operation/virtual_machine_backups/operations.md",
+      "recipe": "recipes/backup-operations.json",
+      "capture": "create-backup",
+      "tags": [
+        "vm-network-and-backups"
+      ],
+      "status": "draft",
+      "image": "assets/images/virtual_machines/management/light/create-backup.png",
+      "darkImage": "assets/images/virtual_machines/management/dark/create-backup.png"
+    },
+    {
+      "id": "backup-operations.schedule-backup",
+      "doc": "content/product/virtual_machines_operation/virtual_machine_backups/operations.md",
+      "recipe": "recipes/backup-operations.json",
+      "capture": "schedule-backup",
+      "tags": [
+        "vm-network-and-backups"
+      ],
+      "status": "draft",
+      "image": "assets/images/virtual_machines/management/light/schedule-backup.png",
+      "darkImage": "assets/images/virtual_machines/management/dark/schedule-backup.png"
+    }
+  ]
+}

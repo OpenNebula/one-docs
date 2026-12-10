@@ -1,0 +1,57 @@
+{
+  "$schema": "../../schemas/manifest.schema.json",
+  "version": 1,
+  "group": "group.json",
+  "hooks": {
+    "setup": [
+      {
+        "script": "../getting-started/scripts/prepare-theme.sh",
+        "timeout": 30
+      },
+      {
+        "script": "scripts/prepare-hosts-clusters.sh",
+        "timeout": 600
+      }
+    ],
+    "teardown": [
+      {
+        "script": "../getting-started/scripts/restore-theme.sh",
+        "timeout": 30
+      }
+    ]
+  },
+  "defaults": {
+    "viewport": {
+      "width": 1600,
+      "height": 900
+    },
+    "locale": "en-US"
+  },
+  "screenshots": [
+    {
+      "id": "hosts.list",
+      "doc": "content/product/cluster_configuration/hosts_and_clusters/hosts.md",
+      "image": "assets/images/host/light/host_tab.png",
+      "darkImage": "assets/images/host/dark/host_tab.png",
+      "recipe": "recipes/hosts.json",
+      "capture": "host-list",
+      "tags": [
+        "hosts-and-clusters"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "hosts.create",
+      "doc": "content/product/cluster_configuration/hosts_and_clusters/hosts.md",
+      "image": "assets/images/host/light/host_create.png",
+      "darkImage": "assets/images/host/dark/host_create.png",
+      "recipe": "recipes/hosts.json",
+      "capture": "host-create",
+      "tags": [
+        "hosts-and-clusters"
+      ],
+      "status": "draft",
+      "notes": "The creation form is not submitted; no duplicate host is registered."
+    }
+  ]
+}

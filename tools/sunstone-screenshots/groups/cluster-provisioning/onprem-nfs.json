@@ -1,0 +1,170 @@
+{
+  "$schema": "../../schemas/manifest.schema.json",
+  "version": 1,
+  "group": "group.json",
+  "hooks": {
+    "setup": [
+      {
+        "script": "../getting-started/scripts/prepare-theme.sh",
+        "timeout": 30
+      },
+      {
+        "script": "scripts/prepare-clusters.sh",
+        "timeout": 2400
+      }
+    ],
+    "teardown": [
+      {
+        "script": "../getting-started/scripts/restore-theme.sh",
+        "timeout": 30
+      }
+    ]
+  },
+  "defaults": {
+    "viewport": {
+      "width": 1600,
+      "height": 900
+    },
+    "locale": "en-US"
+  },
+  "screenshots": [
+    {
+      "id": "onprem-nfs.cluster-navigation",
+      "doc": "content/product/cluster_provisioning/cluster_provisions/onprem_nfs_cluster.md",
+      "image": "assets/images/oneform/oneprovision/common/light/sunstone_navigation.png",
+      "darkImage": "assets/images/oneform/oneprovision/common/dark/sunstone_navigation.png",
+      "recipe": "recipes/onprem-nfs.json",
+      "capture": "cluster-navigation",
+      "tags": [
+        "cluster-provisioning"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "onprem-nfs.create-cluster",
+      "doc": "content/product/cluster_provisioning/cluster_provisions/onprem_nfs_cluster.md",
+      "image": "assets/images/oneform/oneprovision/common/light/create_cluster_button.png",
+      "darkImage": "assets/images/oneform/oneprovision/common/dark/create_cluster_button.png",
+      "recipe": "recipes/onprem-nfs.json",
+      "capture": "create-cluster",
+      "tags": [
+        "cluster-provisioning"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "onprem-nfs.onprem-cluster",
+      "doc": "content/product/cluster_provisioning/cluster_provisions/onprem_nfs_cluster.md",
+      "image": "assets/images/oneform/oneprovision/common/light/onprem_cluster_button.png",
+      "darkImage": "assets/images/oneform/oneprovision/common/dark/onprem_cluster_button.png",
+      "recipe": "recipes/onprem-nfs.json",
+      "capture": "onprem-cluster",
+      "tags": [
+        "cluster-provisioning"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "onprem-nfs.general",
+      "doc": "content/product/cluster_provisioning/cluster_provisions/onprem_nfs_cluster.md",
+      "image": "assets/images/oneform/oneprovision/common/light/onprem_general_step.png",
+      "darkImage": "assets/images/oneform/oneprovision/common/dark/onprem_general_step.png",
+      "recipe": "recipes/onprem-nfs.json",
+      "capture": "general",
+      "tags": [
+        "cluster-provisioning"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "onprem-nfs.nfs-deployment-type",
+      "doc": "content/product/cluster_provisioning/cluster_provisions/onprem_nfs_cluster.md",
+      "image": "assets/images/oneform/oneprovision/onprem/light/nfs_deployment_type.png",
+      "darkImage": "assets/images/oneform/oneprovision/onprem/dark/nfs_deployment_type.png",
+      "recipe": "recipes/onprem-nfs.json",
+      "capture": "nfs-deployment-type",
+      "tags": [
+        "cluster-provisioning"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "onprem-nfs.nfs-user-inputs",
+      "doc": "content/product/cluster_provisioning/cluster_provisions/onprem_nfs_cluster.md",
+      "image": "assets/images/oneform/oneprovision/onprem/light/nfs_user_inputs.png",
+      "darkImage": "assets/images/oneform/oneprovision/onprem/dark/nfs_user_inputs.png",
+      "recipe": "recipes/onprem-nfs.json",
+      "capture": "nfs-user-inputs",
+      "tags": [
+        "cluster-provisioning"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "onprem-nfs.tags",
+      "doc": "content/product/cluster_provisioning/cluster_provisions/onprem_nfs_cluster.md",
+      "image": "assets/images/oneform/oneprovision/onprem/light/tags_step.png",
+      "darkImage": "assets/images/oneform/oneprovision/onprem/dark/tags_step.png",
+      "recipe": "recipes/onprem-nfs.json",
+      "capture": "tags",
+      "tags": [
+        "cluster-provisioning"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "onprem-nfs.provision-logs",
+      "doc": "content/product/cluster_provisioning/cluster_provisions/onprem_nfs_cluster.md",
+      "image": "assets/images/oneform/oneprovision/onprem/light/onprem_provision_logs.png",
+      "darkImage": "assets/images/oneform/oneprovision/onprem/dark/onprem_provision_logs.png",
+      "recipe": "recipes/onprem-nfs.json",
+      "capture": "provision-logs",
+      "tags": [
+        "cluster-provisioning"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "onprem-nfs.running-cluster",
+      "doc": "content/product/cluster_provisioning/cluster_provisions/onprem_nfs_cluster.md",
+      "image": "assets/images/oneform/oneprovision/onprem/light/onprem_cluster.png",
+      "darkImage": "assets/images/oneform/oneprovision/onprem/dark/onprem_cluster.png",
+      "recipe": "recipes/onprem-nfs.json",
+      "capture": "running-cluster",
+      "tags": [
+        "cluster-provisioning"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "onprem-nfs.select-host-cluster",
+      "doc": "content/product/cluster_provisioning/cluster_provisions/onprem_nfs_cluster.md",
+      "image": "assets/images/sunstone/hosts/light/select_cluster.png",
+      "darkImage": "assets/images/sunstone/hosts/dark/select_cluster.png",
+      "recipe": "recipes/onprem-nfs.json",
+      "capture": "select-host-cluster",
+      "tags": [
+        "cluster-provisioning"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "onprem-nfs.select-cluster-dialog",
+      "doc": "content/product/cluster_provisioning/cluster_provisions/onprem_nfs_cluster.md",
+      "image": "assets/images/sunstone/hosts/light/select_cluster_modal.png",
+      "darkImage": "assets/images/sunstone/hosts/dark/select_cluster_modal.png",
+      "recipe": "recipes/onprem-nfs.json",
+      "capture": "select-cluster-dialog",
+      "tags": [
+        "cluster-provisioning"
+      ],
+      "status": "draft"
+    }
+  ],
+  "deferredScreenshots": [
+    {
+      "image": "assets/images/oneform/oneprovision/onprem/nfs_onprem_deployment.svg",
+      "reason": "Architecture diagram; not a Sunstone screenshot."
+    }
+  ]
+}

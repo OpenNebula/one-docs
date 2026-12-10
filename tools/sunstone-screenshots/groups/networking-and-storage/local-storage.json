@@ -1,0 +1,55 @@
+{
+  "$schema": "../../schemas/manifest.schema.json",
+  "version": 1,
+  "group": "group.json",
+  "hooks": {
+    "setup": [
+      {
+        "script": "../getting-started/scripts/prepare-theme.sh",
+        "timeout": 30
+      },
+      {
+        "script": "scripts/prepare-network-storage.sh",
+        "timeout": 300
+      }
+    ],
+    "teardown": [
+      {
+        "script": "../getting-started/scripts/restore-theme.sh",
+        "timeout": 30
+      }
+    ]
+  },
+  "defaults": {
+    "viewport": {
+      "width": 1600,
+      "height": 900
+    },
+    "locale": "en-US"
+  },
+  "screenshots": [
+    {
+      "id": "local-storage.cache",
+      "doc": "content/product/cluster_configuration/storage_system/local_ds.md",
+      "image": "assets/images/storage/light/sunstone_ds_cache_config.png",
+      "darkImage": "assets/images/storage/dark/sunstone_ds_cache_config.png",
+      "recipe": "recipes/local-storage.json",
+      "capture": "datastore-cache",
+      "tags": [
+        "networking-and-storage"
+      ],
+      "status": "draft",
+      "notes": "Configuration form only; the datastore is not submitted and no cache or backup operation starts."
+    }
+  ],
+  "deferredScreenshots": [
+    {
+      "image": "assets/images/fs_ssh.svg",
+      "reason": "Architecture diagram maintained as SVG; outside browser screenshot automation."
+    },
+    {
+      "image": "assets/images/local_ds_cache.svg",
+      "reason": "Architecture diagram maintained as SVG; outside browser screenshot automation."
+    }
+  ]
+}

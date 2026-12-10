@@ -1,0 +1,93 @@
+{
+  "$schema": "../../schemas/manifest.schema.json",
+  "version": 1,
+  "group": "group.json",
+  "hooks": {
+    "setup": [
+      {
+        "script": "../getting-started/scripts/prepare-theme.sh",
+        "timeout": 30
+      },
+      {
+        "script": "scripts/prepare-hosts-clusters.sh",
+        "timeout": 600
+      }
+    ],
+    "teardown": [
+      {
+        "script": "../getting-started/scripts/restore-theme.sh",
+        "timeout": 30
+      }
+    ]
+  },
+  "defaults": {
+    "viewport": {
+      "width": 1600,
+      "height": 900
+    },
+    "locale": "en-US"
+  },
+  "screenshots": [
+    {
+      "id": "clusters.create",
+      "doc": "content/product/cluster_configuration/hosts_and_clusters/cluster_guide.md",
+      "image": "assets/images/cluster/light/cluster_create.png",
+      "darkImage": "assets/images/cluster/dark/cluster_create.png",
+      "recipe": "recipes/clusters.json",
+      "capture": "cluster-create",
+      "tags": [
+        "hosts-and-clusters"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "clusters.list",
+      "doc": "content/product/cluster_configuration/hosts_and_clusters/cluster_guide.md",
+      "image": "assets/images/cluster/light/cluster_tab.png",
+      "darkImage": "assets/images/cluster/dark/cluster_tab.png",
+      "recipe": "recipes/clusters.json",
+      "capture": "cluster-list",
+      "tags": [
+        "hosts-and-clusters"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "clusters.details",
+      "doc": "content/product/cluster_configuration/hosts_and_clusters/cluster_guide.md",
+      "image": "assets/images/cluster/light/cluster_details.png",
+      "darkImage": "assets/images/cluster/dark/cluster_details.png",
+      "recipe": "recipes/clusters.json",
+      "capture": "cluster-details",
+      "tags": [
+        "hosts-and-clusters"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "clusters.evc",
+      "doc": "content/product/cluster_configuration/hosts_and_clusters/cluster_guide.md",
+      "image": "assets/images/cluster/light/cluster_evc.png",
+      "darkImage": "assets/images/cluster/dark/cluster_evc.png",
+      "recipe": "recipes/clusters.json",
+      "capture": "cluster-evc",
+      "tags": [
+        "hosts-and-clusters"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "clusters.evc-details",
+      "doc": "content/product/cluster_configuration/hosts_and_clusters/cluster_guide.md",
+      "image": "assets/images/cluster/light/cluster_evc_details.png",
+      "darkImage": "assets/images/cluster/dark/cluster_evc_details.png",
+      "recipe": "recipes/clusters.json",
+      "capture": "cluster-evc-details",
+      "tags": [
+        "hosts-and-clusters"
+      ],
+      "status": "draft",
+      "notes": "The recipe saves EVC through Sunstone and verifies the native cluster attribute before capture."
+    }
+  ]
+}

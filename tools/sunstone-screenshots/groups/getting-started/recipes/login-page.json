@@ -7,7 +7,7 @@
         {"action": "waitForSelector", "selector": "input[type='password']"},
         {"action": "waitTime", "timeout": 500}
       ],
-      "screenshot": {"selector": "body", "clip": {"leftPercent": 29, "rightPercent": 71, "topPercent": 20, "bottomPercent": 71}}
+      "screenshot": {"selector": "body", "clip": {"leftPercent": 33, "rightPercent": 67, "topPercent": 22, "bottomPercent": 73}}
     }
   ],
   "themeSteps": {

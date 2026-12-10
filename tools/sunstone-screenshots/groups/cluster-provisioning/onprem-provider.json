@@ -1,0 +1,44 @@
+{
+  "$schema": "../../schemas/manifest.schema.json",
+  "version": 1,
+  "group": "group.json",
+  "hooks": {
+    "setup": [
+      {
+        "script": "../getting-started/scripts/prepare-theme.sh",
+        "timeout": 30
+      },
+      {
+        "script": "scripts/prepare-clusters.sh",
+        "timeout": 2400
+      }
+    ],
+    "teardown": [
+      {
+        "script": "../getting-started/scripts/restore-theme.sh",
+        "timeout": 30
+      }
+    ]
+  },
+  "defaults": {
+    "viewport": {
+      "width": 1600,
+      "height": 900
+    },
+    "locale": "en-US"
+  },
+  "screenshots": [
+    {
+      "id": "onprem-provider.default-provider",
+      "doc": "content/product/cluster_provisioning/cluster_providers/onprem_provider.md",
+      "image": "assets/images/oneform/oneprovider/common/light/default_onprem.png",
+      "darkImage": "assets/images/oneform/oneprovider/common/dark/default_onprem.png",
+      "recipe": "recipes/onprem-provider.json",
+      "capture": "default-provider",
+      "tags": [
+        "cluster-provisioning"
+      ],
+      "status": "draft"
+    }
+  ]
+}

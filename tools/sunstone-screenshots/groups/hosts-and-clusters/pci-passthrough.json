@@ -1,0 +1,62 @@
+{
+  "$schema": "../../schemas/manifest.schema.json",
+  "version": 1,
+  "group": "group.json",
+  "hooks": {
+    "setup": [
+      {
+        "script": "../getting-started/scripts/prepare-theme.sh",
+        "timeout": 30
+      },
+      {
+        "script": "scripts/prepare-hosts-clusters.sh",
+        "timeout": 600
+      }
+    ],
+    "teardown": [
+      {
+        "script": "scripts/cleanup-hosts-clusters.sh",
+        "timeout": 300
+      },
+      {
+        "script": "../getting-started/scripts/restore-theme.sh",
+        "timeout": 30
+      }
+    ]
+  },
+  "defaults": {
+    "viewport": {
+      "width": 1600,
+      "height": 900
+    },
+    "locale": "en-US"
+  },
+  "screenshots": [
+    {
+      "id": "pci.host-inventory",
+      "doc": "content/product/cluster_configuration/pci_passthrough_sriov/generic_devices.md",
+      "image": "assets/images/host/light/host_pci.png",
+      "darkImage": "assets/images/host/dark/host_pci.png",
+      "recipe": "recipes/pci-passthrough.json",
+      "capture": "host-pci",
+      "tags": [
+        "hosts-and-clusters"
+      ],
+      "status": "draft",
+      "notes": "Capture the real monitored inventory; a nested lab may have no passthrough devices."
+    },
+    {
+      "id": "pci.template-form",
+      "doc": "content/product/cluster_configuration/pci_passthrough_sriov/generic_devices.md",
+      "image": "assets/images/host/light/host_vm_pci.png",
+      "darkImage": "assets/images/host/dark/host_vm_pci.png",
+      "recipe": "recipes/pci-passthrough.json",
+      "capture": "template-pci",
+      "tags": [
+        "hosts-and-clusters"
+      ],
+      "status": "draft",
+      "notes": "Inspect the attachment form without assigning a device or saving a VM template."
+    }
+  ]
+}

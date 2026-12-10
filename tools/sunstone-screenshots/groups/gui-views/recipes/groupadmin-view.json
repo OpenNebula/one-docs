@@ -165,27 +165,64 @@
       "steps": [
         {
           "action": "goto",
+          "url": "${SUNSTONE_URL}/fireedge/sunstone/dashboard"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "[data-cy='sidebar-user-menu']:visible"
+        },
+        {
+          "action": "click",
+          "selector": "[data-cy='sidebar-user-menu']:visible"
+        },
+        {
+          "action": "click",
+          "selector": "[data-cy='sidebar-logout-button']:visible"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "input[type='password']"
+        },
+        {
+          "action": "goto",
+          "url": "${SUNSTONE_URL}"
+        },
+        {
+          "action": "fill",
+          "selector": "input[type='text']",
+          "value": "oneadmin"
+        },
+        {
+          "action": "fill",
+          "selector": "input[type='password']",
+          "value": "${SUNSTONE_PASSWORD}"
+        },
+        {
+          "action": "click",
+          "role": "button",
+          "name": "Sign In Now",
+          "exact": true
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "[data-cy='sidebar-paper']:visible"
+        },
+        {
+          "action": "press",
+          "selector": "body",
+          "key": "Escape"
+        },
+        {
+          "action": "goto",
           "url": "${SUNSTONE_URL}/fireedge/sunstone/vm-template"
         },
         {
-          "action": "waitForSelector",
-          "selector": ".list-item:visible:has(:text-is('Alpine 3.24'))"
-        },
-        {
           "action": "click",
-          "selector": ".list-item:visible:has(:text-is('Alpine 3.24'))"
+          "selector": "[data-cy='action-create_dialog']:visible"
         },
         {
           "action": "waitForSelector",
-          "selector": "[data-cy='action-instantiate_dialog']:visible"
-        },
-        {
-          "action": "click",
-          "selector": "[data-cy='action-instantiate_dialog']:visible"
-        },
-        {
-          "action": "waitForSelector",
-          "selector": "input[data-cy='information-name']"
+          "selector": "input[data-cy='general-information-NAME']"
         },
         {
           "action": "defocus"
@@ -260,7 +297,7 @@
         {
           "action": "fill",
           "selector": "input[type='text']",
-          "value": "cloud-user"
+          "value": "group-admin"
         },
         {
           "action": "fill",
@@ -279,11 +316,11 @@
         },
         {
           "action": "goto",
-          "url": "${SUNSTONE_URL}/fireedge/sunstone/vm/create"
+          "url": "${SUNSTONE_URL}/fireedge/sunstone/vm-template"
         },
         {
           "action": "waitForSelector",
-          "selector": "td:visible:has(:text-is('team-template'))"
+          "selector": ".list-item:visible:has(:text-is('team-template'))"
         },
         {
           "action": "defocus"

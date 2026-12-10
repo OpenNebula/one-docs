@@ -1,0 +1,158 @@
+{
+  "setup": [
+    {
+      "action": "goto",
+      "url": "${SUNSTONE_URL}/fireedge/sunstone/"
+    },
+    {
+      "action": "fill",
+      "selector": "input[type='text']",
+      "value": "${SUNSTONE_USER}"
+    },
+    {
+      "action": "fill",
+      "selector": "input[type='password']",
+      "value": "${SUNSTONE_PASSWORD}"
+    },
+    {
+      "action": "click",
+      "role": "button",
+      "name": "Sign In Now",
+      "exact": true
+    },
+    {
+      "action": "waitForSelector",
+      "selector": "[data-cy='sidebar-paper']:visible"
+    },
+    {
+      "action": "hover",
+      "selector": "[data-cy='sidebar-paper']:visible .sidebar-header"
+    },
+    {
+      "action": "click",
+      "selector": "[data-cy='sidebar-fixed-toggle-button']:visible"
+    },
+    {
+      "action": "defocus"
+    }
+  ],
+  "themeSteps": {
+    "light": [
+      {
+        "action": "waitTime",
+        "timeout": 1000
+      }
+    ],
+    "dark": [
+      {
+        "action": "waitTime",
+        "timeout": 1000
+      }
+    ]
+  },
+  "captures": [
+    {
+      "id": "rsync-create",
+      "steps": [
+        {
+          "action": "goto",
+          "url": "${SUNSTONE_URL}/fireedge/sunstone/datastore"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": ".list-item:visible:has(:text-is('${LAB_IMAGE_DATASTORE_NAME}'))"
+        },
+        {
+          "action": "click",
+          "role": "button",
+          "name": "Create Datastore",
+          "exact": true
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "input[data-cy='general-NAME']"
+        },
+        {
+          "action": "fill",
+          "selector": "input[data-cy='general-NAME']",
+          "value": "${LAB_RSYNC_DATASTORE_NAME}"
+        },
+        {
+          "action": "click",
+          "selector": "[data-cy='general-TYPE'] button[value='BACKUP_DS']"
+        },
+        {
+          "action": "fill",
+          "selector": "input[data-cy='general-STORAGE_BACKEND']",
+          "value": "Backup - RSync"
+        },
+        {
+          "action": "click",
+          "role": "option",
+          "name": "Backup - RSync",
+          "exact": true
+        },
+        {
+          "action": "click",
+          "selector": "[data-cy='stepper-next-button']:visible"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "input[data-cy='general-NAME']",
+          "state": "hidden"
+        },
+        {
+          "action": "click",
+          "selector": "[data-cy='stepper-next-button']:visible"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "input[data-cy='confAttributes-RSYNC_HOST']"
+        },
+        {
+          "action": "fill",
+          "selector": "input[data-cy='confAttributes-RSYNC_HOST']",
+          "value": "${LAB_BACKUP_HOST}"
+        },
+        {
+          "action": "fill",
+          "selector": "input[data-cy='confAttributes-RSYNC_USER']",
+          "value": "${LAB_BACKUP_USER}"
+        },
+        {
+          "action": "defocus"
+        }
+      ],
+      "screenshot": {
+        "selector": "body"
+      }
+    }
+  ],
+  "teardown": [
+    {
+      "action": "press",
+      "selector": "body",
+      "key": "Escape"
+    },
+    {
+      "action": "goto",
+      "url": "${SUNSTONE_URL}/fireedge/sunstone/dashboard"
+    },
+    {
+      "action": "waitForSelector",
+      "selector": "[data-cy='sidebar-user-menu']:visible"
+    },
+    {
+      "action": "click",
+      "selector": "[data-cy='sidebar-user-menu']:visible"
+    },
+    {
+      "action": "click",
+      "selector": "[data-cy='sidebar-logout-button']:visible"
+    },
+    {
+      "action": "waitForSelector",
+      "selector": "input[type='password']"
+    }
+  ]
+}
