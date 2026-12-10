@@ -66,3 +66,4 @@ The following issues have been solved in 7.4.3:
 * Fix hard-coded oVirtAPI timeouts and retry limits for Veeam backups and restores [#8213](https://github.com/OpenNebula/one/issues/8213).
 * Fix LXC container SSH login on rhel8 appliances running on Ubuntu 2404 [#8369](https://github.com/OpenNebula/one/issues/8639).
 * Fix purefa TM mv doesn't check LCM_STATE and fails when the source host is unreachable [#8350](https://github.com/OpenNebula/one/issues/8350).
+* Fix `onehost forceupdate` so it restarts monitoring without re-enabling disabled hosts [#8357](https://github.com/OpenNebula/one/issues/8357).
