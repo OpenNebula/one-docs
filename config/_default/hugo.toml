@@ -206,10 +206,6 @@ version_menu = "Versions"
     target = 'assets'
 
   [[module.mounts]]
-    source = 'content/product/cloud_system_administration/prometheus/inventory'
-    target = 'assets/alert-catalog/inventory'
-
-  [[module.mounts]]
     source = 'static'
     target = 'assets'
 
