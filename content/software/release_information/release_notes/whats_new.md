@@ -71,6 +71,7 @@ List of new issues solved in OpenNebula 7.6.
 * Fix KVM host memory exhaustion caused by duplicate TProxy daemons during repeated VM lifecycle operations [#8328](https://github.com/OpenNebula/one/issues/8328).
 * Fix VMs inherit template labels on instantiation [#8301](https://github.com/OpenNebula/one/issues/8301).
 * Fix OneKS cluster creation failures when images owned by other users share the same router or node image names [#8255](https://github.com/OpenNebula/one/issues/8255).
+* Fix purefa TM mv doesn't check LCM_STATE and fails when the source host is unreachable [#8350](https://github.com/OpenNebula/one/issues/8350).
 
 ### OneSwap
 
