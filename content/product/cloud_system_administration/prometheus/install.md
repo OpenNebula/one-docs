@@ -12,98 +12,110 @@ weight: "2"
 
 <!--# Installation and Configuration -->
 
-This page describes how to install the OpenNebula Prometheus integration packages available in the [OpenNebula software repositories]({{% relref "software/installation_process/frontend_installation/opennebula_repository_configuration" %}}).
+To install the observability stack with Ansible, see [Observability with OneDeploy]({{% relref "onedeploy" %}}). This guide shows how to install and configure the Prometheus integration manually using packages from the [OpenNebula software repositories]({{% relref "software/installation_process/frontend_installation/opennebula_repository_configuration" %}}). Run package installation and service management commands as root.
 
-## Step 1. OpenNebula Repositories [Front-end, Hosts]
+## Step 1. Verify the OpenNebula Repositories [Front-end, Hosts]
 
-At this point OpenNebula software repositories should already be configured in your Front-end and Hosts. Double check this is the case before proceeding, more information can be found in the [OpenNebula Repositories]({{% relref "software/installation_process/frontend_installation/opennebula_repository_configuration" %}}) guide.
+Verify that the OpenNebula software repositories are configured on the Front-end and each KVM Host. If you need to configure them, follow the [OpenNebula Repositories]({{% relref "software/installation_process/frontend_installation/opennebula_repository_configuration" %}}) guide.
 
 ## Step 2. Install Front-end Packages [Front-end]
 
-In your OpenNebula Front-end, install the Prometheus package. This package includes:
+On the Front-end, install the Prometheus and Prometheus-KVM packages. The Prometheus package provides the following components.
 
-> - The [Prometheus monitoring system binary](https://github.com/prometheus/prometheus).
-> - The [Prometheus Alertmanager binary](https://github.com/prometheus/alertmanager).
+- The [Prometheus monitoring system binary](https://github.com/prometheus/prometheus).
+- The [Prometheus Alertmanager binary](https://github.com/prometheus/alertmanager).
 
-You should also install the Prometheus-KVM package that includes metric exporters. This package includes:
+The Prometheus-KVM package provides three exporters. On the Front-end, use the OpenNebula exporter and Node Exporter.
 
-> - The OpenNebula exporter.
-> - The OpenNebula Libvirt exporter (unused in Front-ends).
-> - The [Prometheus Node exporter binary](https://github.com/prometheus/node_exporter/blob/master/LICENSE).
+- The OpenNebula exporter.
+- The OpenNebula libvirt exporter (unused on Front-ends).
+- The [Prometheus Node Exporter binary](https://github.com/prometheus/node_exporter/blob/master/LICENSE).
 
-Prometheus, Alertmanager Node Exporter are free software and they are re-distributed for your convenience under the terms of the Apache License 2.0, as described in the [Prometheus](https://github.com/prometheus/prometheus/blob/main/LICENSE), [Alertmanager](https://github.com/prometheus/alertmanager/blob/main/LICENSE) and [Node exporter](https://github.com/prometheus/node_exporter/blob/master/LICENSE) licenses respectively.
+OpenNebula distributes these binaries under the Apache License 2.0. See the licenses for [Prometheus](https://github.com/prometheus/prometheus/blob/main/LICENSE), [Alertmanager](https://github.com/prometheus/alertmanager/blob/main/LICENSE), and [Node Exporter](https://github.com/prometheus/node_exporter/blob/master/LICENSE).
 
-Note that you will be able to use any existing installation of both systems after the installation.
+If you already run Prometheus or Alertmanager, you can continue using your existing instances.
 
-**RPM-based distributions (Alma, RHEL)**
+**RPM-based distributions (AlmaLinux, RHEL)**
 
-```default
-# yum -y install opennebula-prometheus opennebula-prometheus-kvm
+```shell
+yum -y install opennebula-prometheus opennebula-prometheus-kvm
 ```
 
-**Deb-based distributions (Ubuntu, Debian)**
+**Debian-based distributions (Ubuntu, Debian)**
 
-```default
-# apt -y install opennebula-prometheus opennebula-prometheus-kvm
-```
-
-**SLES/openSUSE**
-
-```default
-# zypper install opennebula-prometheus opennebula-prometheus-kvm
-```
-
-## Step 3. Install Hosts Packages [Hosts]
-
-In your Hosts you need to install the Prometheus-KVM, this package includes:
-
-> - The OpenNebula exporter (unused in Hosts).
-> - The OpenNebula Libvirt exporter.
-> - The [Prometheus Node exporter binary](https://github.com/prometheus/node_exporter/blob/master/LICENSE).
-
-Prometheus Node exporter is free software and re-distributed in this package for your convenience under the terms of the Apache License 2.0, as described in the [Node exporter license](https://github.com/prometheus/node_exporter/blob/master/LICENSE).
-
-Note that you will be able to use any existing installation of the node exporter after the installation.
-
-**RPM-based distributions (Alma, RHEL)**
-
-```default
-# yum -y install opennebula-prometheus-kvm
-```
-
-**Deb-based distributions (Ubuntu, Debian)**
-
-```default
-# apt -y install opennebula-prometheus-kvm
+```shell
+apt -y install opennebula-prometheus opennebula-prometheus-kvm
 ```
 
 **SLES/openSUSE**
 
-```default
-# zypper install opennebula-prometheus-kvm
+```shell
+zypper install opennebula-prometheus opennebula-prometheus-kvm
+```
+
+## Step 3. Install KVM Host Packages [Hosts]
+
+Install the Prometheus-KVM package on each KVM Host. The package includes the following exporters.
+
+- The OpenNebula exporter (unused on KVM Hosts).
+- The OpenNebula libvirt exporter.
+- The [Prometheus Node Exporter binary](https://github.com/prometheus/node_exporter/blob/master/LICENSE).
+
+OpenNebula distributes Node Exporter under the [Apache License 2.0](https://github.com/prometheus/node_exporter/blob/master/LICENSE).
+
+If you already run Node Exporter on a Host, you can continue using that instance.
+
+**RPM-based distributions (AlmaLinux, RHEL)**
+
+```shell
+yum -y install opennebula-prometheus-kvm
+```
+
+**Debian-based distributions (Ubuntu, Debian)**
+
+```shell
+apt -y install opennebula-prometheus-kvm
+```
+
+**SLES/openSUSE**
+
+```shell
+zypper install opennebula-prometheus-kvm
 ```
 
 ## Step 4. Configure Prometheus [Front-end]
 
-The OpenNebula Prometheus package comes with a simple script that automatically configures the scrape endpoints for your cloud. First, make sure all your Hosts are properly listed with the onehost command, for example:
+The OpenNebula Prometheus package includes `patch_datasources.rb` to populate two lists in `/etc/one/prometheus/prometheus.yml`: the exporter endpoints Prometheus scrapes and the Alertmanager endpoints to which it sends alerts. Alertmanager notification routes and receivers are configured separately in `/etc/one/alertmanager/alertmanager.yml`.
+
+{{< alert title="Note" type="info" >}}
+Running the script is optional. To manage these lists manually, edit `scrape_configs` and `alerting.alertmanagers` in `prometheus.yml` as described in the [Prometheus configuration reference](https://prometheus.io/docs/prometheus/latest/configuration/configuration/). Then continue with Step 5.
+{{< /alert >}}
+
+Before running the script, verify that `onehost list` includes all the Hosts you want to monitor.
+
+```shell
+onehost list
+```
 
 ```default
-$ onehost list
 ID NAME                          CLUSTER    TVM      ALLOCATED_CPU      ALLOCATED_MEM STAT
  1 kvm-local-uimw3-2.test        default      0       0 / 100 (0%)     0K / 1.2G (0%) on
  0 kvm-local-uimw3-1.test        default      0       0 / 100 (0%)     0K / 1.2G (0%) on
 ```
 
-Now, we will generate the Prometheus configuration in `/etc/one/prometheus/prometheus.yml`, as `root` (or `oneadmin`) execute:
+To generate `/etc/one/prometheus/prometheus.yml`, run the script as `root` or `oneadmin`.
 
-```default
-# /usr/share/one/prometheus/patch_datasources.rb
+```shell
+/usr/share/one/prometheus/patch_datasources.rb
 ```
 
-This command connects to your cloud as oneadmin to gather the relevant information. Now you can verify the configuration, for the example above:
+The script connects to OpenNebula as oneadmin. Check that the generated configuration includes the expected exporter and Alertmanager endpoints.
+
+```shell
+cat /etc/one/prometheus/prometheus.yml
+```
 
 ```default
-# cat /etc/one/prometheus/prometheus.yml
 
 ---
 global:
@@ -155,37 +167,44 @@ scrape_configs:
 You can adjust scrape intervals or other configuration attributes in this file.
 
 {{< alert title="Note" type="info" >}}
-You can easily add or remove Hosts by copying or deleting the corresponding targets, or simply re-run the script. In that case you’ll have a backup in `/etc/one/prometheus/` to recover any additional configurations.{{< /alert >}}
+When the Host inventory changes, you can re-run the script. It backs up `prometheus.yml` before writing and replaces the Alertmanager target list and any scrape jobs it regenerates. Review manual changes to those entries before running it again.
+{{< /alert >}}
 
 ## Step 5. Start the Prometheus Service [Front-end]
 
-Prometheus service is controlled with a Systemd unit file (`/usr/lib/systemd/system/opennebula-prometheus.service`). We recommend that you take a look at the default options set in that file and add any flags of interest for your setup (e.g., run `prometheus -h` to get a complete list).
+Review the Prometheus startup options in the systemd unit file at `/usr/lib/systemd/system/opennebula-prometheus.service`. To list the available flags, run `prometheus -h`.
 
-Once you are happy with the options, start and enable Prometheus:
+After adjusting any options your deployment requires, enable and start Prometheus.
 
-```default
-# systemctl enable --now opennebula-prometheus.service
+```shell
+systemctl enable --now opennebula-prometheus.service
 ```
 
-Finally, we need to start and enable both exporters:
+Enable and start the OpenNebula exporter and Node Exporter.
 
-```default
-# systemctl enable --now opennebula-exporter.service opennebula-node-exporter.service
+```shell
+systemctl enable --now opennebula-exporter.service opennebula-node-exporter.service
 ```
 
-If everything went ok, you should be able to check that Prometheus and both exporters are running:
+Verify that Prometheus and both exporters are listening on the Front-end.
+
+```shell
+ss -tapn | grep 'LISTEN.*\(9925\|9100\|9090\)'
+```
 
 ```default
-# ss -tapn | grep 'LISTEN.*\(9925\|9100\|9090\)'
 LISTEN    0      100          0.0.0.0:9925       0.0.0.0:*     users:(("ruby",pid=32402,fd=7))
 LISTEN    0      4096               *:9090             *:*     users:(("prometheus",pid=35494,fd=7))
 LISTEN    0      4096               *:9100             *:*     users:(("node_exporter",pid=32507,fd=3))
 ```
 
-and the opennebula-exporter is providing the monitor metrics:
+Check that the OpenNebula exporter returns Host metrics.
+
+```shell
+curl http://localhost:9925/metrics
+```
 
 ```default
-$ curl http://localhost:9925/metrics
 # TYPE opennebula_host_total gauge
 # HELP opennebula_host_total Total number of hosts defined in OpenNebula
 opennebula_host_total 2.0
@@ -195,26 +214,32 @@ opennebula_host_state{one_host_id="1"} 2.0
 opennebula_host_state{one_host_id="0"} 2.0
 ```
 
-## Step 6. Start Node and Libvirt Exporters [Host]
+## Step 6. Start Node Exporter and the Libvirt Exporter [Host]
 
-Now we need to enable and start the node and libvirt exporters. Simply, using the provided Systemd unit files:
+On each KVM Host, enable and start Node Exporter and the libvirt exporter.
 
-```default
-# systemctl enable --now opennebula-libvirt-exporter.service opennebula-node-exporter.service
+```shell
+systemctl enable --now opennebula-libvirt-exporter.service opennebula-node-exporter.service
 ```
 
-As we did previously, let’s verify exporters are listening in the targets ports:
+Verify that the libvirt exporter and Node Exporter are listening on ports 9926 and 9100, respectively.
+
+```shell
+ss -tapn | grep 'LISTEN.*\(9926\|9100\)'
+```
 
 ```default
-# ss -tapn | grep 'LISTEN.*\(9926\|9100\)'
 LISTEN    0      100          0.0.0.0:9926       0.0.0.0:*     users:(("ruby",pid=38851,fd=7))
 LISTEN    0      4096               *:9100             *:*     users:(("node_exporter",pid=38884,fd=3))
 ```
 
-You should also be able to retrieve some metrics:
+Check that the libvirt exporter returns metrics.
+
+```shell
+curl localhost:9926/metrics
+```
 
 ```default
-$ curl localhost:9926/metrics
 # TYPE opennebula_libvirt_requests_total counter
 # HELP opennebula_libvirt_requests_total The total number of HTTP requests handled by the Rack application.
 opennebula_libvirt_requests_total{code="200",method="get",path="/metrics"} 18.0
@@ -224,48 +249,59 @@ opennebula_libvirt_requests_total{code="200",method="get",path="/metrics"} 18.0
 opennebula_libvirt_daemon_up 1.0
 ```
 
+### Verify Collection from Prometheus
+
+After the first scrape, open `http://<prometheus-host>:9090/targets` in a browser and check that each KVM Host has a `libvirt_exporter` target marked **UP**. In the Prometheus query interface, run `opennebula_libvirt_daemon_up{job="libvirt_exporter"}`. You can also run the query from the Front-end.
+
+```shell
+curl -fsSG 'http://localhost:9090/api/v1/query' \
+  --data-urlencode 'query=opennebula_libvirt_daemon_up{job="libvirt_exporter"}'
+```
+
+Expect one result per monitored KVM Host with a value of `1`. Check the `instance` labels against your Host list. A missing result means Prometheus has no current sample for that Host; a value of `0` means the exporter reported the libvirt daemon as down.
+
 <a id="monitor-alert-extra-exporters"></a>
 
 ## Optional Exporters
 
-OpenNebula ships four optional Prometheus exporter sub-packages. Each one is independently installable and only needed where the matching subsystem is in use:
+Install optional exporters on the Hosts or Front-ends that run the corresponding subsystem. You can install each package independently.
 
-| Sub-package                          | Where to install   | Default port | Requirements | Upstream                                                                       |
-|--------------------------------------|--------------------|--------------|--------------|--------------------------------------------------------------------------------|
-| opennebula-prometheus-ovs          | KVM Hosts with OVS | 9475         | Open vSwitch daemon running (v3.6) | [Liquescent-Development/ovs_exporter](https://github.com/Liquescent-Development/ovs_exporter) |
-| opennebula-prometheus-mysql        | Front-end with MySQL/MariaDB | 9104         | -            | [prometheus/mysqld_exporter](https://github.com/prometheus/mysqld_exporter)    |
-| opennebula-prometheus-smartctl     | Hosts with physical disks | 9633         | `smartmontools` (>= 7.0) installed; elevated/disk group permissions | [prometheus-community/smartctl_exporter](https://github.com/prometheus-community/smartctl_exporter) |
-| opennebula-prometheus-lvm          | Hosts using LVM    | 9845         | -            | [hansmi/prometheus-lvm-exporter](https://github.com/hansmi/prometheus-lvm-exporter) |
+| **Sub-package** | **systemd service** | **Where to install** | **Default port** | **Requirements** | **Upstream** |
+|-------------|-----------------|--------------------|--------------|--------------|--------------------------------------------------------------------------------|
+| `opennebula-prometheus-ovs` | `opennebula-ovs-exporter.service` | KVM Hosts with OVS | 9475         | Open vSwitch daemon running (v3.6) | [Liquescent-Development/ovs_exporter](https://github.com/Liquescent-Development/ovs_exporter) |
+| `opennebula-prometheus-mysql` | `opennebula-mysql-exporter.service` | Front-end with MySQL/MariaDB | 9104         | -            | [prometheus/mysqld_exporter](https://github.com/prometheus/mysqld_exporter)    |
+| `opennebula-prometheus-smartctl` | `opennebula-smartctl-exporter.service` | Hosts with physical disks | 9633         | `smartmontools` (>= 7.0) installed; elevated/disk group permissions | [prometheus-community/smartctl_exporter](https://github.com/prometheus-community/smartctl_exporter) |
+| `opennebula-prometheus-lvm` | `opennebula-lvm-exporter.service` | Hosts using LVM    | 9845         | -            | [hansmi/prometheus-lvm-exporter](https://github.com/hansmi/prometheus-lvm-exporter) |
 
-These exporter binaries are pre-built upstream releases re-distributed for your convenience under their respective licenses.
+OpenNebula distributes the prebuilt upstream binaries under their respective licenses.
 
-Install on the relevant Hosts (or Front-ends, for `mysql`):
+For example, to install the SMART exporter on a Host with physical disks, run the command for your distribution. For another exporter, use the package and service names in the table above.
 
-**RPM-based distributions (Alma, RHEL)**
+**RPM-based distributions (AlmaLinux, RHEL)**
 
-```default
-# yum -y install opennebula-prometheus-{ovs|mysql|smartctl|lvm}
+```shell
+yum -y install opennebula-prometheus-smartctl
 ```
 
-**Deb-based distributions (Ubuntu, Debian)**
+**Debian-based distributions (Ubuntu, Debian)**
 
-```default
-# apt -y install opennebula-prometheus-{ovs|mysql|smartctl|lvm}
+```shell
+apt -y install opennebula-prometheus-smartctl
 ```
 
 **SLES/openSUSE**
 
-```default
-# zypper install opennebula-prometheus-{ovs|mysql|smartctl|lvm}
+```shell
+zypper install opennebula-prometheus-smartctl
 ```
 
-Each package installs the exporter binary, a systemd unit, and runtime hardening (e.g. file capabilities for `ovs_exporter`, `disk` group membership for `smartctl_exporter`). Enable and start the corresponding service after install:
+Each package installs the exporter binary, a systemd unit, and runtime hardening (e.g. file capabilities for `ovs_exporter`, `disk` group membership for `smartctl_exporter`). After installing the SMART exporter, enable and start its service.
 
-```default
-# systemctl enable --now opennebula-{ovs|mysql|smartctl|lvm}-exporter.service
+```shell
+systemctl enable --now opennebula-smartctl-exporter.service
 ```
 
-For the `mysql` exporter, the service reads database credentials from `/var/lib/one/.my.cnf` (owned by `oneadmin`, mode `0600`):
+The MySQL exporter reads database credentials from `/var/lib/one/.my.cnf`. Set the file owner to `oneadmin` and the permissions to `0600`.
 
 ```ini
 [client]
@@ -273,39 +309,40 @@ user=<db_user>
 password=<db_password>
 ```
 
-### Adding the Exporters to Prometheus
+### Add Exporters to Prometheus
 
-Re-run `patch_datasources.rb` on the Front-end after installing a new exporter:
+If you use automatic target configuration, re-run `patch_datasources.rb` on the Front-end after starting the new exporter.
 
-```default
-# /usr/share/one/prometheus/patch_datasources.rb
-# systemctl restart opennebula-prometheus
+```shell
+/usr/share/one/prometheus/patch_datasources.rb
+systemctl restart opennebula-prometheus
 ```
 
-The script TCP-probes every Host (`onehost list`) and Zone server (`onezone show`) on each known exporter port and adds a scrape job only for the ones that respond and generates a configuration file: `/etc/one/prometheus/prometheus.yml`.
-
-No manual configuration is required — install the sub-package, start the service, re-run the script, and the new exporter appears in Prometheus under a job named after the exporter (`ovs_exporter`, `mysql_exporter`, `smartctl_exporter`, `lvm_exporter`).
+The script probes the OVS, SMART and LVM exporter ports on Hosts returned by `onehost list`. For MySQL it probes the Zone servers and the local Front-end. It adds reachable endpoints to the corresponding scrape jobs in `/etc/one/prometheus/prometheus.yml`. If you manage targets manually, add the exporter endpoint to your scrape configuration and reload or restart Prometheus.
 
 <a id="monitor-alert-existing"></a>
 
-## Using an Existing Prometheus Installation
+## Use an Existing Prometheus Installation
 
-If you already have an existing Prometheus installation, you just need to adapt Steps 4, 5, and 6 as follows:
+If you already run Prometheus, adapt Steps 4 through 6 to use your existing instance.
 
-> - You can use `/usr/share/one/prometheus/patch_datasources.rb` as described in Step 4 to copy the scrape configurations into your current Prometheus configuration file.
-> - You just need to enable and start the `opennebula-exporter` as described in Step 5, but not the Prometheus service.
-> - You will be already running the official node exporter, so in Step 6 only enable the `opennebula-libvirt-exporter`
+- In Step 4, run `/usr/share/one/prometheus/patch_datasources.rb` and copy the generated scrape jobs into your existing Prometheus configuration.
+- In Step 5, enable and start the OpenNebula exporter. Skip the command that starts the packaged Prometheus service.
+- In Step 6, if Node Exporter already runs on your KVM Hosts, enable and start only the OpenNebula libvirt exporter.
 
 <a id="monitor-alert-ha"></a>
 
-## Using Prometheus with OpenNebula in HA
+## Configure Prometheus for High Availability
 
-You can refer to [OpenNebula Front-end HA]({{% relref "../../../product/control_plane_configuration/high_availability/frontend_ha#frontend-ha-setup" %}}) to learn more about HA mode in OpenNebula.
+For details about configuring high availability, see [OpenNebula Front-end HA]({{% relref "product/control_plane_configuration/high_availability/frontend_ha.md#frontend-ha-setup" %}}).
 
-Let’s assume your existing OpenNebula instance consists of three Front-ends and two KVM Hosts:
+The following example uses three Front-ends and two KVM Hosts. To list the Front-ends and Hosts in your deployment, run the following commands.
+
+```shell
+onezone show 0
+```
 
 ```default
-# onezone show 0
 ZONE 0 INFORMATION
 ID                : 0
 NAME              : OpenNebula
@@ -327,14 +364,17 @@ ZONE TEMPLATE
 ENDPOINT="http://localhost:2633/RPC2"
 ```
 
+```shell
+onehost list
+```
+
 ```default
-# onehost list
 ID NAME                CLUSTER  TVM   ALLOCATED_CPU      ALLOCATED_MEM  STAT
 1 kvm-ha-xqhnt-5.test  default    2  20 / 100 (20%)  192M / 1.4G (13%)  on
 0 kvm-ha-xqhnt-4.test  default    1  10 / 100 (10%)   96M / 1.4G (6%)   on
 ```
 
-Executing the `/usr/share/one/prometheus/patch_datasources.rb` script on the “first” (192.168.150.1) Front-end should produce the following Prometheus configuration:
+In this example, running `/usr/share/one/prometheus/patch_datasources.rb` on the Front-end at 192.168.150.1 produces the following configuration.
 
 ```yaml
 ---
@@ -388,7 +428,7 @@ scrape_configs:
       one_host_id: '0'
 ```
 
-You can spot that all Front-ends and all Hosts are included in various scrape jobs. You can also see configuration for alerting:
+The scrape jobs include all three Front-ends and both KVM Hosts. The alerting configuration sends alerts to all three Alertmanager instances.
 
 ```yaml
 alerting:
@@ -400,27 +440,6 @@ alerting:
       - 192.168.150.1:9093
 ```
 
-which points to *all* alertmanager instances that are supposed to be configured in [HA mode](https://prometheus.io/docs/alerting/latest/alertmanager/#high-availability) as well (to deduplicate alert notifications).
+**Important.** On every Front-end, configure, enable, and start `opennebula-prometheus`, `opennebula-alertmanager`, `opennebula-node-exporter`, and `opennebula-exporter`.
 
-{{< alert title="Important" type="info" >}}
-Services `opennebula-prometheus`, `opennebula-alertmanager`, `opennebula-node-exporter` and `opennebula-exporter` should be configured, enabled and started on *all* Front-end machines.{{< /alert >}}
-
-To configure each alertmanager as a cluster peer, you need to override (or modify) the `opennebula-alertmanager` systemd service.
-For example on the “second” Front-end:
-
-```default
-# mkdir -p /etc/systemd/system/opennebula-alertmanager.service.d/
-# cat >/etc/systemd/system/opennebula-alertmanager.service.d/override.conf <<'EOF'
-[Service]
-ExecStart=
-ExecStart=/usr/bin/alertmanager \
-          --config.file=/etc/one/alertmanager/alertmanager.yml \
-          --storage.path=/var/lib/alertmanager/data/ \
-          --cluster.peer=192.168.150.1:9094 \
-          --cluster.peer=192.168.150.3:9094
-EOF
-# systemctl restart opennebula-alertmanager.service
-```
-
-{{< alert title="Note" type="info" >}}
-You can create the `opennebula-alertmanager.service.d/override.conf` file yourself or automatically with `systemctl edit opennebula-alertmanager.service`.{{< /alert >}}
+To configure and verify the cluster that deduplicates notifications, see [Configure Alertmanager for High Availability](../alerts/#monitor-alert-alertmanager-ha).
