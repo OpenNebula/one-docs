@@ -67,3 +67,5 @@ The following issues have been solved in 7.4.3:
 * Fix Automatically determine Boot Disk ID [#8366](https://github.com/OpenNebula/one/issues/8366).
 * Fix LXC container SSH login on rhel8 appliances running on Ubuntu 2404 [#8369](https://github.com/OpenNebula/one/issues/8639).
 * Fix purefa TM mv doesn't check LCM_STATE and fails when the source host is unreachable [#8350](https://github.com/OpenNebula/one/issues/8350).
+* Fix missing IPv4 and IPv6 static routes on Service Virtual Router NICs configured with `FLOATING_ONLY="YES"` [#436](https://github.com/OpenNebula/one-apps/issues/436).
+* Fix IPv6 forwarding failing to start on standalone Service Virtual Routers when `ONEAPP_VNF_ROUTER6_ENABLED="YES"` [#2330](https://github.com/OpenNebula/one/issues/2330).
