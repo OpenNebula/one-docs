@@ -2,7 +2,7 @@
 title: "Creating Custom Applications"
 linkTitle: "Creating Custom Applications"
 date: "2026-10-01"
-description: "Create OneKS application and component definitions for Helm-based applications."
+description:
 categories:
 tags:
 weight: "3"

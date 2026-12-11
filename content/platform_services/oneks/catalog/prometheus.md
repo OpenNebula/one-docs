@@ -2,14 +2,12 @@
 title: "Prometheus"
 linkTitle: "Prometheus"
 date: "2026-10-01"
-description: "Prometheus monitoring and time-series database application distributed with OneKS."
+description:
 categories:
 tags:
 weight: "3"
 type: docs
 ---
-
-## Description and Purpose
 
 The [**Prometheus**](https://prometheus.io/docs/introduction/overview/) application installs the `kube-prometheus-stack` chart to collect Kubernetes metrics and store them as time-series data. Use it to monitor K8s Cluster components and workloads and to provide a metrics source for observability integrations.
 

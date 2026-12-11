@@ -7,6 +7,7 @@ categories:
 tags:
 weight: "3"
 type: docs
+aliases: ["/platform_services/onellm/management/configuration/"]
 ---
 
 This page summarizes the main runtime configuration used by the OneKS service. It covers the settings that define the service behavior and the server configuration options.
