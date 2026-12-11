@@ -49,7 +49,7 @@ Interactive incremental backups do not support the `SNAPSHOT` increment mode.
 
 VM backups can be taken live or while the VM is powered off. The operation comprises three steps:
 
-- *Pre-backup*: Disks (or increments) are prepared for backup. When the VM is running the filesystems of the guest are frozen (see below) and temporal disks are created so the VM can continue its normal operation. Note: backups are taken at the same time for all the VM disks (qcow2/raw images) to guarantee **crash consistent backups**.
+- *Pre-backup*: Disks (or increments) are prepared for backup. When the VM is running, guest filesystems are frozen or the VM is paused according to `FS_FREEZE` (see below) and temporal disks are created so the VM can continue its normal operation. Note: backups are taken at the same time for all the VM disks (qcow2/raw images) to guarantee **crash consistent backups**.
 - *Backup*: The selected backup datastore handles the backup data. Standard backup datastores upload full disk copies or increments to the backup server. Supported backup integrations can use OneBEX to expose the data so an external backup system can pull it from the hypervisor.
 - *Post-backup*: Cleans any temporal file in the hypervisor.
 
@@ -71,13 +71,19 @@ Before making backups you need to configure some aspects of the backup process (
 
 ### Backup Modes
 
-OpenNebula provides three `FS_FREEZE` modes to control how the guest filesystem is handled before taking a backup. Choose the mode that best fits your workload and guest OS capabilities:
+OpenNebula provides four `FS_FREEZE` modes to control how the guest filesystem is handled before taking a backup. Configure the mode with `BACKUP_CONFIG/FS_FREEZE`.
 
-- **NONE**: Do not attempt any filesystem freeze. This is the fastest option and requires no guest-side support, but backups may only be crash-consistent (the same as powering off the VM abruptly). Use when guest-agent support is unavailable or when minimal disruption is required.
+Choose the mode that best fits your workload and guest OS capabilities:
 
-- **AGENT**: Use the guest agent to handle the filesystem inside the guest prior to backup. On Linux this typically uses the qemu guest agent or fsfreeze to freeze filesystems; on Windows the guest agent triggers the Volume Shadow Copy Service (VSS) to create application and filesystem-consistent snapshots (in this case VSS needs to be properly configured). `AGENT` is the recommended option when you need stronger consistency and the guest supports it.
+| `FS_FREEZE` | Behavior | Requirements and consistency |
+|------------|----------|------------------------------|
+| `NONE` (default) | Do not attempt any filesystem freeze. This is the fastest option. | Requires no guest-side support, but backups may only be crash-consistent (the same as powering off the VM abruptly). Use when guest-agent support is unavailable or when minimal disruption is required. |
+| `AGENT` | Use the guest agent to handle the filesystem inside the guest prior to backup. On Linux this uses QEMU Guest Agent to freeze filesystems. On Windows the guest agent triggers the Volume Shadow Copy Service (VSS) to create application and filesystem-consistent snapshots. | Requires a running guest agent with freeze/thaw support. VSS needs to be properly configured on Windows. `AGENT` is the recommended option when you need stronger consistency and the guest supports it. |
+| `SUSPEND` | Suspend (pause) the VM at the hypervisor level for the brief period of the backup pre-step. | Does not rely on guest tools, but pauses all guest activity and may impact running services. Pausing does not flush guest filesystem or application buffers. |
+| `AGENT_TRY` | Use the guest agent when freeze/thaw support is available. Otherwise pause and resume the VM as with `SUSPEND`. | Useful for mixed guests with and without agent support. The fallback pauses all guest activity and provides the same consistency as `SUSPEND`. |
 
-- **SUSPEND**: Suspend (pause) the VM at the hypervisor level for the brief period of the backup pre-step. This guarantees a consistent on-disk state without relying on guest tools, but it pauses all guest activity and may impact running services.
+{{< alert title="QEMU Guest Agent" type="info" >}}
+For `AGENT` and `AGENT_TRY`, [enable the QEMU Guest Agent channel]({{% relref "product/operation_references/hypervisor_configuration/kvm_driver.md#enabling-qemu-guest-agent" %}}) with `FEATURES = [ GUEST_AGENT = "YES" ]`, and install and start the agent inside the guest. `AGENT_TRY` checks that the agent advertises both freeze and thaw commands before choosing the method. Powered-off backups do not need guest freezing.{{< /alert >}}
 
 ### Virtual Machine Templates
 
@@ -212,12 +218,12 @@ The disk ID must be present in the backup image metadata. You can check the back
 | Attribute               | Description                                                                                                      |
 |-------------------------|------------------------------------------------------------------------------------------------------------------|
 | `BACKUP_VOLATILE`       | Perform backup of the volatile disks of the VM (default: `NO`)                                                   |
-| `FS_FREEZE`             | Operation to freeze guest FS: `NONE` do nothing (default), `AGENT` use guest agent, `SUSPEND` suspend the domain |
+| `FS_FREEZE`             | Guest handling mode: `NONE` (default), `AGENT`, `SUSPEND`, or `AGENT_TRY`. See [Backup Modes](#backup-modes)     |
 | `KEEP_LAST`             | Only keep the last N backups (full backups or increments) for the VM (default: none)                             |
 | `MODE`                  | Backup type `FULL` (default) or `INCREMENT`                                                                      |
 | `INCREMENT_MODE`        | Incremental backup type `CBT` (default) or `SNAPSHOT`                                                            |
-| `DISK_IDS`              | Comma-separated list of disk IDs to back up. Empty or missing means all eligible disks                            |
-| `INTERACTIVE`           | Enable the OneBEX interactive workflow for supported backup integrations (default: `NO`)                          |
+| `DISK_IDS`              | Comma-separated list of disk IDs to back up. Empty or missing means all eligible disks                           |
+| `INTERACTIVE`           | Enable the OneBEX interactive workflow for supported backup integrations (default: `NO`)                         |
 | `INCREMENTAL_BACKUP_ID` | For `INCREMENT` points to the backup image where increment chain is stored (read-only)                           |
 | `LAST_INCREMENT_ID`     | For `INCREMENT` the ID of the last incremental backup taken (read-only)                                          |
 | `LAST_BRIDGE`           | Hostname of the bridge host used to export the backup to the backup datastore                                    |
