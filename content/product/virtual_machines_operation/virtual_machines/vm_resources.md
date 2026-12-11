@@ -566,6 +566,13 @@ onevm migrate --live <VM_ID> <HOST_ID> <TARGET_DATASTORE_ID>
 
 Live datastore migration uses `virsh blockcopy` on the same Host. OpenNebula copies read-only disks in raw format, such as CD-ROM images, then uses libvirt's `change-media` command to update their paths.
 
+For `TM_MAD=lvm`, changing the System Datastore moves the VM directory and
+auxiliary files, not the Logical Volumes. Image-backed and volatile disks
+stay on their original devices. A VM deployed with older LVM drivers may
+need to be powered off and resumed with updated drivers before it can
+migrate live; rebooting the guest is not sufficient. To move the disk data
+itself, use [LVM Image Datastore migration]({{% relref "product/cluster_configuration/lvm/lvm.md#vm-disk-migration-between-image-datastores" %}}).
+
 Live datastore migration has the following limitations:
 
 * You cannot change both the Host and the System Datastore simultaneously. Perform these operations separately.

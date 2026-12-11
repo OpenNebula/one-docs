@@ -37,7 +37,7 @@ Storage in OpenNebula is designed around the concept of datastores. A datastore 
 | [Local storage]({{% relref "local_ds" %}})                    | Images stored in Front-end* and transferred to hosts via<br/>SSH on instantiation.                     | no     | raw/qcow2                      | yes            | yes          | poweroff/live     | no              | KVM/LXC | EE/CE        |
 | [NFS/NAS]({{% relref "nas_ds" %}})                            | Images stored in a NFS share, activated directly.                                                      | yes    | raw/qcow2                      | yes            | yes          | poweroff/live     | yes             | KVM/LXC | EE/CE        |
 | [Ceph]({{% relref "ceph_ds" %}})                              | Images stored in a Ceph pool, activated directly.                                                      | yes    | raw (RBD)                      | yes            | no           | no                | yes             | KVM/LXC | EE/CE        |
-| [SAN - LVM]({{% relref "../lvm/lvm" %}})                      | Images stored as LVs in a SAN, activated directly.                                                     | yes    | raw (LV)                       | yes            | no           | no                | yes             | KVM     | EE/CE  |
+| [SAN - LVM]({{% relref "../lvm/lvm" %}})                      | Images stored as LVs in a SAN, activated directly.                                                     | yes    | raw (LV)                       | yes            | no           | System DS: [yes]({{% relref "../lvm/lvm.md#system-datastore-migration" %}})<br/>Image DS: [yes]({{% relref "../lvm/lvm.md#vm-disk-migration-between-image-datastores" %}}) | yes | KVM | EE/CE |
 | [SAN - LVM<br/>(File Mode)]({{% relref "../lvm/filemode" %}}) | Images stored in frontend\*, transferred to hosts via SSH,<br/>and copied to the SAN on instantiation. | yes    | raw (LV)<br/>Images: raw/qcow2 | yes**          | no           | no                | yes             | KVM     | EE/CE        |
 | [SAN - NetApp]({{% relref "../san_storage/netapp" %}})        | Images stored in a NetApp cabin, activated directly.                                                   | yes    | raw (LUN)                      | yes            | no           | no                | yes             | KVM     | **EE only**  |
 | [SAN - Everpure]({{% relref "../san_storage/everpure" %}})        | Images stored in a Pure FlashArray, activated directly.                                                   | yes    | raw (LUN)                      | yes            | no           | no                | yes             | KVM     | **EE only**  |
@@ -50,6 +50,10 @@ Storage in OpenNebula is designed around the concept of datastores. A datastore 
 <sup>\*\*\*</sup> Images stored on the frontend just contain metadata. The filesystems to mount should be present and available on the hosts.
 
 For details on performing **datastore migrations**, refer to [Migrating VM Storage Between Datastores]({{% relref "product/virtual_machines_operation/virtual_machines/vm_resources.md#virtual-machine-datastore-migration" %}}).
+
+For SAN - LVM, changing the System Datastore moves the VM directory and
+auxiliary files, not the Logical Volumes. To move the disks to another volume
+group, migrate to another Image Datastore.
 
 ### Other storage options
 
