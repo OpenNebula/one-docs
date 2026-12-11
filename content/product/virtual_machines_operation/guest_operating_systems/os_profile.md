@@ -452,6 +452,6 @@ NICs are configured under `Network→NIC` and PCI devices under `Network→PCI`{
 | →→ MODE             | string | Backup mode                      | “FULL”, “INCREMENT”        |
 | →→ INCREMENT_MODE   | string | Incremental backup method        | “CBT”, “SNAPSHOT”          |
 | →→ BACKUP_VOLATILE  | string | Include volatile disks in backup | “Yes”, “No”                |
-| →→ FS_FREEZE        | string | Filesystem freeze method         | “NONE”, “AGENT”, “SUSPEND” |
+| →→ FS_FREEZE        | string | Filesystem freeze method         | “NONE”, “AGENT”, “SUSPEND”, “AGENT_TRY” |
 | →→ KEEP_LAST        | number | Number of backups to keep        | Any positive integer       |
 | →→ DISK_IDS         | string | Disk IDs to back up              | Comma-separated disk IDs   |

@@ -59,6 +59,8 @@ INCREMENT_MODE = "SNAPSHOT"
 | `RESET`                                                                            | Create a new backup image. Only for incremental backup |
 | [Attributes for Single Backup operations]({{% relref "operations#vm-backups-config-attributes" %}}) |                                                        |
 
+Set `FS_FREEZE` directly in the Backup Job template to choose `NONE` (default), `AGENT`, `SUSPEND`, or `AGENT_TRY` for its VMs. `AGENT_TRY` uses guest-agent freeze/thaw support when available and otherwise pauses the VM. See [Backup Modes]({{% relref "operations#backup-modes" %}}) for requirements and avialable modes.
+
 You can use `DISK_IDS` to configure the Backup Job to back up only selected disks for each VM. The same disk IDs are applied to every VM included in the Backup Job, so each selected disk ID must be eligible for backup in every VM. For more information, see [Selecting Disks for Backup]({{% relref "operations#vm-backups-selected-disks" %}}).
 
 ### Priority Setting
