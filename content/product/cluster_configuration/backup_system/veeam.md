@@ -139,6 +139,23 @@ Create and configure the Veeam backup datastore in OpenNebula. This datastore us
 
 The datastore template must include `VEEAM_DS="YES"` so the oVirtAPI Server can identify the datastore used by the Veeam integration, and also `DS_MAD="interactive"` so OpenNebula can handle the OneBEX workflow.
 
+Before creating the datastore, verify that `interactive` is enabled in the `DATASTORE_MAD` driver list under the `-d` option in `/etc/one/oned.conf`. Preserve the other configured drivers when editing this list. The corresponding configuration entry must also be present:
+
+```default
+DS_MAD_CONF = [
+    NAME = "interactive",
+    REQUIRED_ATTRS = "",
+    PERSISTENT_ONLY = "NO",
+    DATASTORE_CAPACITY_CHECK = "NO"
+]
+```
+
+The stock OpenNebula configuration includes both settings. Configurations retained from older releases or modified locally may need updating. If you change `/etc/one/oned.conf`, restart OpenNebula for the changes to take effect:
+
+```shell
+systemctl restart opennebula
+```
+
 The following example template creates a Veeam backup datastore:
 
 ```shell
