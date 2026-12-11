@@ -95,7 +95,7 @@ Check the selected source's configuration, model reference, and access requireme
 
 See [Model Sources]({{% relref "platform_services/onellm/references/model_sources.md" %}}) for source-specific settings and requirements.
 
-### The Kubernetes Cluster does not appear in the Model Deployment creation list
+### The Kubernetes Cluster Does not Appear in the Model Deployment Creation List
 
 Verify that the user can access the Cluster and that it meets these requirements:
 
@@ -105,7 +105,7 @@ Verify that the user can access the Cluster and that it meets these requirements
 
 OneLLM checks these conditions during preview and creation. For more details, see [Basic Configuration section]({{% relref "platform_services/onellm/getting_started/basic_configuration.md" %}}).
 
-### The deployment stays in `DEPLOYING` or enters `DEPLOYING_FAILURE`
+### The Deployment Stays in `DEPLOYING` or Enters `DEPLOYING_FAILURE`
 
 If the deployment remains in `DEPLOYING` or enters `DEPLOYING_FAILURE`, retrieve the Cluster's [kubeconfig]({{% relref "platform_services/oneks/getting_started/quick_start.md#retrieve-the-kubeconfig" %}}) and inspect the resources created by the orchestrator. Use the saved **Manifest** to identify their kinds, names, and namespaces. See [Deployment Orchestrators]({{% relref "platform_services/onellm/references/deployment_orchestrators.md" %}}) and [Deployment Engines]({{% relref "platform_services/onellm/references/deployment_engines.md" %}}) for component-specific requirements.
 
@@ -115,7 +115,7 @@ kubectl get pods --all-namespaces -o wide
 kubectl get events --all-namespaces --sort-by=.metadata.creationTimestamp
 ```
 
-| Symptom | What to check |
+| **Symptom** | **What to check** |
 | --- | --- |
 | A Pod stays `Pending` | Inspect its scheduling events. Check whether a matching worker has enough CPU, memory, GPUs, and storage. |
 | A GPU workload fails to start | Check that the worker VM has the GPU, Kubernetes advertises the required GPU resource, and the drivers and runtime meet the selected engine's requirements. |
@@ -125,6 +125,6 @@ kubectl get events --all-namespaces --sort-by=.metadata.creationTimestamp
 | The inference container restarts | Identify the inference container in the workload and inspect its logs for model-loading errors, memory exhaustion, or invalid engine settings. Check compatibility with the selected engine. Use `kubectl logs --previous` for the previous container instance. |
 | The serving resource is ready but OneLLM still shows `DEPLOYING` | Check that the Cluster monitor can reach the OneKS service. If you customized the manifest, verify the serving resource name, namespace, and monitoring metadata. |
 
-### The inference URL is unreachable
+### The Inference URL is Unreachable
 
 Test the URL shown in the deployment details **from the network where the application runs**. `RUNNING` reflects readiness reported by the Cluster monitor. Inspect the endpoint and any Service, gateway, or routing resources used by the selected orchestrator. Check DNS, firewall rules, and any authentication requirements configured for the endpoint.

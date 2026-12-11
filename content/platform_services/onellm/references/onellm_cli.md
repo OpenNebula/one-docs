@@ -33,23 +33,23 @@ Run `onellm help` for available commands and `onellm <command> --help` for comma
 
 * `onellm list models`: List registered Models.
 * `onellm list deployments`: List Model Deployments.
-* `onellm show model <model_id>`: Show detailed Model information.
-* `onellm show deployment <deployment_id>`: Show detailed Model Deployment information.
-* `onellm show deployment <deployment_id> --manifest`: Show the saved Kubernetes manifest.
+* `onellm show model <MODEL_ID>`: Show detailed Model information.
+* `onellm show deployment <DEPLOYMENT_ID>`: Show detailed Model Deployment information.
+* `onellm show deployment <DEPLOYMENT_ID> --manifest`: Show the saved Kubernetes manifest.
 * `onellm create model`: Register a Model.
 * `onellm create deployment`: Create a Model Deployment.
-* `onellm update model <model_id>`: Update Model metadata.
-* `onellm update deployment <deployment_id>`: Update Model Deployment metadata.
-* `onellm recover deployment <deployment_id>`: Retry a failed deployment or deletion operation.
-* `onellm delete model <model_id>`: Delete a Model registration.
-* `onellm delete deployment <deployment_id>`: Delete a Model Deployment.
-* `onellm logs deployment <deployment_id>`: Show Model Deployment lifecycle logs.
-* `onellm chgrp model <model_id> <group_id>`: Change Model group ownership.
-* `onellm chown model <model_id> <user_id>`: Change Model owner.
-* `onellm chmod model <model_id> <octet>`: Change Model permissions.
-* `onellm chgrp deployment <deployment_id> <group_id>`: Change Model Deployment group ownership.
-* `onellm chown deployment <deployment_id> <user_id>`: Change Model Deployment owner.
-* `onellm chmod deployment <deployment_id> <octet>`: Change Model Deployment permissions.
+* `onellm update model <MODEL_ID>`: Update Model metadata.
+* `onellm update deployment <DEPLOYMENT_ID>`: Update Model Deployment metadata.
+* `onellm recover deployment <DEPLOYMENT_ID>`: Retry a failed deployment or deletion operation.
+* `onellm delete model <MODEL_ID>`: Delete a Model registration.
+* `onellm delete deployment <DEPLOYMENT_ID>`: Delete a Model Deployment.
+* `onellm logs deployment <DEPLOYMENT_ID>`: Show Model Deployment lifecycle logs.
+* `onellm chgrp model <MODEL_ID> <GROUP_ID>`: Change Model group ownership.
+* `onellm chown model <MODEL_ID> <USER_ID>`: Change Model owner.
+* `onellm chmod model <MODEL_ID> <octet>`: Change Model permissions.
+* `onellm chgrp deployment <DEPLOYMENT_ID> <GROUP_ID>`: Change Model Deployment group ownership.
+* `onellm chown deployment <DEPLOYMENT_ID> <USER_ID>`: Change Model Deployment owner.
+* `onellm chmod deployment <DEPLOYMENT_ID> <octet>`: Change Model Deployment permissions.
 
 ## Common Examples
 

@@ -18,12 +18,12 @@ If you have not used OneLLM before, start with [Basic Configuration]({{% relref 
 
 After completing the introductory documentation, refer to the following guides and references for more details:
 
-* [Service Architecture]({{% relref "platform_services/onellm/references/architecture.md" %}}).
-* [Models Management]({{% relref "platform_services/onellm/management/models_management.md" %}}).
-* [Model Deployments Management]({{% relref "platform_services/onellm/management/model_deployments_management.md" %}}).
-* [Monitoring and Troubleshooting]({{% relref "platform_services/onellm/management/monitoring_and_troubleshooting.md" %}}).
-* [Configuration]({{% relref "platform_services/oneks/management/configuration.md" %}}) and [Customizing Deployments]({{% relref "platform_services/onellm/management/customizing_model_deployments.md" %}}).
-* [OneLLM CLI]({{% relref "platform_services/onellm/references/onellm_cli.md" %}}) and [OneLLM REST API]({{% relref "platform_services/onellm/references/onellm_api.md" %}}).
+* [Service Architecture]({{% relref "platform_services/onellm/references/architecture.md" %}})
+* [Models Management]({{% relref "platform_services/onellm/management/models_management.md" %}})
+* [Model Deployments Management]({{% relref "platform_services/onellm/management/model_deployments_management.md" %}})
+* [Monitoring and Troubleshooting]({{% relref "platform_services/onellm/management/monitoring_and_troubleshooting.md" %}})
+* [Configuration]({{% relref "platform_services/oneks/management/configuration.md" %}}) and [Customizing Deployments]({{% relref "platform_services/onellm/management/customizing_model_deployments.md" %}})
+* [OneLLM CLI]({{% relref "platform_services/onellm/references/onellm_cli.md" %}}) and [OneLLM REST API]({{% relref "platform_services/onellm/references/onellm_api.md" %}})
 
 ## Models and Model Deployments
 
