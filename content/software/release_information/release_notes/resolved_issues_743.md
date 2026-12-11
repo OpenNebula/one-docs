@@ -12,6 +12,7 @@ A complete list of solved issues for 7.4.3 are listed in the [project developmen
 
 The following new features have been backported to 7.4.3:
 
+* Support [parallel writes to the same image during interactive restores]({{% relref "product/integration_references/infrastructure_drivers_development/interactive_backup#parallel-restore-writes" %}}), allowing backup integrations such as Veeam to upload multiple disk ranges concurrently.
 * Add PuLP 4 support to [OneDRS]({{% relref "product/cloud_system_administration/scheduler/drs#solver-configuration" %}}), allowing its optimizer to use the newer library version. OneDRS supports PuLP 3.3.2 and 4.x; PuLP 3.3.1 and earlier are no longer supported.
 * Add guest operating system and network interface reporting to the oVirt API using [QEMU Guest Agent monitoring]({{% relref "/product/operation_references/hypervisor_configuration/kvm_driver#qemu-guest-agent-monitoring" %}}). Veeam can discover guest operating system details and associate guest IP addresses with the corresponding VM NICs.
 * Add [Ceph VM disk provisioning options]({{% relref "/product/cluster_configuration/storage_system/ceph_ds#tune-vm-disk-provisioning" %}}) to create independent copies of non-persistent RBD format 2 disks and configure concurrent RBD management operations. Administrators can tune disk provisioning for their storage setup using the `CEPH_FULL_COPY` and `CEPH_RBD_CONCURRENT_MANAGEMENT_OPS` VM template attributes.
@@ -68,3 +69,5 @@ The following issues have been solved in 7.4.3:
 * Fix Automatically determine Boot Disk ID [#8366](https://github.com/OpenNebula/one/issues/8366).
 * Fix LXC container SSH login on rhel8 appliances running on Ubuntu 2404 [#8369](https://github.com/OpenNebula/one/issues/8639).
 * Fix purefa TM mv doesn't check LCM_STATE and fails when the source host is unreachable [#8350](https://github.com/OpenNebula/one/issues/8350).
+* Fix memory exhaustion during large interactive restores image uploads that could cause OOM [#8334](https://github.com/OpenNebula/one/issues/8334).
+* Fix temporary image files remaining on the Front-end after failed interactive restores [#8322](https://github.com/OpenNebula/one/issues/8322).
