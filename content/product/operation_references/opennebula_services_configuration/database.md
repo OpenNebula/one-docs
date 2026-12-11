@@ -406,7 +406,7 @@ Follow these steps to reset the password:
     systemctl stop opennebula
     ```
 
-2. Update `/var/lib/one/.one/one_auth` (or relevant location if different from default) with the new password before running this command — that file is the source of truth for the sync. 
+2. Update `/var/lib/one/.one/one_auth` (or the relevant location if different from default) with the new password before running this command — this file is the source of truth for the sync. 
 
     For example, the original password:
 
@@ -414,7 +414,7 @@ Follow these steps to reset the password:
     oneadmin:OldPass123!
     ```
 
-    Change the password if needed or just note it. Example new password:
+    Change the password if needed or just note it. For example, enter a new password:
 
     ```
     oneadmin:NewPass123!
