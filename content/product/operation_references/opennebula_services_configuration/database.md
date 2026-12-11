@@ -391,41 +391,41 @@ This command migrates from an SQLite database to a MySQL database. Follow the st
 
 ### onedb passwd
 
-This command allows to update the oneuser password directly in the database in case of lost credentials and inoperable `oned` daemon that normally facilitates user management. The procedure requires OpenNebula to be stopped.
+This command enables reset of the oneuser password directly in the database in case of lost credentials and inoperable `oned` daemon that normally facilitates user management. The procedure requires OpenNebula to be stopped.
 
 {{< alert title="Warning" type="warning" >}}
-This is an emergency recovery tool, not a replacement for `oneuser passwd`!
+This should only be used as an emergency recovery tool, not as a replacement for `oneuser passwd`!
 {{< /alert >}} 
 
-Follow the steps:
+Follow these steps to reset the password:
+
 1. Ensure the OpenNebula service is stopped. If not, stop it:
 
-```
-systemctl status opennebula
-systemctl stop opennebula
-```
+    ```
+    systemctl status opennebula
+    systemctl stop opennebula
+    ```
 
 2. Update `/var/lib/one/.one/one_auth` (or relevant location if different from default) with the new password before running this command — that file is the source of truth for the sync. 
 
-Example, old content:
+    For example, the original password:
 
-```
-oneadmin:OldPass123!
-```
+    ```
+    oneadmin:OldPass123!
+    ```
 
-Change the password if needed or just note it:
+    Change the password if needed or just note it. Example new password:
 
-Example, new content:
-```
-oneadmin:NewPass123!
-```
+    ```
+    oneadmin:NewPass123!
+    ```
 
 3. Run `onedb passwd` 
 
 4. Start OpenNebula:
 
-```
-systemctl start opennebula
-```
+    ```
+    systemctl start opennebula
+    ```
 
-The new password is in effect. You can log in to the UI now.
+The new password is now in effect. You can proceed to log into the UI.
