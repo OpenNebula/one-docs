@@ -23,6 +23,7 @@ The following new features have been backported to 7.4.3:
 * Add [`--dry-run` support for OneSwap Shift migrations]({{% relref "software/migration_from_vmware/oneswap.md#checking-a-batch-with-dry-run" %}}). It checks OpenNebula, vCenter, the Shift sites, VM discovery, the ONTAP export and `--shift-mount`, and shows the blueprint it would create.
 * Add the OneSwap [`--shift-cleanup`]({{% relref "software/migration_from_vmware/oneswap.md#converting-a-vm-again" %}}) option to delete the Shift blueprint, its resource groups and the leftover converted disks after a successful import, so the same VMs can be converted again. The new [`shift_reset.rb` and `shift_logs.rb` scripts]({{% relref "software/migration_from_vmware/oneswap.md#shift-scripts" %}}) empty a Shift appliance and download its logs for troubleshooting.
 * Add the OneSwap [`--shift-verify-cert`]({{% relref "software/migration_from_vmware/oneswap.md#shift-options" %}}) option to verify the Shift appliance's TLS certificate against the system trust store, and `--shift-strict-morph` to fail a VM whose OS morph fails instead of importing it unmorphed with a warning.
+* Add supported distros autocontextualization for Linuxcontainers marketplace.
 
 ## Resolved Issues
 
