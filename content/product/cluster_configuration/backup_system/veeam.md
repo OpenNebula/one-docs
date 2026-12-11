@@ -200,6 +200,8 @@ systemctl enable --now opennebula-ovirtapi
 
 After changing `/etc/one/ovirtapi-server.yml` or `/etc/one/ovirtapi-puma.rb`, restart the service with `systemctl restart opennebula-ovirtapi`.
 
+<a id="upgrading-ovirtapi"></a>
+
 {{< alert title="Upgrading from 7.4.1 or earlier" type="warning" >}}
 Up to OpenNebula 7.4.1, oVirtAPI ran inside Apache with Passenger. Starting with 7.4.2 it runs as the dedicated `opennebula-ovirtapi` service and no longer needs Apache or the Passenger packages.
 

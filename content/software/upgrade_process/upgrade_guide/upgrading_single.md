@@ -66,11 +66,13 @@ In order to be able to retrieve the packages for the latest version, you need to
 {{< alert title="Important" type="info" >}}
 When prompted by the package manager, select the option to keep your current (modified) configuration files. The upgrade of these files will be handled in the next step.{{< /alert >}}
 
+Upgrade all installed OpenNebula components. Include the oVirtAPI package for Veeam (`opennebula-ovirtapi`) if it is installed on your Front-end. Adjust the command for your distribution to match the packages you have installed.
+
 Ubuntu/Debian
 
 ```bash
 apt-get update
-apt-get install --only-upgrade opennebula opennebula-gate opennebula-flow opennebula-fireedge opennebula-migration python3-pyone
+apt-get install --only-upgrade opennebula opennebula-gate opennebula-flow opennebula-fireedge opennebula-ovirtapi opennebula-migration python3-pyone
 ```
 
 RHEL
@@ -85,18 +87,22 @@ dnf -y module enable ruby:3.3
 Without the `ruby:3.3` module stream enabled, the upgrade fails on unresolved dependencies with a message similar to `package ruby-libs-3.3... is filtered out by modular filtering`. No package is changed in that case: enable the stream and run the upgrade again. Do not use the `--nobest` or `--skip-broken` options suggested by the package manager, the OpenNebula packages would only be skipped and left in the old version.{{< /alert >}}
 
 ```bash
-yum upgrade opennebula opennebula-gate opennebula-flow opennebula-fireedge opennebula-form opennebula-guacd opennebula-migration python3-pyone
+yum upgrade opennebula opennebula-gate opennebula-flow opennebula-fireedge opennebula-form opennebula-ovirtapi opennebula-guacd opennebula-migration python3-pyone
 ```
 
 SLES/openSUSE
 
 ```bash
 zypper refresh
-zypper update opennebula opennebula-gate opennebula-flow opennebula-fireedge opennebula-form opennebula-guacd opennebula-migration python313-pyone
+zypper update opennebula opennebula-gate opennebula-flow opennebula-fireedge opennebula-form opennebula-ovirtapi opennebula-guacd opennebula-migration python313-pyone
 ```
 
 {{< alert title="Note" type="info" >}}
 On SLES/openSUSE the Python bindings package is named after the Python version of the distribution, `python313-pyone`. {{< /alert >}}
+
+If oVirtAPI runs on a separate server, update the [OpenNebula Enterprise Edition package repository]({{% relref "software/installation_process/frontend_installation/opennebula_repository_configuration_ee.md" %}}) on that server and upgrade `opennebula-ovirtapi` there.
+
+When upgrading oVirtAPI from 7.4.1 or earlier, follow the [oVirtAPI service migration instructions]({{% relref "product/cluster_configuration/backup_system/veeam.md#upgrading-ovirtapi" %}}) after the OpenNebula services are running.
 
 ### Step 7. Update Configuration Files
 
