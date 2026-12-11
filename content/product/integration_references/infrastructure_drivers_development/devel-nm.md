@@ -24,8 +24,9 @@ To enable a new network manager driver, the first requirement is to make a new d
 - **vnet_create**: Virtual Network is being added to OpenNebula, do driver initialization.
 - **vnet_delete**: Virtual Network is being removed from OpenNebula, do a clean-up.
 
-{{< alert title="Warning" type="warning" >}}
-The above three files **must exist**. If no action is required in them a simple `exit 0` will be enough.{{< /alert >}} 
+{{< alert title="Warning" color="warning" >}}
+The above files **must exist**. If no action is required in them a simple `exit 0` will be enough.
+{{< /alert >}}
 
 {{< alert title="Warning" type="warning" >}}
 Remember that any change in the `/var/lib/one/remotes` directory won’t be effective in the Hosts until you execute, as `oneadmin`: `onehost sync -f`{{< /alert >}} 
@@ -100,10 +101,10 @@ The `clean` action doesn’t require **deploy-id**
 
 The code can be enhanced and modified by changing the following files in the Front-end:
 
-* /var/lib/one/remotes/vnm/802.1Q/post
-* /var/lib/one/remotes/vnm/802.1Q/vlan_tag_driver.rb
-* /var/lib/one/remotes/vnm/802.1Q/clean
-* /var/lib/one/remotes/vnm/802.1Q/pre
+* `/var/lib/one/remotes/vnm/802.1Q/post`
+* `/var/lib/one/remotes/vnm/802.1Q/vlan_tag_driver.rb`
+* `/var/lib/one/remotes/vnm/802.1Q/clean`
+* `/var/lib/one/remotes/vnm/802.1Q/pre`
 
 ### Driver Actions
 
@@ -139,10 +140,11 @@ The code can be enhanced and modified by changing the following files in the Fro
 ## The Open vSwitch Driver
 
 The code can be enhanced and modified by changing the following files in the Front-end:
-\* /var/lib/one/remotes/vnm/ovswitch/OpenvSwitch.rb
-\* /var/lib/one/remotes/vnm/ovswitch/post
-\* /var/lib/one/remotes/vnm/ovswitch/clean
-\* /var/lib/one/remotes/vnm/ovswitch/pre
+
+* /var/lib/one/remotes/vnm/ovswitch/OpenvSwitch.rb
+* /var/lib/one/remotes/vnm/ovswitch/post
+* /var/lib/one/remotes/vnm/ovswitch/clean
+* /var/lib/one/remotes/vnm/ovswitch/pre
 
 ### Driver Actions
 

@@ -61,7 +61,7 @@ To create a new SAN/LVM System Datastore, set the following template parameters:
 | `TYPE`        | `SYSTEM_DS`                                                  |
 | `TM_MAD`      | `lvm`                                                        |
 | `DISK_TYPE`   | `BLOCK` (used for volatile disks)                            |
-| `BRIDGE_LIST` | Front-end will use hosts in the list to proxy SAN operations |
+| `BRIDGE_LIST` | Bridge Hosts for monitoring the System Datastore filesystem. |
 
 For example:
 
@@ -87,7 +87,7 @@ To create a new LVM Image Datastore, set following template parameters:
 | `DS_MAD`          | `lvm`                                                                                                       |
 | `TM_MAD`          | `lvm`                                                                                                       |
 | `DISK_TYPE`       | `BLOCK`                                                                                                     |
-| `BRIDGE_LIST`     | Front-end will use hosts in the list to proxy SAN operations                                                |
+| `BRIDGE_LIST`     | Bridge Hosts for image operations and VG monitoring.                                                        |
 | `LVM_THIN_ENABLE` | (default: `NO`) `YES` to enable [LVM Thin]({{% relref "#lvm-thin" %}}) functionality (RECOMMENDED).         |
 
 The example below illustrates the creation of an LVM Image Datastore:
