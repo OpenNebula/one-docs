@@ -67,3 +67,4 @@ The following issues have been solved in 7.4.3:
 * Fix Automatically determine Boot Disk ID [#8366](https://github.com/OpenNebula/one/issues/8366).
 * Fix LXC container SSH login on rhel8 appliances running on Ubuntu 2404 [#8369](https://github.com/OpenNebula/one/issues/8639).
 * Fix purefa TM mv doesn't check LCM_STATE and fails when the source host is unreachable [#8350](https://github.com/OpenNebula/one/issues/8350).
+* Fix silent failures when deleting system snapshots of powered-off VMs [#8340](https://github.com/OpenNebula/one/issues/8340).
