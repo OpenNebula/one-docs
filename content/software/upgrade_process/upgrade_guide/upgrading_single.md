@@ -48,6 +48,8 @@ systemctl is-active opennebula opennebula-flow.service opennebula-gate.service o
 
 Then [back up the configuration files and database](#step-4-back-up-opennebula-configuration) before replacing the packages.
 
+<a id="maintenance-package-configuration"></a>
+
 ### Upgrade Packages and Configuration
 
 Before upgrading the packages, use `onecfg status` to check that configuration migrations for your currently installed version have been completed. Resolve any pending migrations using the [Configuration Management guide]({{% relref "../configuration_management_ee/usage#cfg-usage" %}}).
@@ -130,30 +132,34 @@ In order to be able to retrieve the packages for the latest version, you need to
 {{< alert title="Important" type="info" >}}
 When prompted by the package manager, select the option to keep your current (modified) configuration files. The upgrade of these files will be handled in the next step.{{< /alert >}}
 
-Upgrade all installed OpenNebula components. The examples below include OneForm (`opennebula-form`) and OneKS (`opennebula-ks`); omit packages that are not installed and add any other OpenNebula component packages installed on your Front-end.
+Upgrade all installed OpenNebula components. The examples include OneForm (`opennebula-form`), OneKS (`opennebula-ks`), and the oVirtAPI module for Veeam (`opennebula-ovirtapi`). Use the command for your distribution and include only the OpenNebula packages installed on your Front-end.
 
 Ubuntu/Debian
 
 ```bash
 apt-get update
-apt-get install --only-upgrade opennebula opennebula-gate opennebula-flow opennebula-fireedge opennebula-form opennebula-ks opennebula-migration python3-pyone
+apt-get install --only-upgrade opennebula opennebula-gate opennebula-flow opennebula-fireedge opennebula-form opennebula-ks opennebula-ovirtapi opennebula-migration python3-pyone
 ```
 
 RHEL
 
 ```bash
-yum upgrade opennebula opennebula-gate opennebula-flow opennebula-fireedge opennebula-form opennebula-ks opennebula-guacd opennebula-migration python3-pyone
+yum upgrade opennebula opennebula-gate opennebula-flow opennebula-fireedge opennebula-form opennebula-ks opennebula-ovirtapi opennebula-guacd opennebula-migration python3-pyone
 ```
 
 SLES/openSUSE
 
 ```bash
 zypper refresh
-zypper update opennebula opennebula-gate opennebula-flow opennebula-fireedge opennebula-form opennebula-ks opennebula-guacd opennebula-migration python313-pyone
+zypper update opennebula opennebula-gate opennebula-flow opennebula-fireedge opennebula-form opennebula-ks opennebula-ovirtapi opennebula-guacd opennebula-migration python313-pyone
 ```
 
 {{< alert title="Note" type="info" >}}
 On SLES/openSUSE the Python bindings package is named after the Python version of the distribution, `python313-pyone`. {{< /alert >}}
+
+If oVirtAPI runs on a separate server, update the [OpenNebula Enterprise Edition package repository]({{% relref "software/installation_process/frontend_installation/opennebula_repository_configuration_ee.md" %}}) on that server and upgrade `opennebula-ovirtapi` there.
+
+When upgrading oVirtAPI from 7.4.1 or earlier to 7.4.2, follow the [oVirtAPI service migration instructions]({{% relref "product/cluster_configuration/backup_system/veeam.md#upgrading-ovirtapi" %}}) after the OpenNebula services are running.
 
 ### Step 7. Update Configuration Files
 
