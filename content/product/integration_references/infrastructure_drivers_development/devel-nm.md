@@ -101,10 +101,10 @@ The `clean` action doesn’t require **deploy-id**
 
 The code can be enhanced and modified by changing the following files in the Front-end:
 
-* /var/lib/one/remotes/vnm/802.1Q/post
-* /var/lib/one/remotes/vnm/802.1Q/vlan_tag_driver.rb
-* /var/lib/one/remotes/vnm/802.1Q/clean
-* /var/lib/one/remotes/vnm/802.1Q/pre
+* `/var/lib/one/remotes/vnm/802.1Q/post`
+* `/var/lib/one/remotes/vnm/802.1Q/vlan_tag_driver.rb`
+* `/var/lib/one/remotes/vnm/802.1Q/clean`
+* `/var/lib/one/remotes/vnm/802.1Q/pre`
 
 ### Driver Actions
 
