@@ -10,21 +10,25 @@ weight: "1"
 
 <a id="whats-new"></a>
 
-The OpenNebula team is delighted to announce the release of **OpenNebula 7.6**! This release introduces OneLLM, which brings powerful AI inference managment tools into OpenNebula. Administrators can define reusable GPU hardware profiles and curate access-controlled model catalogs, while tenants can select a model and deploy an inference endpoint with an OpenAI-compatible API.
+The OpenNebula team is delighted to announce the release of **OpenNebula 7.6**! This release introduces OneLLM, bringing powerful AI inference management tools to OpenNebula. OneLLM streamlines the deployment and management of LLMs for high-performance inference, administrators can define reusable GPU hardware profiles and curate access-controlled model catalogs, while tenants can select a model and deploy an inference endpoint with an OpenAI-compatible API.
 
-OpenNebula 7.6 introduces new Sunstone workflows, expanded NVIDIA GPU VM profiles, finer Ceph provisioning controls, and configurable OneBEX read concurrency. It also improves authentication, storage operations, and backup integration.
+OpenNebula 7.6 also introduces new Sunstone workflows, expanded NVIDIA GPU VM profiles, finer Ceph provisioning controls, and configurable OneBEX read concurrency. It also improves authentication, storage operations, and backup integration.
 
 ## Highlights
 
-- **[Managed AI Inference with OneLLM]({{% relref "solutions/engineering_blueprints/ai_poc/ai_inference/" %}}):** Deploy models from curated catalogs to GPU-backed inference endpoints through Sunstone, with an OpenAI-compatible API.
-- **[NVIDIA GPU VM Profiles](#sunstone):** Deploy VMs with new profiles for NVIDIA GB200 and H100 GPUs.
-- **[Ceph Provisioning Controls](#opennebula-core):** Choose independent disk copies and configure RBD management concurrency per VM.
-- **[Parallel OneBEX Reads](#integrations):** Configure backup read concurrency and reuse NBD connections for disk reads.
-- **[Redesigned Sunstone Forms](#sunstone):** Create resources through responsive forms with adaptive step navigation and progress controls.
-- **[Shareable Sunstone Links](#sunstone):** Copy direct resource links that preserve the resource and zone through sign-in.
-- **[BlueCat IPAM Integration](#integrations):** Allocate, reserve, and release Virtual Network addresses through BlueCat.
-- **[NetApp Shift Migration Batches](#oneswap):** Create Shift sites and blueprints, convert VM batches, and import the results from OneSwap.
-- **[Whole-Vector Attribute Restrictions](#opennebula-core):** Protect complete `DISK`, `NIC`, and `PCI` vector attributes.
+- **[Managed AI Inference with OneLLM]({{% relref "solutions/engineering_blueprints/ai_poc/ai_inference/" %}})**: Deploy LLMs from curated catalogs to GPU-backed inference endpoints through Sunstone, with an OpenAI-compatible API.
+- **[NVIDIA GPU VM Profiles](#sunstone)**: Deploy VMs with new profiles for NVIDIA GB200 and H100 GPUs.
+- **[Ceph Provisioning Controls](#opennebula-core)**: Choose independent disk copies and configure RBD management concurrency per VM.
+- **[Parallel OneBEX Reads](#integrations)**: Configure backup read concurrency and reuse NBD connections for disk reads.
+- **[Redesigned Sunstone Forms](#sunstone)**: Create resources through responsive forms with adaptive step navigation and progress controls.
+- **[Shareable Sunstone Links](#sunstone)**: Copy direct resource links that preserve the resource and zone through sign-in.
+- **[BlueCat IPAM Integration](#integrations)**: Allocate, reserve, and release Virtual Network addresses through BlueCat.
+- **[NetApp Shift Migration Batches](#oneswap)**: Create Shift sites and blueprints, convert VM batches, and import the results from OneSwap.
+- **[Whole-Vector Attribute Restrictions](#opennebula-core)**: Protect complete `DISK`, `NIC`, and `PCI` vector attributes.
+
+## OneLLM
+
+- New OneLLM service streamlines the deployment and management of LLMs for high-performance inference including tools for model curation, multi-tenant operation, monitoring and troubleshooting. 
 
 ## OpenNebula Core
 

@@ -10,11 +10,11 @@ weight: "2"
 
 <a id="uspng"></a>
 
-<!--# Platform Notes 7.4 -->
+<!--# Platform Notes 7.6 -->
 
 This page will show you the specific considerations when using an OpenNebula cloud, according to the different supported platforms.
 
-This is the list of the individual platform components that have been through the complete [OpenNebula Quality Assurance and Certification Process](https://github.com/OpenNebula/one/wiki/Quality-Assurance).
+The following sections list certified platform components, bundled software versions, and additional platform requirements. Platform certification follows the [OpenNebula Quality Assurance and Certification Process](https://github.com/OpenNebula/one/wiki/Quality-Assurance).
 
 {{< alert title="Note" type="info" >}}
 In all supported deployment scenarios, each OpenNebula Cloud must run the same OpenNebula version across all OpenNebula Servers (all Front-end and Hypervisor Nodes). In addition:
@@ -53,7 +53,7 @@ Support for nodes’ operating system ensures that the latest two LTS releases f
 | Debian                   | 12, 13                                                                                                     | [KVM Driver]({{% relref "../../../product/operation_references/hypervisor_configuration/kvm_driver#kvmg" %}})                           |
 | SUSE Linux Enterprise    | 16                                                                                                         | [KVM Driver]({{% relref "../../../product/operation_references/hypervisor_configuration/kvm_driver#kvmg" %}})                           |
 | openSUSE                 | 16                                                                                                         | [KVM Driver]({{% relref "../../../product/operation_references/hypervisor_configuration/kvm_driver#kvmg" %}})                           |
-| KVM/Libvirt              | Support for version included in the Linux distribution.                                                    | [KVM Node Installation]({{% relref "kvm_node_installation#kvm-node" %}}) |
+| KVM/Libvirt              | Version included in the Linux distribution, except for NVIDIA Grace platforms (see [NVIDIA](#nvidia)).       | [KVM Node Installation]({{% relref "kvm_node_installation" %}}) |
 
 ### LXC Nodes
 
@@ -90,10 +90,9 @@ More information: [one-apps wiki](https://github.com/OpenNebula/one-apps/wiki)
 | NFS       | v4.2                                       | [NFS/NAS Datastore]({{% relref "product/cluster_configuration/storage_system/nas_ds#nas-ds" %}})     |
 | iSCSI     | Version included in the Linux distribution | [LVM Drivers]({{% relref "product/cluster_configuration/lvm" %}})                                   |
 | LVM2      | Version included in the Linux distribution | [LVM Drivers]({{% relref "product/cluster_configuration/lvm" %}})                                   |
-| Ceph      | Reef v18.2.x<br/>Squid   v19.2.x           | [The Ceph Datastore]({{% relref "product/cluster_configuration/storage_system/ceph_ds#ceph-ds" %}}) |
+| Ceph      | Squid v19.2.x<br/>Tentacle v20.2.x         | [The Ceph Datastore]({{% relref "product/cluster_configuration/storage_system/ceph_ds#ceph-ds" %}}) |
 | NetApp    | ONTAP 9.16.1P1.                            | [NetApp ONTAP Drivers]({{% relref "product/cluster_configuration/san_storage/netapp" %}})           |
 | Everpure    | 6.7.2              | [Everpure SAN Datastore]({{% relref "product/cluster_configuration/san_storage/everpure" %}})           |
-| LVM-thin  | NetApp ONTAP 9.16.1P1 | [LVM Thin]({{% relref "product/cluster_configuration/lvm" %}})                                      |
 
 ### Accelerated Infrastructure
 
@@ -107,6 +106,8 @@ More information: [one-apps wiki](https://github.com/OpenNebula/one-apps/wiki)
 | Blackwell GPUs   | B200, B300, GB200, GB300  |
 | BlueField DPUs   | 2, 3 |
 
+NVIDIA Grace Hopper and Grace Blackwell Hosts require NVIDIA-provided QEMU and libvirt packages with Grace virtualization support. See [NVIDIA Grace Platform]({{% relref "product/cluster_configuration/pci_passthrough_sriov/nvidia_grace_platform#requirements" %}}) for the required stack and [versions used for verification]({{% relref "product/cluster_configuration/pci_passthrough_sriov/nvidia_grace_platform#versions-used-for-verification" %}}).
+
 #### Axelera
 
 | **Product Family** | **Models/Generations** |
@@ -117,8 +118,16 @@ More information: [one-apps wiki](https://github.com/OpenNebula/one-apps/wiki)
 
 | **Component**             | **Version**                                    | **More information**                                                                                                        |
 |-----------------------|--------------------------------------------|-------------------------------------------------------------------------------------------------------------------------|
-| net-ldap ruby library | 0.19.0 or 0.20                             | [LDAP Authentication]({{% relref "../../../product/cloud_system_administration/authentication_configuration/ldap#ldap" %}})      |
+| net-ldap Ruby library | 0.21.0 (bundled)                           | [LDAP Authentication]({{% relref "../../../product/cloud_system_administration/authentication_configuration/ldap#ldap" %}})      |
 | openssl               | Version included in the Linux distribution | [x509 Authentication]({{% relref "../../../product/cloud_system_administration/authentication_configuration/x509#x509-auth" %}}) |
+
+### Scheduler Dependencies
+
+| **Component** | **Required Version** | **More information** |
+|---------------|----------------------|----------------------|
+| PuLP (OneDRS optimizer) | 3.3.2 or 4.x | [Solver Configuration]({{% relref "drs#solver-configuration" %}}) |
+
+With PuLP 4, the `COINMP` solver is no longer available. Review the `SOLVER` setting in `/etc/one/schedulers/one_drs.conf` and select an available solver, such as `CBC` or `GLPK`.
 
 ### Monitoring and Backups
 
@@ -129,7 +138,7 @@ More information: [one-apps wiki](https://github.com/OpenNebula/one-apps/wiki)
 | MySQL exporter (mysqld_exporter) | 0.19.0 | [Optional Exporters]({{% relref "../../../product/cloud_system_administration/prometheus/install.md#monitor-alert-extra-exporters" %}}) |
 | SMART exporter                | 0.14.0    | [Optional Exporters]({{% relref "../../../product/cloud_system_administration/prometheus/install.md#monitor-alert-extra-exporters" %}}) |
 | LVM exporter                  | 0.6.2     | [Optional Exporters]({{% relref "../../../product/cloud_system_administration/prometheus/install.md#monitor-alert-extra-exporters" %}}) |
-| Restic backup backend         | 0.17.3    | [Backup Datastore: Restic]({{% relref "../../../product/cluster_configuration/backup_system/restic.md#vm-backups-restic" %}})                                        |
+| Restic backup backend         | 0.18.1    | [Backup Datastore: Restic]({{% relref "../../../product/cluster_configuration/backup_system/restic.md#vm-backups-restic" %}})                                        |
 | Veeam B&R                     | >=13.0    | [Veeam Backup (EE)]({{% relref "../../../product/cluster_configuration/backup_system/veeam.md" %}}) |
 
 ### VMware Migration
@@ -140,16 +149,12 @@ More information: [one-apps wiki](https://github.com/OpenNebula/one-apps/wiki)
 
 ### Sunstone
 
-| **Browser**   | **Version**     |
-|-----------|-------------|
-| Chrome    | 61.0 - 94.0 |
-| Firefox   | 59.0 - 92.0 |
+| **Browser** | **Required API Available Since** |
+|-------------|----------------------------------|
+| Chrome      | 98                               |
+| Firefox     | 94                               |
 
-{{< alert title="Note" type="info" >}}
-For Windows desktops using **Chrome** or **Firefox** you should disable the option `touch-events` for your browser:{{< /alert >}}
-
-**Chrome**: `chrome://flags` -> `#touch-events`: `disabled`.
-**Firefox**: `about:config` -> `dom.w3c_touch_events`: `disabled`.
+<!-- 7.6 QA: confirm the certified browser releases. API availability alone does not establish compatibility with all Sunstone features. -->
 
 ### Billing
 
