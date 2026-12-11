@@ -409,7 +409,7 @@ Deletion removes the deployment's serving resources and waits for monitor confir
 
 Deletion preserves the registered Model, OneLLM Ready application, worker groups, and Kubernetes Cluster. With the KServe orchestrator, the shared model cache and its credentials also remain available for other deployments. See [Shared Model Caches]({{% relref "platform_services/onellm/references/deployment_orchestrators.md#shared-model-caches" %}}) for cache lifetime and credential handling.
 
-Before removing the Cluster, delete all Model Deployments that reference it, including deployments owned by other users. OneKS prevents Cluster deletion while any Model Deployment remain.
+Before removing the Cluster, delete all Model Deployments that reference it, including deployments owned by other users. OneKS prevents Cluster deletion while any Model Deployments remain.
 
 {{< tabpane text=true right=false >}}
 {{% tab header="**Interfaces**:" disabled=true /%}}
