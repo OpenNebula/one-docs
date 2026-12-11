@@ -168,7 +168,7 @@ onedatastore show <SYSTEM_DS_ID>
 Check that the datastore template reports `DS_MIGRATE=YES` and
 `DS_LIVE_MIGRATE=YES`.
 
-## VM Disk Migration between Image Datastores
+## VM Disk Migration Between Image Datastores
 
 Use `--image-datastore` to move a KVM VM's disks to another LVM Image
 Datastore. The Host and System Datastore stay the same.
@@ -180,7 +180,7 @@ onevm migrate --live --image-datastore <VM_ID> <CURRENT_HOST_ID> <TARGET_IMAGE_D
 
 Use `--live` for a running VM when you want to keep it running. Without
 `--live`, OpenNebula saves and restores the session by default. Use `--poff`
-or `--poff-hard` instead to shut down the guest and boot it again. VMs that
+or `--poff-hard` instead to shut down the guest and reboot it. VMs that
 are already powered off or suspended remain in that state.
 
 The current Host must have access to the source and destination volume
