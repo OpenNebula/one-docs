@@ -34,6 +34,37 @@ No additional configuration is needed.
 
 
 
+
+### OpenNebula nodes running inside virtual machines
+
+An OpenNebula KVM node can itself run as a virtual machine, for example in a VMware-based lab. In this setup, configuring the VLAN interface inside the guest is only one part of the configuration: the virtual network adapter and the virtual switch of the outer hypervisor must also allow the VLAN traffic to pass.
+
+Before creating the OpenNebula Virtual Network, check the following points:
+
+* The virtual network adapter connected to the VLAN uplink is attached to the intended virtual switch or port group.
+* The outer hypervisor's virtual switch and port group allow the required VLAN traffic. Depending on the hypervisor configuration, this may require a trunk or an equivalent VLAN-aware setting.
+* The VLAN ID used by the OpenNebula Virtual Network is allowed on the upstream physical switch port, when the traffic leaves the host.
+* The Linux network interface selected as `PHYDEV` is the interface connected to that VLAN uplink.
+
+For example, if the KVM node is a virtual machine and its second network adapter appears as `ens37`, the OpenNebula Virtual Network could use `PHYDEV = "ens37"` and `VLAN_ID = 100`. The name of the interface and the VLAN ID are examples; use the values configured in your own environment.
+
+You can check the guest network interfaces and VLAN links with:
+
+```bash
+ip -br link
+ip -d link show
+```
+
+To confirm that tagged frames reach the uplink, capture traffic on the physical interface:
+
+```bash
+sudo tcpdump -eni ens37 vlan
+```
+
+Replace `ens37` with the actual interface name. Seeing VLAN-tagged frames in this capture confirms that tagged traffic is reaching that interface. It does not, by itself, prove end-to-end connectivity: also test communication between the VM, the VLAN gateway, and another host on the same VLAN.
+
+If no tagged frames arrive, check the outer hypervisor's virtual switch and port group configuration before changing the OpenNebula Virtual Network. A correctly configured `VN_MAD`, `PHYDEV`, and `VLAN_ID` cannot compensate for VLAN traffic being blocked by the virtualized network layer.
+
 ## OpenNebula Configuration
 
 The VLAN ID is calculated according to this configuration option of [/etc/one/oned.conf]({{% relref "../../operation_references/opennebula_services_configuration/oned#oned-conf" %}}):
