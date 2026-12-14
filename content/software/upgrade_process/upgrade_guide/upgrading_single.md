@@ -11,33 +11,62 @@ weight: "3"
 <a id="upgrade-single"></a>
 
 <!--# Upgrading Single Front-end Deployments -->
+
+## Prerequisites
+
+Before changing repositories or packages, verify that the Front-end and all hypervisor Nodes meet the OpenNebula 7.6 [Platform Notes]({{% relref "platform_notes" %}}). Read the [Compatibility Guide]({{% relref "compatibility#compatibility" %}}), including the guides for any intermediate releases, and the [Known Issues]({{% relref "known_issues#known-issues" %}}). Deployments on SLES 15 or another unsupported operating system need a platform transition before this package upgrade.
+
+Record the installed OpenNebula packages and the services currently running in your deployment, including optional components such as OneForm, OneKS and oVirtAPI. Upgrade all installed components and use this record when stopping and restarting services. Run package, service, backup, `onecfg` and `onedb` commands as `root`. Run OpenNebula API commands, such as `onehost`, as `oneadmin` on the Front-end.
+
+If `onecfg` is available in the currently installed release, check its state before upgrading packages:
+
+```shell
+onecfg status
+```
+
+Complete any pending configuration migrations for the installed release, including processing any outstanding configuration snapshot. There should be no errors, pending updates or backup requests before replacing the packages.
+
+{{< alert title="Configuration Metadata" type="warning" >}}
+If `onecfg status` reports an unknown configuration version or outdated metadata, stop and establish which version the configuration files actually match. `onecfg init --force` resets version metadata; it does not migrate files. Reinitialize metadata only after the files match the verified configuration version, as described in [Configuration Initialization]({{% relref "../configuration_management_ee/usage#cfg-init" %}}). Preserve the files and backups while resolving the state.
+{{< /alert >}}
+
 {{< alert title="Important" type="info" >}}
 If you haven’t done so, please enable the [OpenNebula and needed 3rd party repositories]({{% relref "frontend_install#setup-opennebula-repos" %}}) before attempting the upgrade process.{{< /alert >}}
 
 ## Upgrading from 6.x and higher
 
+If upgrading from a version earlier than 6.0, see [Upgrading from Previous Versions]({{% relref "upgrade_from_previous_versions" %}}).
+
 ### Step 1. Check Virtual Machine Status
+
+Prevent new administrative and automated operations during the upgrade. Stop the GUI and automation services used by your deployment, including FireEdge, OneFlow, OneForm, OneKS and oVirtAPI when applicable, before checking for active operations. Keep them stopped until Host validation is complete in Step 13.
 
 Before proceeding, make sure you don’t have any VMs in a transient state (prolog, migrate, epilog, save). Wait until these VMs get to a final state (running, suspended, stopped, done). (For more information on the life cycle of Virtual Machines, please see [Virtual Machine Instances]({{% relref "product/virtual_machines_operation/virtual_machines/vm_instances" %}}).)
 
 ### Step 2. Set All Hosts to Disable Mode
 
-Set all Hosts to disable mode to stop all monitoring processes.
+Record the current administrative state of each Host. Disable the Hosts that are currently enabled to prevent scheduler placement:
 
 ```bash
 onehost disable <host_id>
 ```
 
+Disabling a Host leaves monitoring and manual deployment enabled. Keep existing disabled or offline Hosts in their original state, and prevent manual deployments throughout the upgrade. Running VMs continue to run.
+
 ### Step 3. Stop OpenNebula
 
-Stop OpenNebula and any other related services you may have running: OneFlow, OneGate and FireEdge. To stop OpenNebula, it's preferable to use the system tools, like `systemctl` or `service` running as user `root`. For example (note that `opennebula-scheduler` is no longer used in 7.0 or newer):
+Stop OpenNebula and the Hook Execution Service:
+
 ```bash
-systemctl stop opennebula opennebula-flow.service opennebula-gate.service opennebula-hem.service opennebula-scheduler.service opennebula-fireedge.service
+systemctl stop opennebula opennebula-hem
 ```
 
-Then make sure every OpenNebula process is stopped. For example:
+Also stop each related service recorded for your deployment, including `opennebula-flow`, `opennebula-gate`, `opennebula-fireedge`, `opennebula-form`, `opennebula-ks`, `opennebula-ovirtapi` and `opennebula-guacd` when installed. If upgrading from a release before 7.0, stop the legacy `opennebula-scheduler` service as well; this separate service is not used in 7.0 or newer.
+
+Verify that all recorded services have stopped. For example, the following should report `inactive` for both services:
+
 ```bash
-systemctl is-active opennebula opennebula-flow.service opennebula-gate.service opennebula-hem.service opennebula-scheduler.service opennebula-fireedge.service
+systemctl is-active opennebula opennebula-hem
 ```
 
 {{< alert title="Important" type="info" >}}
@@ -45,23 +74,34 @@ If you are running FireEdge service behind Apache/Nginx, please also stop the Ap
 
 ### Step 4. Back up OpenNebula Configuration
 
-Back up the configuration files located in `/etc/one` and `/var/lib/one/remotes/etc`. You don’t need to do a manual backup of your database; the `onedb` command will perform one automatically.
+Back up `/etc/one`, `/etc/onecfg.conf` when present, and the complete `/var/lib/one/remotes` tree, including custom monitoring probes. Create a database backup in the same backup directory:
 
 ```bash
-cp -ra /etc/one /etc/one.$(date +'%Y-%m-%d')
+upgrade_backup_dir="/var/lib/one/backups/pre-upgrade-$(date +'%Y-%m-%d_%H-%M-%S')"
+mkdir -m 0700 -p "$upgrade_backup_dir"
+cp -a /etc/one "$upgrade_backup_dir/one"
+cp -a /var/lib/one/remotes "$upgrade_backup_dir/remotes"
+if [ -f /etc/onecfg.conf ]; then
+    cp -a /etc/onecfg.conf "$upgrade_backup_dir/onecfg.conf"
+fi
+onedb backup "$upgrade_backup_dir/database.backup"
 ```
-```bash
-cp -ra /var/lib/one/remotes/etc /var/lib/one/remotes/etc.$(date +'%Y-%m-%d')
-```
-```bash
-onedb backup
-```
+
+Record the backup directory and retain a copy in a safe location. The `onedb upgrade` command also creates a backup automatically when a database migration is required. Keep the pre-upgrade backup distinct from backups created after migration or during consistency checks.
+
+For installations before 7.0 with custom default label groups, ensure that the backup includes `/etc/one/sunstone-views.yaml`. You will need this file for the database migration in Step 8.
 
 ### Step 5. Upgrade OpenNebula Packages Repository
 
 In order to be able to retrieve the packages for the latest version, you need to update the OpenNebula packages repository. The instructions for doing this are detailed [here]({{% relref "opennebula_repository_configuration#repositories" %}}).
 
 ### Step 6. Upgrade to the New Version
+
+The commands below are examples for commonly installed packages. Adjust each list to include all OpenNebula packages already installed in your deployment, including optional components such as `opennebula-form`, `opennebula-ks`, `opennebula-ovirtapi` and `opennebula-prometheus`. Omit packages that are not installed.
+
+{{< alert title="Optional Packages" type="warning" >}}
+Complete `onecfg upgrade` in Step 7 before installing additional optional OpenNebula packages. Installing an optional package between the package upgrade and configuration migration can cause its configuration files to be deleted. See [issue #8262](https://github.com/OpenNebula/one/issues/8262).
+{{< /alert >}}
 
 {{< alert title="Important" type="info" >}}
 When prompted by the package manager, select the option to keep your current (modified) configuration files. The upgrade of these files will be handled in the next step.{{< /alert >}}
@@ -70,16 +110,26 @@ Ubuntu/Debian
 
 ```bash
 apt-get update
-apt-get install --only-upgrade opennebula opennebula-gate opennebula-flow opennebula-fireedge opennebula-migration python3-pyone
+apt-get install --only-upgrade opennebula opennebula-gate opennebula-flow opennebula-fireedge opennebula-form opennebula-guacd opennebula-migration python3-pyone
 ```
 
 RHEL
 
-On AlmaLinux 9 and RHEL 9 the OpenNebula packages require Ruby 3.3, which replaces the default Ruby 3.0 of the distribution. When upgrading from OpenNebula 7.4 or older, enable the `ruby:3.3` module stream first. Ruby is then upgraded together with the OpenNebula packages:
+<a id="ruby-stream-el9"></a>
+
+On AlmaLinux 9 and RHEL 9 the OpenNebula packages require Ruby 3.3, which replaces the default Ruby 3.0 of the distribution. If no other Ruby module stream is enabled, enable `ruby:3.3` before upgrading the OpenNebula packages:
 
 ```bash
 dnf -y module enable ruby:3.3
 ```
+
+If another Ruby module stream is already enabled, switch to `ruby:3.3`:
+
+```bash
+dnf -y module switch-to ruby:3.3
+```
+
+These instructions apply to both the Front-end and hypervisor Nodes on AlmaLinux 9 and RHEL 9. See the [DNF module stream instructions](https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9/htmlsingle/managing_software_with_the_dnf_tool/index) in the Red Hat documentation.
 
 {{< alert title="Important" type="warning" >}}
 Without the `ruby:3.3` module stream enabled, the upgrade fails on unresolved dependencies with a message similar to `package ruby-libs-3.3... is filtered out by modular filtering`. No package is changed in that case: enable the stream and run the upgrade again. Do not use the `--nobest` or `--skip-broken` options suggested by the package manager, the OpenNebula packages would only be skipped and left in the old version.{{< /alert >}}
@@ -100,95 +150,52 @@ On SLES/openSUSE the Python bindings package is named after the Python version o
 
 ### Step 7. Update Configuration Files
 
-In High Availability (HA) setups, you must replace the default value `auto` of the `MONITOR_ADDRESS` parameter in `/etc/one/monitord.conf` with the virtual IP address used in the `RAFT_LEADER_HOOK` and `RAFT_FOLLOWER_HOOK` settings in `/etc/one/oned.conf`.
-
 {{< alert title="Important" type="danger" >}}
-**Note**: This step **only applies to installations prior to version 7.0** that have defined custom default label groups in `/etc/one/sunstone-views.yaml` and wish to preserve them.
+For installations before 7.0 with custom default label groups, keep the backup of `/etc/one/sunstone-views.yaml` from Step 4. After the configuration migration, restore this file before running the database migration in Step 8. Remove it only after the upgrade is complete and you have verified that the labels were migrated.
+{{< /alert >}}
 
-Before proceeding, back up the `/etc/one/sunstone-views.yaml` file. After completing the `onecfg` upgrade step, restore the file to its original location. Once the upgrade is fully finalized and the custom labels are confirmed to be migrated, the file may be safely removed. {{< /alert >}}
+Inspect the configuration state after upgrading the packages:
 
-Before upgrading OpenNebula, ensure that the configuration state is clean, with no pending migrations from previous or outdated configurations. To verify this, run `onecfg status`. A clean state should produce output similar to:
-
-```default
+```shell
 onecfg status
---- Versions ------------------------------
-OpenNebula:  7.4.0
-Config:      6.10.0
-
---- Backup to Process ---------------------
-Snapshot:    /var/lib/one/backups/config/2025-06-27_11:05:47-v6.10.0
-(will be used as one-shot source for next update)
-
---- Available Configuration Updates -------
-New config:  7.4.0
-- from 6.10.0 to 6.10.2 (YAML, Ruby)
-- from 6.10.2 to 7.4.0 (YAML, Ruby)
 ```
 
-{{< alert title="Note" type="info" >}}
-After running `onecfg status`, you might encounter one of the following messages:
+At this point, a pending snapshot and available configuration updates are expected. The displayed versions and migration sequence depend on the source release and the installed packages. If metadata are unknown or outdated, resolve the state as described in [Prerequisites](#prerequisites) before continuing.
 
-* `Unknown Configuration Version Error`: No action is required. The configuration version will be initialized automatically during the OpenNebula upgrade, based on the existing version.
+Apply the configuration updates using the recorded source version and the migrators included in the installed packages:
 
-* `Configuration Metadata Outdated Error`: This indicates that a configuration upgrade was skipped during a previous OpenNebula upgrade. To resolve this, reinitialize the configuration state with `onecfg init --force`. This will discard any unprocessed configuration upgrades.{{</alert>}}
-
-After confirming the configuration state, in most cases you can proceed with the following command, which uses OpenNebula's internal version tracking to apply the appropriate configuration updates:
-
-```default
+```shell
 onecfg upgrade
-ANY   : Found backed up configuration to process!
-ANY   : Snapshot to update from '/var/lib/one/backups/config/2025-06-27_11:05:47-v6.10.0'
-ANY   : Backup stored in '/var/lib/one/backups/config/2025-06-27_11:39:36_30392'
-ANY   : Configuration updated to 7.4.0
 ```
 
 If you get conflicts when running the `onecfg` upgrade, refer to the [onecfg upgrade basic usage documentation]({{% relref "../configuration_management_ee/usage#cfg-usage" %}}) on how to upgrade and troubleshoot the configurations, in particular the [onecfg upgrade doc]({{% relref "../configuration_management_ee/usage#cfg-upgrade" %}}) and the [Troubleshooting section]({{% relref "../configuration_management_ee/conflicts#cfg-conflicts" %}}).
 
-Finally, check the configuration state via `onecfg status`. There should be no errors and no new updates available. Your configuration should be up to date for the currently installed OpenNebula version. For example:
+Finally, check the state again:
 
-```default
---- Versions ------------------------------
-OpenNebula:  7.4.0
-Config:      7.4.0
-
---- Available Configuration Updates -------
-No updates available.
+```shell
+onecfg status
 ```
+
+There should be no errors, pending updates or backup requests. The configuration version must be the latest supported by the installed packages; it is tracked independently of the OpenNebula version.
+
+Apply any manual configuration changes after `onecfg upgrade` has completed. In High Availability (HA) setups, replace the default value `auto` of `MONITOR_ADDRESS` in `/etc/one/monitord.conf` with the virtual IP address used in the `RAFT_LEADER_HOOK` and `RAFT_FOLLOWER_HOOK` settings in `/etc/one/oned.conf`.
 
 ### Step 8. Upgrade the Database Version
 
 {{< alert title="Important" type="danger" >}}
 If you have backed up `/etc/one/sunstone-views.yaml` restore the file to `/etc/one` now before executing the following command.{{< /alert >}}
 
-Simply run the `onedb upgrade -v` command. The connection parameters are automatically retrieved from `/etc/one/oned.conf`. Example:
+Run the following command. The connection parameters are automatically retrieved from `/etc/one/oned.conf`:
 
 ```shell
 onedb upgrade -v
-Version read:
-Shared tables 6.10.0 : OpenNebula 6.10.0 (5d6b8571) daemon bootstrap
-Local tables  6.10.0 : OpenNebula 6.10.0 (5d6b8571) daemon bootstrap
-
-Sqlite database backup stored in /var/lib/one/one.db_2025-6-27_11:45:51.bck
-Use 'onedb restore' to restore the DB.
-
->>> Running migrators for shared tables
-  > Running migrator /usr/lib/one/ruby/onedb/shared/6.10.0_to_7.4.0.rb
-  > Done in 0.00s
-
-Database migrated from 6.10.0 to 7.4.0 (OpenNebula 7.4.0) by onedb command.
-
->>> Running migrators for local tables
-  > Running migrator /usr/lib/one/ruby/onedb/local/6.10.0_to_7.4.0.rb
-  > Done in 0.08s
-
-Database migrated from 6.10.0 to 7.4.0 (OpenNebula 7.4.0) by onedb command.
-
-Total time: 0.12s
 ```
+
+For example, an upgrade from a 7.4 database uses `/usr/lib/one/ruby/onedb/shared/7.4.0_to_7.6.0.rb` and `/usr/lib/one/ruby/onedb/local/7.4.0_to_7.6.0.rb`. Older releases run the applicable intermediate migrators first. Successful completion brings both the shared and local database versions to `7.6.0`.
 
 ### Step 9. Check DB Consistency
 
-First, move the {{< version >}} backup file created by the upgrade command to a safe place. If you face any issues the `onedb` command can restore this backup, but it won’t downgrade databases to previous versions. Then, execute the `onedb fsck` command:
+Keep the pre-upgrade database backup and the backup created by `onedb upgrade` in a safe place. These preserve the old database state for [rollback]({{% relref "restoring_version#restoring-version" %}}); the migration tool does not downgrade an upgraded database. Then, execute the `onedb fsck` command:
 
 ```default
 $ onedb fsck
@@ -199,31 +206,11 @@ mysql -u user -h server -P port db_name < backup_file
 Total errors found: 0
 ```
 
-### Step 10. Start OpenNebula
+<a id="step-12-update-the-hypervisors"></a>
 
-{{< alert title="Important" type="danger" >}}
-For versions prior to 7.0, now you can safely delete `/etc/one/sunstone-views.yaml`.{{< /alert >}}
+### Step 10. Upgrade Hypervisor Packages
 
-Start OpenNebula and any other related services: OneFlow, OneGate and FireEdge. First reload the new systemd unit files:
-
-```bash
-systemctl daemon-reload
-```
-
-Then restart the services:
-
-```bash
-systemctl start opennebula opennebula-flow.service opennebula-gate.service opennebula-hem.service opennebula-fireedge.service
-```
-
-{{< alert title="Important" type="info" >}}
-If you are running FireEdge service behind Apache/Nginx, please start also the Apache/Nginx service.{{< /alert >}}
-
-### Step 11. Restore Custom Probes
-
-If you have any custom monitoring probes, follow [these instructions]({{% relref "../../../product/integration_references/infrastructure_drivers_development/devel-im#devel-im" %}}) to update them to the new monitoring system
-
-### Step 12. Update the Hypervisors
+Keep the Front-end stopped while upgrading the node packages on all affected Hosts. Starting Host monitoring can synchronize remotes automatically, so delaying only a manual `onehost sync` is insufficient.
 
 {{< alert title="Warning" type="warning" >}}
 The hypervisor node operating system must meet the minimum version required according to the [KVM]({{% relref "../../release_information/release_notes/platform_notes.md#kvm-nodes" %}}) or [LXC]({{% relref "../../release_information/release_notes/platform_notes#lxc-nodes" %}}) platform notes. Running a Front-end node with a newer OpenNebula version controlling hypervisor nodes running in old unsupported platforms, like CentOS 7, can result in a myriad of dependency problems. A very common issue is the old ruby version shipped in CentOS 7 not being able to run the newer driver code.{{< /alert >}}
@@ -239,11 +226,7 @@ apt-get install --only-upgrade opennebula-node-<hypervisor>
 
 RHEL
 
-On AlmaLinux 9 and RHEL 9 enable the `ruby:3.3` module stream first, the same way as on the Front-end:
-
-```bash
-dnf -y module enable ruby:3.3
-```
+On AlmaLinux 9 and RHEL 9, enable or switch to the `ruby:3.3` module stream using the [same instructions as on the Front-end](#ruby-stream-el9) before upgrading the node packages:
 
 ```bash
 yum upgrade opennebula-node-<hypervisor>
@@ -263,26 +246,61 @@ Note that the `<hypervisor>` tag should be replaced by the name of the correspon
 For KVM hypervisor it’s also necessary to restart the libvirt service: `systemctl restart virtqemud` on AlmaLinux/RHEL and SLES/openSUSE, or `systemctl restart libvirtd` on Debian/Ubuntu.{{< /alert >}}
 
 {{< alert title="Important" type="warning" >}}
-Do not sync the drivers (`onehost sync`) before the `opennebula-node` packages are upgraded on the Host: the drivers are now copied to `/var/lib/one-remotes` and execute helper commands from `/usr/libexec/one` — both locations are created by the new node packages.{{< /alert >}}
+Do not start the upgraded Front-end or synchronize drivers before the `opennebula-node` packages are upgraded on the affected Hosts. The drivers are copied to `/var/lib/one-remotes` and execute helper commands from `/usr/libexec/one`; both locations are created by the new node packages.{{< /alert >}}
 
 {{< alert title="Note" type="info" >}}
 The remote scripts directory is now fixed to `/var/lib/one-remotes` and the `SCRIPTS_REMOTE_DIR` option is gone from oned.conf; a custom value is ignored after the upgrade. The monitoring metrics database is migrated automatically from `/var/tmp/one_db` to `/var/lib/one-remotes-db` when Host monitoring starts. The legacy `/var/tmp/one` directory on the Hosts is left behind: remove it once all Virtual Machines using virtioFS filesystems have been powered off/on or migrated, so their domains reference the new location.{{< /alert >}}
 
-Then update the virtualization, storage, and networking drivers. As the `oneadmin` user, execute:
+### Step 11. Restore Custom Probes
+
+Restore custom monitoring probes from the backup of `/var/lib/one/remotes` taken in Step 4, adapting them to the [current monitoring system]({{% relref "../../../product/integration_references/infrastructure_drivers_development/devel-im#devel-im" %}}). Restore only your custom probes and settings, preserving the upgraded stock files. Complete this before starting OpenNebula or synchronizing remotes.
+
+<a id="step-10-start-opennebula"></a>
+
+### Step 12. Start OpenNebula and Synchronize Drivers
+
+Reload the systemd unit files and start the main service. The Hook Execution Service starts as a dependency:
+
+```bash
+systemctl daemon-reload
+systemctl start opennebula
+```
+
+Keep the GUI and auxiliary services stopped until Host validation is complete in Step 13.
+
+<a id="sync-hypervisor-drivers"></a>
+
+Synchronize the virtualization, storage and networking drivers. As the `oneadmin` user on the Front-end, execute:
 
 ```bash
 onehost sync
 ```
 
+`onehost sync` skips offline Hosts. If you placed a Host offline specifically for this upgrade, change it to disabled mode with `onehost disable <host_id>` after upgrading its node packages and before synchronization. Leave Hosts that were already offline before the upgrade in that state.
+
 ### Step 13. Enable Hosts
 
-Enable all Hosts, disabled in step 2:
+Check that monitoring has refreshed successfully and that there are no driver errors for the Hosts being returned to service. Enable only the Hosts that were enabled before the upgrade:
 
 ```bash
 onehost enable <host_id>
 ```
 
-If upgrading from a version earlier than 6.0, please see [Upgrading from Previous Versions]({{% relref "upgrade_from_previous_versions" %}}).
+Keep previously disabled or offline Hosts in their original administrative state.
+
+Restart the auxiliary services that were running before the upgrade, using the record from [Prerequisites](#prerequisites). For example, if OneFlow, OneGate and FireEdge were in use:
+
+```bash
+systemctl start opennebula-flow opennebula-gate opennebula-fireedge
+```
+
+Also restart `opennebula-form`, `opennebula-ks`, `opennebula-ovirtapi`, `opennebula-guacd` and other installed services when required by your deployment. Do not start the legacy `opennebula-scheduler` service in OpenNebula 7.6.
+
+{{< alert title="Important" type="info" >}}
+If FireEdge runs behind Apache/Nginx and you stopped that service for the upgrade, start it now.
+{{< /alert >}}
+
+For upgrades from before 7.0, remove the restored `/etc/one/sunstone-views.yaml` only after confirming that the custom default label groups were migrated successfully.
 
 ### Testing
 
@@ -292,4 +310,4 @@ As a measure of caution, look for any error messages in `oned.log`, and check th
 
 ### Restoring the Previous Version
 
-If for any reason you need to restore your previous OpenNebula, simply uninstall OpenNebula {{< version >}} and reinstall your previous version. After that, update the drivers if needed, as outlined in Step 12.
+Stop OpenNebula and related services, then follow [Restoring Previous Version]({{% relref "restoring_version#restoring-version" %}}). Restore the pre-upgrade database using the currently installed `onedb` tool before replacing the packages, and restore matching configuration, configuration metadata and remotes. Reinstalling older packages does not downgrade the database.

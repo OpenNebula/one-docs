@@ -18,7 +18,7 @@ Before proceeding, make sure you don’t have any VMs in a transient state (prol
 
 ## Step 2. Set All Hosts to Disable Mode
 
-Set all Hosts to disable mode to stop all monitoring processes.
+Set enabled Hosts to disable mode to prevent scheduler placement. Monitoring and manual deployment remain enabled. Record the original administrative states and prevent manual deployments during the upgrade.
 
 ```default
 $ onehost disable <host_id>
@@ -84,10 +84,12 @@ $ chown -R oneadmin:oneadmin /var/lib/one/remotes/etc
 
 ## Step 7. Start OpenNebula in the Leader and Followers
 
-Start OpenNebula and any other related services: OneFlow, OneGate & FireEdge. It’s preferable to use the system tools, like `systemctl` or `service` as `root` in order to stop the services.
+Before starting any Front-end, upgrade the hypervisor packages and restore custom monitoring probes on each Front-end as described in Steps 10 and 11 of [Upgrading Single Front-end]({{% relref "upgrading_single#step-10-upgrade-hypervisor-packages" %}}). Starting monitoring can synchronize remotes automatically, so the node packages must already be upgraded.
+
+Start OpenNebula in the leader and followers using the system service manager as `root`. Keep the GUI and auxiliary services stopped until Host validation in Step 9 is complete.
 
 {{< alert title="Important" type="info" >}}
-If you are running FireEdge service behind Apache/Nginx, please also start the Apache/Nginx service.{{< /alert >}} 
+If you stopped Apache/Nginx for FireEdge, restart it with the auxiliary services after Host validation in Step 9.{{< /alert >}}
 
 ## Step 8. Check Cluster Health
 
@@ -95,4 +97,4 @@ At this point the `onezone show` command should display all the followers active
 
 ## Step 9. Update the Hypervisors
 
-Finally, upgrade the hypervisors and enable them as described in Steps 11-13 in the [Upgrading Single Front-end Deployments]({{% relref "upgrading_single#upgrade-single" %}}) guide.
+The hypervisor packages must already have been upgraded before Step 7. Now [synchronize the drivers]({{% relref "upgrading_single#sync-hypervisor-drivers" %}}), validate Host monitoring, and [restore Host states and auxiliary services]({{% relref "upgrading_single#step-13-enable-hosts" %}}) as described in the single Front-end guide.
