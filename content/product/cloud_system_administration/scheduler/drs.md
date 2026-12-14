@@ -96,7 +96,6 @@ ONE_DRS=[
 
 **Note:** Storage space balancing assumes that each datastore represents an independent storage capacity. Datastores sharing the same underlying storage resource report the same total, used, and free space. Therefore, they should be avoided. For accurate balancing, configure datastores so that each one maps to a distinct storage capacity resource.
 
->>>>>>> one-7.4-maintenance
 ### Predictive DRS
 
 OneDRS allows balancing based on monitored or predicted values. A **prediction weight** between `0` and `1` determines the influence of forecasts:
