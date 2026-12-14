@@ -12,7 +12,7 @@ Before users create Model Deployments, prepare a OneKS Kubernetes Cluster with m
 
 ## Prepare a Kubernetes Cluster with OneKS
 
-Complete the [OneKS Basic Configuration]({{% relref "platform_services/oneks/getting_started/basic_configuration.md" %}}), then follow the first two steps of the [Managed Kubernetes Quick Start]({{% relref "platform_services/oneks/getting_started/quick_start.md" %}}) ([Create a New K8s Cluster]({{% relref "platform_services/oneks/getting_started/quick_start/#create-a-new-k8s-cluster" %}}) and [Retrieve the Kubeconfig]({{% relref "platform_services/oneks/getting_started/quick_start/#retrieve-the-kubeconfig" %}})).  to create and access a Kubernetes Cluster. **Do not** continue with the **Add Worker Capacity** section of that document, instead continue with [**Add OneLLM Workers**](#add-onellm-workers) below. 
+Complete the [OneKS Basic Configuration]({{% relref "platform_services/oneks/getting_started/basic_configuration.md" %}}), then follow the first two steps of the [Managed Kubernetes Quick Start]({{% relref "platform_services/oneks/getting_started/quick_start.md" %}}) ([Create a New K8s Cluster]({{% relref "platform_services/oneks/getting_started/quick_start/#create-a-new-k8s-cluster" %}}) and [Retrieve the Kubeconfig]({{% relref "platform_services/oneks/getting_started/quick_start/#retrieve-the-kubeconfig" %}})) to create and access a Kubernetes Cluster. **Do not** continue with the **Add Worker Capacity** section of that document, instead continue with [**Add OneLLM Workers**](#add-onellm-workers) below. 
 
 The target OneKS Cluster must:
 
