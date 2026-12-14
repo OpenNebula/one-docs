@@ -124,22 +124,57 @@ Devices belonging to the same IOMMU group must be assigned together to the same 
 
 ## Preserving PCIe Switch Topology
 
-Use `SWITCH` in the Virtual Machine Template to place PCI passthrough devices behind a shared PCIe switch in the guest. Each device in a group must specify a `SHORT_ADDRESS`. OpenNebula requires all devices assigned the same label to be behind the same physical switch on the Host.
+On KVM, OpenNebula creates one PCIe switch in the guest for each non-empty `SWITCH` label shared by at least two `PCI` entries. Devices with a unique label or no label are standalone devices. If no devices share a label, OpenNebula uses the standard PCI topology.
 
-Run `onehost show <host> -x` and inspect the devices under `HOST_SHARE/PCI_DEVICES`. Select devices with the same `PCIE_SWITCH` value, then assign them the same `SWITCH` label in the Virtual Machine Template:
+| **Labels in the VM Template** | **Guest PCI topology** |
+| --- | --- |
+| `A` | Standard PCI topology |
+| `A`, `B` | Standard PCI topology |
+| `A`, `A` | One switch with two devices |
+| `A`, `A`, `B` | One switch for the two devices labeled `A` and a separate root port for the device labeled `B` |
+| `A`, `A`, `B`, `B` | Two switches with two devices each |
+
+### Selecting Devices and Assigning Labels
+
+To find devices that share a physical switch, run `onehost show <host> --xml` and inspect the `PCI` entries under `HOST_SHARE/PCI_DEVICES`. Select devices with the same non-empty [`PCIE_SWITCH` value]({{% relref "product/cluster_configuration/hosts_and_clusters/hosts.md#host-pci-devices" %}}). OpenNebula uses the value reported by Host monitoring and ignores any `PCIE_SWITCH` value in a VM Template's `PCI` entry.
+
+Specify `SHORT_ADDRESS` for every device in a group and give them the same `SWITCH` label. Choose a different label for each switch in the guest. Standalone devices can still use [automatic selection](#automatic-selection).
+
+In this example, each of two physical switches connects a GPU and a network adapter. In each pair, the first `PCI` entry selects the GPU and the second selects the adapter. Replace the addresses and the Virtual Network name `SRIOV-NET` with values from your environment.
 
 ```default
 OS = [ ARCH = "x86_64", MACHINE = "q35" ]
 
-PCI = [ SHORT_ADDRESS = "14:00.0", SWITCH = "lab" ]
-PCI = [ SHORT_ADDRESS = "15:00.0", SWITCH = "lab" ]
+PCI = [ SHORT_ADDRESS = "14:00.0", SWITCH = "A" ]
+PCI = [ SHORT_ADDRESS = "15:00.0", SWITCH = "A", TYPE = "NIC", NETWORK = "SRIOV-NET" ]
+
+PCI = [ SHORT_ADDRESS = "34:00.0", SWITCH = "B" ]
+PCI = [ SHORT_ADDRESS = "35:00.0", SWITCH = "B", TYPE = "NIC", NETWORK = "SRIOV-NET" ]
 ```
 
-Use a different label for each PCIe switch represented in the guest. In a Virtual Machine that uses `SWITCH`, unlabeled PCI devices are each connected to a separate PCIe root port. After deployment, run `lspci -tv` in the guest to verify the switch branches.
+After deployment, run `lspci -tv` in the guest. You should see two switches, each with a GPU and its network adapter.
 
-Use the [Rank Scheduler]({{% relref "product/cloud_system_administration/scheduler/rank_scheduler#scheduler-rank" %}}) for automatic initial placement. A Virtual Machine remains in `PENDING` if no Host has the requested devices and switch topology.
+### Requirements and Limits
 
-`SWITCH` is supported only on KVM. On x86_64, the Virtual Machine must use Q35; on AArch64, it must use the `virt` machine type with UEFI and ACPI. Virtual Machines with `SWITCH` cannot use `ROOT = "dedicated"` or KVM `RAW` overrides. Their PCI topology is fixed at deployment, so PCI device attachment and detachment, rescheduling, and cross-Host migration are not supported.
+The following requirements apply when at least two devices share a label.
+
+* On x86_64, use the Q35 machine type. On AArch64, use the `virt` machine type with UEFI and ACPI.
+* OpenNebula assigns guest PCI addresses to all PCI devices, including standalone devices. Omit `VM_ADDRESS`, `VM_BUS_INDEX`, and `ROOT = "dedicated"` from all `PCI` entries.
+* Each switch supports up to 32 devices. Each PCIe expander supports up to eight root ports. Allow one root port per switch and one per standalone device.
+
+With a flat PCIe topology, all switches and standalone devices share one expander. With a [NUMA-aware PCIe topology]({{% relref "product/operation_references/hypervisor_configuration/kvm_driver.md#kvmg-default-attributes" %}}), OpenNebula creates one expander per guest NUMA node with assigned ports. Ports without a guest NUMA mapping share a separate expander. Deployment fails if any switch or expander exceeds its limit.
+
+### Placement and Lifecycle
+
+Use the [Rank Scheduler]({{% relref "product/cloud_system_administration/scheduler/rank_scheduler.md#scheduler-rank" %}}) for automatic initial placement. It checks that each group shares a physical switch on the Host. The Virtual Machine remains in `PENDING` if no Host satisfies the request. Manual deployment also checks the switch topology, even when capacity enforcement is disabled.
+
+For a Virtual Machine with a PCIe switch topology, the following restrictions apply.
+
+* You cannot attach or detach PCI devices, including PCI network interfaces.
+* You cannot reschedule the Virtual Machine or migrate it to another Host.
+* You cannot resize CPU or memory in the `RUNNING` or `POWEROFF` state. To resize a deployed Virtual Machine, undeploy it first and wait for the `UNDEPLOYED` state.
+
+When you restore a Virtual Machine from a backup, OpenNebula preserves the `SWITCH` labels and `SHORT_ADDRESS` values of devices in each switch group. The destination Host must provide the same PCI addresses, and the devices in each group must share a physical switch.
 
 ## Scheduling
 
@@ -149,7 +184,7 @@ Automatic selection is recommended because it allows the scheduler to place the 
 
 ## Existing Virtual Machines
 
-PCI devices can also be attached to or detached from an existing Virtual Machine in a supported power state. Refer to [Attaching and Detaching PCI Devices]({{% relref "product/virtual_machines_operation/virtual_machines/vm_resources.md#vm-guide2-pci" %}}) for the `onevm pci-attach` and `onevm pci-detach` commands.
+For Virtual Machines with the standard PCI topology, see [Attaching and Detaching PCI Devices]({{% relref "product/virtual_machines_operation/virtual_machines/vm_resources.md#vm-guide2-pci" %}}) for the supported power states and the `onevm pci-attach` and `onevm pci-detach` commands. You cannot create a PCIe switch by attaching a second device with the same `SWITCH` label.
 
 ## Guest Verification
 

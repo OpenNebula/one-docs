@@ -183,6 +183,8 @@ PCI = [
 
 Explicit device selection should be reserved for specialized deployments. In most environments, automatic GPU selection provides greater flexibility and simplifies workload scheduling.
 
+If a GPU and a network adapter share a physical PCIe switch, you can [preserve that grouping in the guest]({{% relref "product/cluster_configuration/pci_passthrough_sriov/generic_devices.md#preserving-pcie-switch-topology" %}}) by assigning the same `SWITCH` label to both `PCI` entries.
+
 ### Assigning Multiple GPUs
 
 Multiple GPUs can be assigned to the same Virtual Machine by including multiple `PCI` sections.

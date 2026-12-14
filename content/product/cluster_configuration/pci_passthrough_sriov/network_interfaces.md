@@ -249,6 +249,8 @@ PCI = [
 
 `SHORT_ADDRESS` selects the physical PCI function, while `NETWORK` selects the OpenNebula Virtual Network that provides its network configuration and leases. Explicit device selection should generally be reserved for deployments that require a particular physical interface because of its PCI topology, interconnection, or NUMA locality.
 
+If a network adapter and a GPU share a physical PCIe switch, assign the same `SWITCH` label to both `PCI` entries to [preserve that grouping in the guest]({{% relref "product/cluster_configuration/pci_passthrough_sriov/generic_devices.md#preserving-pcie-switch-topology" %}}). OpenNebula rejects `SWITCH` and `PCIE_SWITCH` in `NIC_DEFAULT`.
+
 ### Selecting Virtual Functions by Physical Function
 
 To allocate an available VF from a particular PF, set one of the following attributes in the VM Template's `PCI` entry:
@@ -357,6 +359,7 @@ Common PCI attributes include:
 * `CLASS`
 * `VENDOR`
 * `SHORT_ADDRESS`
+* `SWITCH`
 * `TYPE`
 
 For SR-IOV VFs, `PF_IFNAME` or `PF_ADDRESS` can select the parent PF, as described in [Selecting Virtual Functions by Physical Function](#selecting-virtual-functions-by-physical-function).

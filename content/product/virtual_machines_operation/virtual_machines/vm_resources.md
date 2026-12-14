@@ -107,7 +107,9 @@ ID NETWORK      VLAN BRIDGE   IP              MAC
 ...
 ```
 
-You can also attach PCI and SR-IOV interfaces, including while the VM is running. Select the device by its address, ID, vendor, or class:
+You can also attach PCI and SR-IOV interfaces, including while the VM is running. VMs with a [PCIe switch topology]({{% relref "product/cluster_configuration/pci_passthrough_sriov/generic_devices.md#preserving-pcie-switch-topology" %}}) do not support attaching or detaching PCI network interfaces.
+
+To attach a PCI network interface, select the device by its address, ID, vendor, or class. For example:
 
 ```shell
 onevm nic-attach 2 --network net_172 --pci '00:06.1'
@@ -187,7 +189,9 @@ To detach a Security Group, click **Trash** next to the group, then confirm the 
 
 ## Attaching and Detaching PCI Devices
 
-You can attach or detach PCI devices when the VM is in the `POWEROFF` or `UNDEPLOYED` state. For example:
+VMs with a [PCIe switch topology]({{% relref "product/cluster_configuration/pci_passthrough_sriov/generic_devices.md#preserving-pcie-switch-topology" %}}) do not support PCI device attachment or detachment. You also cannot create a switch by attaching a second device with the same `SWITCH` label.
+
+For other VMs, you can attach or detach PCI devices in the `POWEROFF` or `UNDEPLOYED` state. For example:
 
 ```shell
 onevm pci-attach alpine01 --pci_class 0c03 --pci_device 0015 --pci_vendor 1912
@@ -202,7 +206,9 @@ onevm pci-detach alpine01 0
 
 You can resize a VM's virtual CPUs, memory, and allocated CPU capacity. Resize a VM in the `PENDING`, `HOLD`, `CLONING`, `CLONING_FAILURE`, `POWEROFF`, or `UNDEPLOYED` state, or with some limitations in the `RUNNING` state.
 
-To increase a VM's resources, use this procedure:
+If the VM has a [PCIe switch topology]({{% relref "product/cluster_configuration/pci_passthrough_sriov/generic_devices.md#preserving-pcie-switch-topology" %}}), you cannot resize its capacity in the `RUNNING` or `POWEROFF` state. To resize a deployed VM with this topology, undeploy it and wait for it to reach `UNDEPLOYED`.
+
+For other VMs, use the following procedure to increase capacity.
 
 - Prepare the VM for shutdown. For example, stop any services that require a manual shutdown.
 - Power off the VM and wait until it reaches the `POWEROFF` state.
