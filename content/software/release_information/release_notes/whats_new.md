@@ -36,6 +36,9 @@ OpenNebula 7.6 also introduces new Sunstone workflows, expanded NVIDIA GPU VM pr
 - Restricted-attribute configuration can now [protect a complete vector attribute]({{% relref "oned#oned-conf-restricted-attributes-configuration" %}}), such as `DISK`, `NIC`, or `PCI`, without listing each attribute within the vector separately [#7967](https://github.com/OpenNebula/one/issues/7967).
 - Add [`CEPH_FULL_COPY` and `CEPH_RBD_CONCURRENT_MANAGEMENT_OPS`]({{% relref "product/cluster_configuration/storage_system/ceph_ds.md#tune-vm-disk-provisioning" %}}) to control independent copies of non-persistent RBD format 2 disks and RBD management concurrency during disk provisioning [#8283](https://github.com/OpenNebula/one/issues/8283).
 - Reduce filesystem Image Datastore staging by writing remote imports directly to the destination and converting eligible local images without an intermediate copy [#7983](https://github.com/OpenNebula/one/issues/7983).
+- [Port Mirroring]({{% relref "port_mirroring" %}}) on Open vSwitch networks supports SPAN, RSPAN, GRE, and ERSPAN destinations, source NIC selection, VLAN filtering, and live updates through dedicated API and CLI operations.
+- Restricted-attribute configuration can now [protect a complete vector attribute]({{% relref "oned#oned-conf-restricted-attributes-configuration" %}}), such as `DISK`, `NIC`, or `PCI`, without listing each attribute within the vector separately.
+- PCI passthrough devices can now [retain their physical PCIe switch grouping]({{% relref "product/cluster_configuration/pci_passthrough_sriov/generic_devices.md#preserving-pcie-switch-topology" %}}) inside Virtual Machines running on KVM by sharing a `SWITCH` label. [#8280](https://github.com/OpenNebula/one/issues/8280)
 
 ## Sunstone
 

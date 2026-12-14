@@ -62,7 +62,7 @@ The following attributes can be overridden at Cluster and Host level, but not wi
 
 - `OVMF_UEFIS`: to specify allowed file paths for Open Virtual Machine Firmware
 - `Q35_ROOT_PORTS`: to modify the number of PCI devices that can be attached in q35 VMs (defaults to 16)
-- `Q35_NUMA_PCIE`: to generate a NUMA-aware PCIe topology for pinned VMs
+- `Q35_NUMA_PCIE` generates a NUMA-aware PCIe topology for pinned VMs. If you change this setting in `vmm_exec_kvm.conf`, restart `oned` to apply it. When OpenNebula next generates the deployment file for an existing VM, PCI devices may appear at different addresses in the guest.
 - `CGROUPS_VERSION`: Use ‘2’ to use Cgroup V2, all other values or undefined: use Cgroup V1
 - `EMULATOR_CPUS`: specifies which of the host physical CPUs runs the main QEMU emulator threadValue used for KVM option <cputune><emulatorpin cpuset=…>
 
