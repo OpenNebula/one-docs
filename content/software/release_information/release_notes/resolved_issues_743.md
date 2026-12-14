@@ -45,6 +45,7 @@ The following issues have been solved in 7.4.3:
 * Fix remote access to the default Guacamole daemon configuration that allowed files to be overwritten as `oneadmin` [#4582](https://github.com/OpenNebula/one-ee/issues/4582).
 * Fix OneBEX TM client connection issues when an HTTP proxy is configured or the server listens on a wildcard address [#8298](https://github.com/OpenNebula/one/issues/8298).
 * Fix concurrent LVM backups and storage operations interfering with each other [#8282](https://github.com/OpenNebula/one/issues/8282).
+* Fix LVM image imports ignoring the datastore's `STAGING_DIR` setting on the Front-end and on bridge Hosts [#8114](https://github.com/OpenNebula/one/issues/8114).
 * Fix images remaining in `DELETE` when multiple images are deleted concurrently [#8312](https://github.com/OpenNebula/one/issues/8312).
 * Fix a Scheduler deadlock over driver pipes when many VMs are pending [#8083](https://github.com/OpenNebula/one/issues/8083).
 * Fix an authorization flaw that allowed group administrators to assign the `server_cipher` or `server_x509` authentication driver.
