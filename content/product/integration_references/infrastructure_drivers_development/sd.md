@@ -227,6 +227,7 @@ You only need to implement one `mv` script, but consider the arguments received 
   - `vm_id` is the id of the VM
   - `ds_id` is the target datastore (the system datastore)
 - **snap_create_live**: Creates a disk snapshot of the selected disk while the VM is running in the hypervisor. This is a hypervisor operation.
+  - The selected freeze mode is stored in `/VM/TEMPLATE/DISK[DISK_ID=<disk_id>]/DISK_SNAPSHOT_FS_FREEZE` in the VM XML. See [Creating Disk Snapshots]({{% relref "product/virtual_machines_operation/virtual_machines/vm_resources.md#creating-disk-snapshots" %}}).
   - **ARGUMENTS**: `host:remote_system_ds/disk.i snapshot_id vm_id ds_id`
   - `remote_system_ds_dir` is the path for the VM directory in the system datastore in the Host
   - `host` is the target Host where the VM is running
@@ -290,6 +291,7 @@ VM = [ ID = ${vm_id}, MONITOR = "\
 
 - **monitor_ds**: monitors a **local-like** system datastore. Distributed system datastores should `exit 0` on the previous monitor script. Arguments and return values are the same as the monitor script.
 - **pre_backup** and **pre_backup_live**: These actions needs to generate disk backup images, as well as the VM XML representation in the folder `remote_system_ds/backup`. Each disk is created in the form `disk.<disk_id>.<increment_id>`. The VM representation is stored in a file named `vm.xml`. The live version needs to pause/snapshot the VM to create consistent backup images.
+  - For live KVM backups, the selected freeze mode is stored in `/VM/BACKUPS/BACKUP_CONFIG/FS_FREEZE` in the VM XML. See [Backup Modes]({{% relref "product/virtual_machines_operation/virtual_machine_backups/operations.md#backup-modes" %}}).
   - **ARGUMENTS**: `host:remote_system_ds disks deploy_id vm_id ds_id`
   - `remote_system_ds_dir` is the path for the VM directory in the system datastore in the Host
   - `host` is the target Host where the VM is running
