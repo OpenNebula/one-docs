@@ -831,16 +831,17 @@ The action String must be one of the following:
 - **Description**: Takes a new snapshot of the disk image
 - **Parameters**
 
-| Type   | Data Type   | Description                                 |
-|--------|-------------|---------------------------------------------|
-| IN     | String      | The session string.                         |
-| IN     | Int         | The object ID.                              |
-| IN     | Int         | Disk ID of the disk we want to snapshot.    |
-| IN     | String      | Description for the snapshot.               |
-| OUT    | Boolean     | true or false whenever is successful or not |
-| OUT    | Int/String  | The new snapshot ID / The error string.     |
-| OUT    | Int         | Error code.                                 |
-| OUT    | Int         | ID of the Image that caused the error.      |
+| Type   | Data Type   | Description                                                                   |
+|--------|-------------|-------------------------------------------------------------------------------|
+| IN     | String      | The session string.                                                           |
+| IN     | Int         | The object ID.                                                                |
+| IN     | Int         | Disk ID of the disk we want to snapshot.                                      |
+| IN     | String      | Description for the snapshot.                                                 |
+| IN     | String      | Filesystem freeze mode: `NONE` (default), `AGENT`, `SUSPEND`, or `AGENT_TRY`. |
+| OUT    | Boolean     | true or false whenever is successful or not                                   |
+| OUT    | Int/String  | The new snapshot ID / The error string.                                       |
+| OUT    | Int         | Error code.                                                                   |
+| OUT    | Int         | ID of the Image that caused the error.                                        |
 
 ### one.vm.disksnapshotdelete
 
