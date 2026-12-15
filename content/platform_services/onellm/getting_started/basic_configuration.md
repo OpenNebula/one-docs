@@ -12,7 +12,14 @@ Before users create Model Deployments, prepare a OneKS Kubernetes Cluster with m
 
 ## Prepare a Kubernetes Cluster with OneKS
 
-Complete the [OneKS Basic Configuration]({{% relref "platform_services/oneks/getting_started/basic_configuration.md" %}}), then follow the first two steps of the [Managed Kubernetes Quick Start]({{% relref "platform_services/oneks/getting_started/quick_start.md" %}}) ([Create a New K8s Cluster]({{% relref "platform_services/oneks/getting_started/quick_start/#create-a-new-k8s-cluster" %}}) and [Retrieve the Kubeconfig]({{% relref "platform_services/oneks/getting_started/quick_start/#retrieve-the-kubeconfig" %}})) to create and access a Kubernetes Cluster. **Do not** continue with the **Add Worker Capacity** section of that document, instead continue with [**Add OneLLM Workers**](#add-onellm-workers) below. 
+Complete the [OneKS Basic Configuration]({{% relref "platform_services/oneks/getting_started/basic_configuration.md" %}}). Ensure to complete the [configuration for the GPU]({{% relref "platform_services/oneks/getting_started/basic_configuration/#configuring-the-worker-nodes-for-gpus" %}}).
+
+Next follow the first two steps of the [Managed Kubernetes Quick Start]({{% relref "platform_services/oneks/getting_started/quick_start.md" %}}) to create and access a Kubernetes Cluster:
+
+* [Create a New K8s Cluster]({{% relref "platform_services/oneks/getting_started/quick_start/#create-a-new-k8s-cluster" %}})
+* [Retrieve the Kubeconfig]({{% relref "platform_services/oneks/getting_started/quick_start/#retrieve-the-kubeconfig" %}})
+
+**Do not** continue with the **Add Worker Capacity** section of that document, instead continue with [**Add OneLLM Workers**](#add-onellm-workers) below. 
 
 The target OneKS Cluster must:
 
@@ -280,7 +287,11 @@ Before creating the first Model Deployment, check the following:
 * **OneLLM Workers**: In the Cluster's **Node groups** tab, confirm that a group from the **OneLLM Workers** family is `RUNNING` and its worker nodes are ready. These workers provide the capacity where inference workloads will run.
 * **OneLLM Ready**: In the Cluster's **Applications** tab, confirm that the OneLLM Ready installation has reached `ready` and its managed dependencies have completed installation. The shared platform must be available before Model Deployments are created.
 * **User access**: Confirm that the intended users can access the target Cluster and have permission to register Models and create Model Deployments. When using an existing Model, they also need access to its registration. See [Configure User Access](#configure-user-access) for the required permissions and Sunstone view settings.
-* **GPUs, when required**: Confirm that the GPUs assigned to the worker VMs are available as Kubernetes GPU resources. The GPU count requested by a Model Deployment must fit the devices available on a suitable worker. This check is only needed for deployments that use GPUs.
+* **GPUs, when required**: Confirm that the GPUs assigned to the worker VMs are available as Kubernetes GPU resources. The GPU count requested by a Model Deployment must fit the devices available on a suitable worker. This check is only needed for deployments that use GPUs. You can use the following command to confirm that GPUs are available:
+
+  ```shell
+  kubectl get nodes -o custom-columns='NAME:.metadata.name,GPUS:.status.allocatable.nvidia\.com/gpu'
+  ```
 
 ## Next Steps
 
