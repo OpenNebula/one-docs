@@ -2,14 +2,12 @@
 title: "NVIDIA GPU Operator"
 linkTitle: "GPU Operator"
 date: "2026-10-01"
-description: "NVIDIA GPU Operator application distributed with OneKS."
+description:
 categories:
 tags:
 weight: "2"
 type: docs
 ---
-
-## Description and Purpose
 
 The [**NVIDIA GPU Operator**](https://docs.nvidia.com/datacenter/cloud-native/gpu-operator/latest/) deploys the NVIDIA GPU software stack required to expose and manage NVIDIA GPUs in Kubernetes. Use it on K8s Clusters with NVIDIA GPU worker nodes so workloads can request GPU resources through Kubernetes.
 
