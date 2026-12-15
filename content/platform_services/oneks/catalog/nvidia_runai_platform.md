@@ -2,14 +2,12 @@
 title: "NVIDIA Run:ai Platform"
 linkTitle: "Run:ai"
 date: "2026-10-01"
-description: "NVIDIA Run:ai control-plane application distributed with OneKS."
+description:
 categories:
 tags:
 weight: "4"
 type: docs
 ---
-
-## Description and Purpose
 
 The [**NVIDIA Run:ai Platform**](https://docs.nvidia.com/run-ai/self-hosted/index.html) installs the Run:ai control plane with managed ingress, GPU, monitoring, storage, certificate, and CA-distribution components. Use it to provide centralized Run:ai scheduling and administration services for AI workloads.
 
