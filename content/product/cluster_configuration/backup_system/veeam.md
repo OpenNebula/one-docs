@@ -185,6 +185,7 @@ In the same configuration file, configure the OneBEX port and the port range res
 * `onebex_port_ssl`: HTTPS port that oVirtAPI advertises to Veeam for downloads. The default is `13015`. To use this port, [configure TLS on the Hosts](#41-configure-tls-on-the-hosts). Set it to `null` to advertise HTTP for OneBEX downloads.
 * `port_min` and `port_max`: Range of available ports reserved for interactive restores.
 * `ports_path`: File where the oVirtAPI Server tracks ports used for interactive restores.
+* `max_writers`: Number of parallel write tasks used to restore the image. This value should match `ONE_BEX_WRITER_MAX_THREADS` on the Front-end. See [Parallel Restore Writes]({{% relref "product/integration_references/infrastructure_drivers_development/interactive_backup#parallel-restore-writes" %}}).
 
 To override backup and restore defaults, see [Tune oVirtAPI Timeouts and Retries (Optional)](#tune-ovirtapi-timeouts-and-retries-optional).
 
