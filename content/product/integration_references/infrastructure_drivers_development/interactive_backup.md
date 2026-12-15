@@ -244,14 +244,22 @@ onebex://<IMAGE_DS_ID>:<PORT_ID>
 By default, the restore writer listens on all interfaces (`0.0.0.0`). Set the `ONE_BEX_WRITER_ADDR` environment variable in the Front-end to constrain it to listen on a specific address. Since the writer accepts raw image data without authentication or encryption, restrict the restore transfer ports at the firewall to the integration components that send restore data.
 {{< /alert >}}
 
-The writer accepts one frame per TCP connection. Each frame starts with a one-byte type:
+### Parallel Restore Writes
+
+Interactive restores support concurrent writes to the same image. Backup integrations can upload different disk ranges in parallel, improving restore throughput. The writer streams incoming data in small chunks, so it does not need to hold an entire upload in memory.
+
+The `ONE_BEX_WRITER_MAX_THREADS` environment variable sets the maximum number of connections processed concurrently by each image's restore writer. The default is `4`. Use `1` to process connections sequentially. This limit applies separately to each image being restored.
+
+### Restore Transfer Protocol
+
+The writer accepts one frame per TCP connection and can process multiple connections concurrently. Integrations should send non-overlapping disk ranges when uploading in parallel. Each frame starts with a one-byte type:
 
 | Type | Name | Payload |
 |------|------|---------|
 | `0x00` | `DATA` | Three unsigned 64-bit big-endian integers containing the start byte, payload size, and total image size, followed by the image data. |
 | `0x01` | `FINISH` | No payload. Stops the writer and lets OpenNebula finalize the restore transfer. |
 
-After sending all the image data, the integration must open one final connection to the restore transfer port and send the `FINISH` frame. The integration must also send this frame when a restore is cancelled or fails. Do not send more data after the `FINISH` frame.
+After sending all the image data, the integration must open one final connection to the restore transfer port and send the `FINISH` frame. The writer stops accepting new connections and waits for active writes to complete before closing the `FINISH` connection. The integration must also send this frame when a restore is cancelled or fails. Do not send more data after the `FINISH` frame.
 
 If a restore fails, the restored Image remains in `LOCKED` state and should be removed manually:
 
