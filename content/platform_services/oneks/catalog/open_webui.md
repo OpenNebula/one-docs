@@ -7,7 +7,7 @@ weight: "6"
 type: docs
 ---
 
-**Open WebUI** provides a web interface for model endpoints. The OneKS application installs one Open WebUI instance with SQLite and persistent Longhorn storage. Connect it to an existing inference endpoint or a configured gateway such as [LiteLLM]({{% relref "platform_services/oneks/catalog/litellm.md" %}}).
+**Open WebUI** provides a web interface for model endpoints. The OneKS application installs one Open WebUI instance with SQLite and persistent Longhorn storage. Connect it to an existing inference endpoint, such as one created by [OneLLM]({{% relref "platform_services/onellm/getting_started/overview.md" %}}), or a configured gateway such as [LiteLLM]({{% relref "platform_services/oneks/catalog/litellm.md" %}}).
 
 | **Attribute** | **Value** |
 | --- | --- |
@@ -49,6 +49,8 @@ Open `http://<EXTERNAL_IP>` in a web browser, using the external address shown f
 Follow the [Open WebUI documentation](https://docs.openwebui.com/) to configure user access and model connections. Supply the selected inference endpoint or LiteLLM gateway address and its required credentials. The connection must be reachable from the Open WebUI workload.
 
 OneKS does not automatically configure these connections or register Models in OneLLM. Complete the [OneLLM Quick Start]({{% relref "platform_services/onellm/getting_started/quick_start.md" %}}) separately when using OneLLM as the inference backend.
+
+Follow the [OneLLM integration guide]({{% relref "platform_services/onellm/integrations/open_webui/overview.md" %}}) to connect Open WebUI to a OneLLM deployment and chat with the model.
 
 ## Persistent Data
 

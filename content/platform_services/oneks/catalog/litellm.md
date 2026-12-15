@@ -46,7 +46,18 @@ Open `http://<EXTERNAL_IP>:4000` in a web browser, using the external address sh
 
 Use the generated master-key Secret for administrative access. Its name is based on the installation's resource name prefix and ends in `-masterkey`; the key is `master-key`. Follow the [LiteLLM Proxy documentation](https://docs.litellm.ai/docs/proxy/quick_start) for configuring providers, model routes, and client access.
 
+For the default release name and namespace, retrieve the master key with:
+
+```shell
+KUBECONFIG=./kubeconfig kubectl -n litellm \
+  get secret litellm-masterkey -o jsonpath='{.data.master-key}' \
+  | base64 --decode
+printf '\n'
+```
+
 OneKS does not automatically register OneLLM deployments in LiteLLM. Configure their inference URLs and served model names after the deployments reach `RUNNING`. The default OneLLM served name is `onellm-<DEPLOYMENT_ID>`. LiteLLM configuration does not create Model Deployments or allocate inference workers.
+
+Follow the [OneLLM integration guide]({{% relref "platform_services/onellm/integrations/litellm/overview.md" %}}) to register deployments manually, configure the gateway model identifier, and provide consumer access through LiteLLM.
 
 ## Persistent Data
 

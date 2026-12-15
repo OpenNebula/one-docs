@@ -129,7 +129,7 @@ OneLLM can be accessed through the following interfaces:
 
 The following optional applications can be used to consume or organize access to model inference:
 
-* [**LiteLLM**]({{% relref "platform_services/oneks/catalog/litellm.md" %}}): Provides an LLM gateway and administration interface that can be configured to route requests to OneLLM inference endpoints.
-* [**Open WebUI**]({{% relref "platform_services/oneks/catalog/open_webui.md" %}}): Provides a web interface that can connect to model endpoints directly or through a gateway such as LiteLLM.
+* [**LiteLLM**]({{% relref "platform_services/onellm/integrations/litellm/overview.md" %}}): Provides an LLM gateway and administration interface. Follow the integration guide to register inference endpoints and manage consumer access.
+* [**Open WebUI**]({{% relref "platform_services/onellm/integrations/open_webui/overview.md" %}}): Provides a web chat interface. Follow the integration guide to connect OneLLM endpoints and chat with models.
 
 Both applications are available in the [OneKS Application Catalog]({{% relref "platform_services/oneks/catalog/_index.md" %}}). They are configured separately and are not required to register Models or create Model Deployments with OneLLM.

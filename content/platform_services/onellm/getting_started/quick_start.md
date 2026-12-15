@@ -161,5 +161,5 @@ Once you have completed this quick-start guide, you can move on to deploying Mod
 
 The deployed Model can also be connected to additional tools for managing access or chatting through a web browser. The [OneKS Application Catalog]({{% relref "platform_services/oneks/catalog/_index.md" %}}) includes the following optional applications:
 
-* [**LiteLLM**]({{% relref "platform_services/oneks/catalog/litellm.md" %}}): Adds an LLM gateway and administration interface to manage and route requests to inference endpoints.
-* [**Open WebUI**]({{% relref "platform_services/oneks/catalog/open_webui.md" %}}): Provides a web chat interface that connects to the Model's inference endpoint directly or through LiteLLM.
+* [**LiteLLM**]({{% relref "platform_services/onellm/integrations/litellm/quick_start.md" %}}): Follow the integration guide to add the deployed Model to LiteLLM and manage consumer access through its gateway.
+* [**Open WebUI**]({{% relref "platform_services/onellm/integrations/open_webui/quick_start.md" %}}): Follow the integration guide to connect the Model's inference endpoint to a web chat interface.
