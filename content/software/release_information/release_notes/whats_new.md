@@ -19,6 +19,7 @@ This page will contain the list of new features in OpenNebula 7.6.0.
 - PCI passthrough devices can now [retain their physical PCIe switch grouping]({{% relref "product/cluster_configuration/pci_passthrough_sriov/generic_devices.md#preserving-pcie-switch-topology" %}}) inside Virtual Machines running on KVM by sharing a `SWITCH` label. [#8280](https://github.com/OpenNebula/one/issues/8280)
 
 ## Sunstone
+- Add hook management to Sunstone, allowing administrators to create and manage API-call and state-change hooks for VMs, Hosts, Images, and Virtual Networks. They can configure triggers and execution settings and review execution history, including exit codes, standard output, and standard error, directly in Sunstone [#6863](https://github.com/OpenNebula/one/issues/6863).
 - Redesigned multi-step creation forms with a responsive layout, adaptive step navigation, and a dedicated creation header with progress and cancellation controls [#8038](https://github.com/OpenNebula/one/issues/8038).
 - Add [**Copy link**]({{% relref "fireedge_sunstone#sharing-resource-links" %}}) to Sunstone resource drawers. Users can share a direct link that preserves the target resource and zone through sign-in [#8144](https://github.com/OpenNebula/one/issues/8144).
 
