@@ -169,7 +169,7 @@ If you  are using `BRIDGE_LIST` you need to install any tool needed to access th
 
 The `/var/lib/one/remotes/etc/datastore/datastore.conf` file on the Front-end defines global settings for datastore drivers. It uses shell syntax (`NAME="value"`). Set these variables in the configuration file rather than in individual datastore templates.
 
-| Variable | Description | Default |
+| **Variable** | **Description** | **Default** |
 |----------|-------------|---------|
 | `SUPPORTED_FS` | Comma-separated list of file systems that drivers can use to create formatted `DATABLOCK` images. The corresponding `mkfs` utility must be installed wherever the driver formats the image. | `ext2,ext3,ext4,xfs` |
 | `FS_OPTS_<FS>` | Extra options passed to `mkfs` for a specific file system. For example, `FS_OPTS_ext4="-b 4096"` sets the block size for new ext4 file systems. | Unset; `mkfs` uses its defaults. |
