@@ -76,3 +76,4 @@ The following issues have been solved in 7.4.3:
 * Fix temporary image files remaining on the Front-end after failed interactive restores [#8322](https://github.com/OpenNebula/one/issues/8322).
 * Fix manually applied Image locks being cleared when the last VM using the image terminates [#8371](https://github.com/OpenNebula/one/issues/8371).
 * Fix VM HA recovery failures when a disk symlink on the destination Host already points to the correct LVM logical volume [#8385](https://github.com/OpenNebula/one/issues/8385).
+* Fix Problematic behavior in Sunstone memory unit in multiple operations [#8362](https://github.com/OpenNebula/one/issues/8362).
