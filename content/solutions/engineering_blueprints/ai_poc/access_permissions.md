@@ -65,7 +65,7 @@ In **Views**, configure both group members and the administrator:
 2. Under **Views - Admin**, set **Default view** to **Cloud view**. Enable **Cloud view** and disable the other views.
 3. Continue to **System**, keep the default settings, and click **Finish**.
 
-The view selects the Sunstone interface. The permissions determine which operations the user can perform. Set both view sections so the tenant administrator and group members use the assigned interface. [Configuring Access to Sunstone Views]({{% relref "product/cloud_system_administration/multitenancy/fireedge_sunstone_views.md#fireedge-suns-views-configuring-access" %}})
+The view selects the Sunstone interface. The permissions determine which operations the user can perform. When [configuring access to Sunstone views]({{% relref "product/cloud_system_administration/multitenancy/fireedge_sunstone_views.md#fireedge-suns-views-configuring-access" %}}), set both view sections so the tenant administrator and group members use the assigned interface.
 
 ## Step 3: Create the Tenant Virtual Network
 
@@ -80,7 +80,7 @@ As **ncp-operator**, open **Networks -> Virtual Networks -> Create Virtual Netwo
   alt="General settings for the example vm-public network on Cluster 0" align="center" width="90%" mb="20px"
 >}}
 
-**Configuration.** Select the supplied **Driver**. For the **Bridged** example, leave **Use private host networking or a user-defined bridge** off, enter the supplied **Physical device**, enable **Custom name for bridge**, and enter the supplied **Bridge**. The screenshot uses `enp33s0f2np2` and `br0`. If the PoC uses a VLAN, use the driver and VLAN settings supplied for that network. [Virtual Network Drivers]({{% relref "product/cluster_configuration/networking_system/manage_vnets/" %}})
+**Configuration.** Select the [Virtual Network driver]({{% relref "product/cluster_configuration/networking_system/manage_vnets/" %}}) supplied for your PoC. For the **Bridged** example, leave **Use private host networking or a user-defined bridge** off, enter the supplied **Physical device**, enable **Custom name for bridge**, and enter the supplied **Bridge**. The screenshot uses `enp33s0f2np2` and `br0`. If the PoC uses a VLAN, use the driver and VLAN settings supplied for that network.
 
 {{< image
   path="/images/poc/ai_poc/multitenancy/network-bridge.png"
@@ -101,11 +101,11 @@ As **ncp-operator**, open **Networks -> Virtual Networks -> Create Virtual Netwo
   alt="Public network Context tab with the example mask, gateway, and DNS filled in" align="center" width="90%" mb="20px"
 >}}
 
-Click **Finish**, then open the saved network and check the settings and IPv4 range. For GPU as a Service, add this network to the tenant VDC in [Step 4](#step-4-assign-infrastructure-through-a-vdc). For OneKS or OneLLM, continue with [Prepare the Public Network](#prepare-the-public-network) to check the LoadBalancer ranges, then prepare the private network.
+Click **Finish**, then open the saved network and check the settings and IPv4 range. For GPU as a Service, follow [Step 4](#step-4-assign-infrastructure-through-a-vdc) to add this network to the tenant VDC. For OneKS or OneLLM, continue with [Prepare the Public Network](#prepare-the-public-network) to check the LoadBalancer ranges, then prepare the private network.
 
 ## Step 4: Assign Infrastructure Through a VDC
 
-A VDC associates the tenant group with the Hosts, datastores, and Virtual Networks that it can use. OpenNebula creates the infrastructure ACLs from the VDC assignments. Share operator-owned appliance templates and images separately using [Grant Access to Specific Resources](#grant-access-to-specific-resources).
+A [VDC]({{% relref "product/cloud_system_administration/multitenancy/manage_vdcs/" %}}) associates the tenant group with the Hosts, datastores, and Virtual Networks that it can use. OpenNebula creates the infrastructure ACLs from the VDC assignments. Follow [Grant Access to Specific Resources](#grant-access-to-specific-resources) to share operator-owned appliance templates and images separately.
 
 1. Open **System -> VDCs** and start the creation wizard.
 2. Set the VDC name to `vm-tenant-vdc`.
@@ -149,7 +149,7 @@ Open the saved VDC and confirm that it contains `vm-tenant` and the selected res
   alt="Tenant group associated with its saved VDC" align="center" width="90%" mb="20px"
 >}}
 
-The VDC grants access to infrastructure. It does not reserve a physical GPU. See [VDCs]({{% relref "product/cloud_system_administration/multitenancy/manage_vdcs/" %}}) for more details.
+The VDC grants access to infrastructure. It does not reserve a physical GPU.
 
 ## Step 5: Set the Tenant Quotas
 
@@ -168,7 +168,7 @@ This sets `PCI_DEV = 1` across the group's VMs. When the only non-network PCI de
   alt="Set the tenant group global PCI Devices quota to one" align="center" width="90%" mb="20px"
 >}}
 
-You can also set limits for CPU, memory and the number of VMs in **VM Quota**. See [Usage Quotas]({{% relref "product/cloud_system_administration/capacity_planning/quotas/" %}}).
+You can also set [usage quotas]({{% relref "product/cloud_system_administration/capacity_planning/quotas/" %}}) for CPU, memory and the number of VMs in **VM Quota**.
 
 The `vm-tenant` setup is complete. Continue with [GPU as a Service]({{% relref "solutions/engineering_blueprints/ai_poc/gpu_vm/" %}}) to prepare the VM template and grant the tenant access to it.
 
@@ -196,7 +196,7 @@ Set the service view as the default and enabled view in both **Views - Groups** 
 
 ### Kubernetes Services: OneKS and OneLLM
 
-Use the public and private network settings supplied for each Kubernetes Cluster. The public network provides external connectivity. The private network connects the Cluster router, control-plane VMs, and worker VMs. [OneKS Public and Private Virtual Networks]({{% relref "platform_services/oneks/getting_started/basic_configuration.md#public-and-private-virtual-networks" %}})
+Use the settings supplied for the [public and private Virtual Networks]({{% relref "platform_services/oneks/getting_started/basic_configuration.md#public-and-private-virtual-networks" %}}) of each Kubernetes Cluster. The public network provides external connectivity. The private network connects the Cluster router, control-plane VMs, and worker VMs.
 
 #### Prepare the Public Network
 
@@ -216,7 +216,7 @@ After adding the IPv4 range, open the public network and select **Address Ranges
   alt="Ethernet address range example with size 10, Shared off, and First MAC address blank" align="center" width="90%" mb="20px"
 >}}
 
-In the saved network, confirm that **Address Ranges** shows IPv4 at ID `0` and Ethernet at ID `1`, with enough free leases in each range. Ask the PoC team to correct any mismatch before deploying the Services. [OneKS LoadBalancer Network Requirements]({{% relref "platform_services/oneks/management/configuration.md#public-virtual-network-for-loadbalancer-services" %}})
+Check the saved network against the [OneKS LoadBalancer network requirements]({{% relref "platform_services/oneks/management/configuration.md#public-virtual-network-for-loadbalancer-services" %}}). Confirm that **Address Ranges** shows IPv4 at ID `0` and Ethernet at ID `1`, with enough free leases in each range. Ask the PoC team to correct any mismatch before deploying the Services.
 
 {{< image
   path="/images/poc/ai_poc/multitenancy/kubernetes-public-ranges.png"
@@ -241,14 +241,14 @@ Open **Networks -> Virtual Networks -> Create Virtual Network**. In **General**,
   alt="Example private IPv4 range starting at 192.168.160.1 with 254 addresses" align="center" width="90%" mb="20px"
 >}}
 
-**Context.** Enter the supplied **Network mask** and leave **Gateway** and **DNS** blank for this PoC setup. OneKS configures the control plane and workers to use the Virtual Router's private IP as their gateway. The screenshot shows a mask of `255.255.255.0`. [OneKS Network Setup]({{% relref "platform_services/oneks/getting_started/basic_configuration.md#public-and-private-virtual-networks" %}})
+**Context.** Enter the supplied **Network mask** and leave **Gateway** and **DNS** blank for this PoC setup. With the [OneKS private network configuration]({{% relref "platform_services/oneks/getting_started/basic_configuration.md#public-and-private-virtual-networks" %}}), the control plane and workers use the Virtual Router's private IP as their gateway. The screenshot shows a mask of `255.255.255.0`.
 
 {{< image
   path="/images/poc/ai_poc/multitenancy/kubernetes-private-context.png"
   alt="Private network Context tab with the example mask filled in and Gateway and DNS blank" align="center" width="90%" mb="20px"
 >}}
 
-Click **Finish** and confirm the network has the assigned private IPv4 range. Add both networks to the tenant VDC in [Step 4](#step-4-assign-infrastructure-through-a-vdc). Give the tenant administrator the names of the public and private networks and the OpenNebula Cluster to select in the OneKS wizard.
+Click **Finish** and confirm the network has the assigned private IPv4 range. Follow [Step 4](#step-4-assign-infrastructure-through-a-vdc) to add both networks to the tenant VDC. Give the tenant administrator the names of the public and private networks and the OpenNebula Cluster to select in the OneKS wizard.
 
 ### Resource Access and Quotas
 
@@ -288,7 +288,7 @@ In the wizard, **A group** identifies who receives access. The **Identifier** sc
   alt="Sunstone ACL summary confirming USE access for the VM tenant group on a specific template" align="center" width="90%" mb="20px"
 >}}
 
-Keep the appliance objects owned by the operator. If the evaluation requires exclusive access, review the objects' group and other permissions and any existing ACLs, because grants are cumulative. [Managing ACLs via Sunstone]({{% relref "product/cloud_system_administration/multitenancy/chmod.md#managing-acls-via-sunstone" %}})
+Keep the appliance objects owned by the operator. If the evaluation requires exclusive access, review the objects' group and other permissions and [check existing ACLs in Sunstone]({{% relref "product/cloud_system_administration/multitenancy/chmod.md#managing-acls-via-sunstone" %}}), because grants are cumulative.
 
 Before handing over, check access in the tenant administrator's service view. For GPU as a Service, confirm the template is available to instantiate and check that its disk images are **READY**. For Kubernetes as a Service or Token Factory, confirm that the assigned Cluster and networks appear in the OneKS creation wizard. The tenant's first VM or Cluster deployment confirms that its permissions, image access, and VDC resources work together.
 

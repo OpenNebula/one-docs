@@ -29,7 +29,7 @@ Complete the shared [Kubernetes network preparation]({{% relref "solutions/engin
 
 ### Grant the Tenant Appliance Access
 
-Grant the Kubernetes tenant group **USE** on the supplied OneKS appliance template and its images. Confirm that the group also has **USE** on the physical OpenNebula Cluster assigned to the evaluation. [Grant Access to Specific Resources]({{% relref "solutions/engineering_blueprints/ai_poc/access_permissions.md#grant-access-to-specific-resources" %}})
+Follow the steps to [grant access to specific resources]({{% relref "solutions/engineering_blueprints/ai_poc/access_permissions.md#grant-access-to-specific-resources" %}}) and give the Kubernetes tenant group **USE** on the supplied OneKS appliance template and its images. Confirm that the group also has **USE** on the physical OpenNebula Cluster assigned to the evaluation.
 
 Give the tenant administrator their account details, the assigned network names, the OpenNebula Cluster, and the GPU worker flavour and capacity.
 
@@ -39,21 +39,21 @@ Sign in with the tenant administrator account in the **Cloud view** prepared for
 
 ### Step 1: Create the Kubernetes Cluster
 
-Use the assigned public and private networks and the Kubernetes version and control-plane resources supplied for your PoC. Wait for the Cluster to reach `RUNNING`. [Create a New K8s Cluster]({{% relref "platform_services/oneks/getting_started/quick_start.md#create-a-new-k8s-cluster" %}})
+[Create a Kubernetes Cluster]({{% relref "platform_services/oneks/getting_started/quick_start.md#create-a-new-k8s-cluster" %}}) using the assigned public and private networks and the Kubernetes version and control-plane resources supplied for your PoC. Wait for the Cluster to reach `RUNNING`.
 
 ### Step 2: Add a GPU Worker
 
-Create a GPU node group using the supplied flavour from the **OneLLM Workers** family. The PoC team configures this flavour with PCI passthrough for the assigned GPU. If you also need a CPU-only node group, use the supplied **General Purpose** flavour. [Add Worker Capacity]({{% relref "platform_services/oneks/getting_started/quick_start.md#add-worker-capacity" %}})
+[Add a GPU node group]({{% relref "platform_services/oneks/getting_started/quick_start.md#add-worker-capacity" %}}) using the supplied flavour from the **OneLLM Workers** family. The PoC team configures this flavour with PCI passthrough for the assigned GPU. If you also need a CPU-only node group, use the supplied **General Purpose** flavour.
 
 Wait for the node group and Cluster to return to `RUNNING`. Verify that Kubernetes can use the assigned GPU in Step 4. If the check fails, ask the NCP operator to confirm the GPU assignment under **PCI** in the worker VM details.
 
 ### Step 3: Install NVIDIA GPU Operator
 
-Install the catalog application in the Kubernetes Cluster and wait for it to become **Ready**. The checks below use `gpu-operator` as the target namespace. [NVIDIA GPU Operator catalog entry]({{% relref "platform_services/oneks/catalog/nvidia_gpu_operator.md" %}})
+Use the [NVIDIA GPU Operator catalog entry]({{% relref "platform_services/oneks/catalog/nvidia_gpu_operator.md" %}}) to install the application in the Kubernetes Cluster, then wait for it to become **Ready**. The checks below use `gpu-operator` as the target namespace.
 
 ### Step 4: Verify the Cluster and GPU
 
-Retrieve the administrative kubeconfig, save it as `oneks-admin.conf`, and use it to inspect node readiness and GPU capacity. [Retrieve the Kubeconfig]({{% relref "platform_services/oneks/getting_started/quick_start.md#retrieve-the-kubeconfig" %}})
+[Retrieve the administrative kubeconfig]({{% relref "platform_services/oneks/getting_started/quick_start.md#retrieve-the-kubeconfig" %}}), save it as `oneks-admin.conf`, and use it to inspect node readiness and GPU capacity.
 
 ```shell
 export KUBECONFIG="$PWD/oneks-admin.conf"
@@ -67,7 +67,7 @@ Record the **Ready** control plane and GPU worker, the GPU Operator workload sta
 
 ### Step 5: Provide End-User Access
 
-Prepare the user's Kubernetes identity, namespace, and kubeconfig. Use `oneks-admin.conf` for administrative steps and save the user's separate kubeconfig as `oneks-user.conf`. [Multi-tenant Access to OneKS Managed Kubernetes Clusters]({{% relref "platform_services/oneks/management/multi_tenant.md" %}})
+Follow the guide to [multi-tenant access in OneKS]({{% relref "platform_services/oneks/management/multi_tenant.md" %}}) to prepare the user's Kubernetes identity, namespace, and kubeconfig. Use `oneks-admin.conf` for administrative steps and save the user's separate kubeconfig as `oneks-user.conf`.
 
 For the VectorAdd test, the user's Kubernetes role needs permission to create, get, list, watch, patch, update and delete Jobs, to get, list and watch Pods and Events, and to read Pod logs in the assigned namespace. Give the user the tenant kubeconfig and namespace, and verify that the Kubernetes API is reachable over the PoC VPN and one GPU resource is available.
 
@@ -174,7 +174,7 @@ This removes the test Job and its Pod and releases the GPU resource for another 
 
 The tenant administrator can manage node groups and applications in OneKS. End users can submit other workloads within their assigned Kubernetes permissions and available resources.
 
-For LLM model deployment and consumption through LiteLLM, use the separate [Token Factory]({{% relref "solutions/engineering_blueprints/ai_poc/ai_inference/" %}}).
+Follow the [Token Factory guide]({{% relref "solutions/engineering_blueprints/ai_poc/ai_inference/" %}}) to deploy an LLM and access it through LiteLLM.
 
 ## PoC Success Criteria
 

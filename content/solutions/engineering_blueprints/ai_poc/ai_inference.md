@@ -21,7 +21,7 @@ Follow the [VPN connection guide]({{% relref "solutions/engineering_blueprints/a
 ## NCP Operator
 
 1. Follow the instructions for [OneKS and OneLLM tenants]({{% relref "solutions/engineering_blueprints/ai_poc/access_permissions.md#tenants-for-oneks-and-onellm" %}}) to prepare the Token Factory tenant. Use **AI Operator view**, the assigned VDC resources, and sufficient quotas for the service and inference Clusters. Use the public IPv4 and Ethernet ranges required for the Kubernetes LoadBalancer Services.
-2. Follow the instructions to [grant access to specific resources]({{% relref "solutions/engineering_blueprints/ai_poc/access_permissions.md#grant-access-to-specific-resources" %}}). Give the Token Factory tenant group **USE** on the supplied OneKS appliance template, its images, and the assigned OpenNebula Cluster.
+2. Follow the steps to [grant access to specific resources]({{% relref "solutions/engineering_blueprints/ai_poc/access_permissions.md#grant-access-to-specific-resources" %}}) and give the Token Factory tenant group **USE** on the supplied OneKS appliance template, its images, and the assigned OpenNebula Cluster.
 3. Give the tenant administrator their account details, assigned networks, available GPU profile, and the model source and revision approved for the evaluation.
 
 ## Tenant Administrator
@@ -92,8 +92,8 @@ Open the supplied Open WebUI address and use the sign-in details provided for th
 ## Troubleshooting and Cleanup
 
 - If a LoadBalancer address stays pending, ask the NCP operator to [check the public network ranges]({{% relref "solutions/engineering_blueprints/ai_poc/access_permissions.md#prepare-the-public-network" %}}) for available IPv4 and Ethernet leases.
-- If the deployment or direct request fails, use the [OneLLM troubleshooting guide]({{% relref "platform_services/onellm/management/monitoring_and_troubleshooting.md" %}}). If the direct request succeeds, check the connection using the [LiteLLM troubleshooting guide]({{% relref "platform_services/onellm/integrations/litellm/troubleshooting.md" %}}) or the [Open WebUI troubleshooting guide]({{% relref "platform_services/onellm/integrations/open_webui/troubleshooting.md" %}}).
-- When the evaluation is complete, [remove the LiteLLM route]({{% relref "platform_services/onellm/integrations/litellm/operations.md#update-or-remove-a-model-route" %}}) and [remove the Open WebUI connection]({{% relref "platform_services/onellm/integrations/open_webui/operations.md#update-or-remove-a-connection" %}}) if they are no longer needed. Then [delete the OneLLM deployment]({{% relref "platform_services/onellm/management/model_deployments_management.md#deleting-a-model-deployment" %}}).
+- Use the [OneLLM troubleshooting guide]({{% relref "platform_services/onellm/management/monitoring_and_troubleshooting.md" %}}) if the deployment or direct request fails. If the direct request succeeds, use the [LiteLLM troubleshooting guide]({{% relref "platform_services/onellm/integrations/litellm/troubleshooting.md" %}}) or the [Open WebUI troubleshooting guide]({{% relref "platform_services/onellm/integrations/open_webui/troubleshooting.md" %}}) to check the connection.
+- When the evaluation is complete, [remove the LiteLLM route]({{% relref "platform_services/onellm/integrations/litellm/operations.md#update-or-remove-a-model-route" %}}) and [remove the Open WebUI connection]({{% relref "platform_services/onellm/integrations/open_webui/operations.md#update-or-remove-a-connection" %}}) if they are no longer needed. Then [delete the OneLLM deployment]({{% relref "platform_services/onellm/management/model_deployments_management.md#deleting-a-model-deployment" %}}) in Sunstone.
 
 ## PoC Success Criteria
 

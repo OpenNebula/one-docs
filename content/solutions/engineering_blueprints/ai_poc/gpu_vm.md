@@ -27,7 +27,7 @@ Sign into Sunstone as **ncp-operator**. This account needs permission to import 
 
 ### Import the vLLM Appliance
 
-In Sunstone, import the vLLM appliance variant that matches the assigned Host's hypervisor and architecture. Enable **Export associated VM templates/images** and select the image datastore assigned to the tenant's VDC. Wait for the image to reach **READY**. Record the template ID from **Templates -> VM Templates** and the IDs of the images attached to its disks. You need those IDs when you grant access. [Marketplace Appliances in Sunstone]({{% relref "product/apps-marketplace/managing_marketplaces/marketapps.md#using-sunstone-to-manage-marketplace-appliances" %}})
+[Import the vLLM appliance in Sunstone]({{% relref "product/apps-marketplace/managing_marketplaces/marketapps.md#using-sunstone-to-manage-marketplace-appliances" %}}), selecting the variant that matches the assigned Host's hypervisor and architecture. Enable **Export associated VM templates/images** and select the image datastore assigned to the tenant's VDC. Wait for the image to reach **READY**. Record the template ID from **Templates -> VM Templates** and the IDs of the images attached to its disks. You need those IDs when you grant access.
 
 {{< image
   path="/images/poc/ai_poc/gpu_as_a_service/appliance-import.png"
@@ -58,7 +58,7 @@ See [Generic PCI Devices]({{% relref "product/cluster_configuration/pci_passthro
 
 ### Grant the Tenant Access
 
-Grant the VM tenant group **USE** on the prepared vLLM template and on each image referenced by its disks. Check that the tenant can open the template in **Cloud view**. Give the tenant administrator the Sunstone address, account details, and the template name. [Grant Access to Specific Resources]({{% relref "solutions/engineering_blueprints/ai_poc/access_permissions.md#grant-access-to-specific-resources" %}})
+Follow the steps to [grant access to specific resources]({{% relref "solutions/engineering_blueprints/ai_poc/access_permissions.md#grant-access-to-specific-resources" %}}) and give the VM tenant group **USE** on the prepared vLLM template and on each image referenced by its disks. Check that the tenant can open the template in **Cloud view**. Give the tenant administrator the Sunstone address, account details, and the template name.
 
 ## Tenant Administrator
 
@@ -83,7 +83,7 @@ Keep the matching private key on your laptop. Use it to connect to the VM over S
 
 ### Create the GPU VM
 
-1. In **Cloud view**, use the VM creation action and select the shared `vllm` template. [Instantiating Templates]({{% relref "product/virtual_machines_operation/virtual_machines/vm_templates.md#instantiating-templates" %}})
+1. In **Cloud view**, use the [VM creation action]({{% relref "product/virtual_machines_operation/virtual_machines/vm_templates.md#instantiating-templates" %}}) and select the shared `vllm` template.
 2. Enter a VM name, for example `vllm_engine`.
 3. Check the selected capacity against the model requirements and the tenant quota.
 4. Continue to **User inputs**.
@@ -102,7 +102,7 @@ Keep the matching private key on your laptop. Use it to connect to the VM over S
   alt="Set the vLLM model, API port and web application inputs" align="center" width="90%" mb="20px"
 >}}
 
-The model must fit the GPU memory, VM memory and disk capacity assigned to the service. Model download and initialization can continue after the VM reaches **RUNNING**. For appliance setup details and startup output, see [Deploying the vLLM Appliance]({{% relref "solutions/ai_factory_blueprints/direct_ai_execution/llm_inference_certification.md#deploying-the-vllm-appliance" %}}).
+The model must fit the GPU memory, VM memory and disk capacity assigned to the service. Model download and initialization can continue after the VM reaches **RUNNING**. The [vLLM appliance deployment guide]({{% relref "solutions/ai_factory_blueprints/direct_ai_execution/llm_inference_certification.md#deploying-the-vllm-appliance" %}}) covers appliance setup and startup output.
 
 ### Check the VM and Provide the Service Addresses
 
@@ -131,7 +131,7 @@ Use the ports configured for the appliance. Complete the end-user checks below b
 
 ### Manage the VM
 
-To stop the VM, select **Poweroff** in the VM actions and wait for **POWEROFF**. To start it again, select **Resume** and wait for **RUNNING**. Record the two state transitions. After the model initializes again, repeat the available-model and inference-request checks below. [VM Operations]({{% relref "product/virtual_machines_operation/virtual_machines/vm_instances.md#basic-virtual-machine-operations" %}})
+To stop the VM, select **Poweroff** in the [VM actions]({{% relref "product/virtual_machines_operation/virtual_machines/vm_instances.md#basic-virtual-machine-operations" %}}) and wait for **POWEROFF**. To start it again, select **Resume** and wait for **RUNNING**. Record the two state transitions. After the model initializes again, repeat the available-model and inference-request checks below.
 
 When the service is no longer required, select the VM's **Delete** action and choose **Terminate**. Wait for termination to complete. If your PoC has one GPU, terminate this VM before assigning that GPU to another VM or a Kubernetes worker.
 
