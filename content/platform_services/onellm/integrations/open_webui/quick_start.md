@@ -10,7 +10,11 @@ This guide connects Open WebUI to a running OneLLM deployment. Complete [Require
 
 ## Step 1: Sign In to Open WebUI
 
-Open `http://<OPEN_WEBUI_ADDRESS>` using the external Service address shown in the catalog installation procedure.
+Open `http://<OPEN_WEBUI_ADDRESS>` using the external Service address shown in the catalog installation procedure. You can find the value for `<OPEN_WEBUI_ADDRESS>` with the following kubectl command in the `EXTERNAL_IP` column:
+
+```shell
+kubectl get pods,services,pvc -n openwebui
+```
 
 On a fresh installation with no accounts, create the initial account. The first account becomes the administrator. For an existing installation, sign in with an Open WebUI administrator account. See [Open WebUI roles](https://docs.openwebui.com/features/authentication-access/rbac/roles/) for account setup.
 
@@ -20,7 +24,7 @@ In Sunstone, open **OneLLM -> Deployments** and select a deployment in `RUNNING`
 
 ## Step 3: Add the Connection
 
-As an Open WebUI administrator, open **Settings -> Connections** in the administration area. Under **Manage OpenAI API Connections**, click **+** to add a connection and use **Chat Completions** as the API type.
+As an Open WebUI administrator, open **Settings -> Connections** in the administration area (lower left). Under **Manage OpenAI API Connections**, click **+** to add a connection and use **Chat Completions** as the API type.
 
 {{< image path="/images/onellm/open_webui/admin_connections.png"
 alt="Open WebUI administrator Connections page with the add-connection control and a OneLLM endpoint" align="center" width="90%" mb="20px" >}}
@@ -44,6 +48,15 @@ alt="Direct OneLLM connection with the full endpoint path, Chat Completions, Def
 Open WebUI adds `/chat/completions` to the URL when sending a prompt. Enter the API base through `/v1`, without `/chat/completions`. Select the model ID advertised by the OneLLM endpoint.
 
 **Verify Connection** retrieves the model list from the OneLLM endpoint at `/v1/models`. See the [Open WebUI OpenAI-compatible connection guide](https://docs.openwebui.com/getting-started/quick-start/connect-a-provider/starting-with-openai-compatible/).
+
+### Disable Builtin Tools
+
+It is also necessary to disable the Builtin Tools for the chosen model in order for the web chat to function. The Builtin Tools extend the LLM's capabilities to include tasks such as web search, web retrieval and chat history. However, these capabilities require special configuration of the vLLM engine on deployment that are not covered in this quick-start guide. 
+
+In the Open WebUI interface, go to **Settings -> Models**, choose your newly added model and open the **Features** section. Disable the **Builtin Tools** option:
+
+{{< image path="/images/onellm/open_webui/webui_disable_builtin_tools.png"
+alt="Disable Builtin Tools for the OneLLM model." align="center" width="90%" mb="20px" >}}
 
 ## Step 4: Send a Prompt
 

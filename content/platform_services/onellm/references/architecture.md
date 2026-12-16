@@ -1,5 +1,6 @@
 ---
 title: "OneLLM Service Architecture"
+cardTitle: "Service Architecture"
 linkTitle: "Service Architecture"
 date: "2026-12-03"
 description:

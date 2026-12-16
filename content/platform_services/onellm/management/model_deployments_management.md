@@ -1,5 +1,6 @@
 ---
-title: "Model Deployments Management"
+title: "OneLLM Model Deployments Management"
+cardTitle: "Model Deployments Management"
 linkTitle: "Model Deployments Management"
 date: "2026-12-01"
 description:

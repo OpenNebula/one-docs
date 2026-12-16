@@ -1,5 +1,6 @@
 ---
 title: "OneLLM Configuration"
+cardTitle: "Configuration"
 linkTitle: "Configuration"
 date: "2026-12-03"
 description:

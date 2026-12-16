@@ -1,5 +1,6 @@
 ---
 title: "OneLLM REST API Reference"
+cardTitle: "REST API Reference"
 linkTitle: "API"
 date: "2026-12-03"
 description:
