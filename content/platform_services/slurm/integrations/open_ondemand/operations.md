@@ -26,10 +26,12 @@ alt="Login page of Open OnDemand" align="center" width="80%" mb="20px" >}}
 |------|------|---------------|
 | Files | Home Directory | Browse, upload, download and delete files. |
 | Jobs | Active Jobs | See their jobs on every Cluster and cancel them. |
+| Jobs | Project Manager | Create projects with launchers that submit a job script to a Cluster. |
 | Jobs | Job Composer | Create a job from a script or a template and submit it to a Cluster. |
-| Jobs | Project Manager | Group job scripts in project folders. |
 | Clusters | `<name>` Shell Access | Open a terminal on the controller of a Cluster. |
-| Clusters | System Status | See the nodes, CPUs and jobs of each Cluster. |
+| Clusters | System Status | See the available nodes, processors and GPUs of each Cluster, and the number of running and queued jobs. |
+
+The Job Composer is deprecated in Open OnDemand 4.1. It gets only critical fixes and stays available as a legacy feature until Open OnDemand 5.0. Use the Project Manager for new jobs.
 
 The portal has no remote desktop, because the OneSlurm workers have no VNC server.
 
@@ -42,13 +44,23 @@ alt="Files app of Open OnDemand with the home of the user" align="center" width=
 {{< image path="/images/slurm/open_ondemand/ood_shell.png"
 alt="Terminal on the controller of a Cluster, with a job submitted with sbatch" align="center" width="90%" mb="20px" >}}
 
-Jobs submitted from the terminal or from the Job Composer appear in **Active Jobs**.
+Jobs submitted from the terminal or from the Project Manager appear in **Active Jobs**.
 
 {{< image path="/images/slurm/open_ondemand/ood_active_jobs.png"
 alt="Active Jobs with a running job on the cpu Cluster" align="center" width="90%" mb="20px" >}}
 
-{{< image path="/images/slurm/open_ondemand/ood_job_composer.png"
-alt="Job Composer with jobs on two Clusters" align="center" width="90%" mb="20px" >}}
+### Run a Job with the Project Manager
+
+The following steps submit a job script that is already in a directory of the home directory, for example `/home/<user>/hello/hello.sh`:
+
+1. Open **Jobs -> Project Manager** and click **Create a new project**.
+2. Enter a project name and the absolute path of the directory, then click **Save**.
+3. Open the project and click **New Launcher**. Enter a name in **Launcher Name** and click **Save**.
+4. Click **Edit** on the launcher. Check the **Cluster** and the **Script**, then click **Save form**.
+5. Click **Launch**. The job appears in **Active Jobs**, and Slurm writes its output file in the project directory.
+
+{{< image path="/images/slurm/open_ondemand/ood_project_manager.png"
+alt="Project of the Project Manager with a launcher and its job" align="center" width="90%" mb="20px" >}}
 
 ## Add Users
 
