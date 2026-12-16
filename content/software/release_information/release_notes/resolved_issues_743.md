@@ -84,15 +84,15 @@ The following issues have been solved in 7.4.3:
 
 #### Virtual Routers with Floating IPv6 Addresses
 
-This procedure applies only to Virtual Routers using floating IPv6 addresses. OpenNebula 7.4.3 leaves existing VM network configurations unchanged, so working deployments can defer this procedure until you need to add or replace VM instances.
+**If your Virtual Router does not use floating IPv6 addresses, you can add or replace VMs after upgrading to 7.4.3 without recreating the other VMs.** This includes IPv4-only routers and dual-stack routers that use floating addresses only for IPv4.
 
-Rebooting existing VMs does not apply the fix. When adding or replacing instances, follow the steps below to avoid mixing existing and newly instantiated VMs on the same Virtual Router.
+If your router uses floating IPv6 addresses, the upgrade leaves existing VMs unchanged. Rebooting them does not apply the fix. If the router is working correctly, you can wait until you need to add or replace a VM.
 
-To apply the fix, schedule a maintenance window. Network connectivity through the router will be interrupted while all its VMs are offline.
+To avoid mixing old and new configurations, recreate all VMs on that router together. Schedule a maintenance window because traffic through the router will stop while all VMs are offline.
 
-1. Update the Service Virtual Router appliance and its VM template to a version that supports IPv6 VRRP.
-2. Terminate the existing Virtual Router VMs. Keep the Virtual Router itself.
-3. [Instantiate new VMs]({{% relref "vrouter.md#managing-virtual-routers" %}}) on the existing Virtual Router using the updated template.
-4. Verify the floating IPv6 addresses, prefix lengths, and routing table on the active VM.
+1. Update the Service Virtual Router appliance and VM template to support IPv6 VRRP.
+2. Terminate all VMs on the Virtual Router. Keep the router itself.
+3. [Instantiate new VMs]({{% relref "vrouter.md#managing-virtual-routers" %}}) on the same router using the updated template.
+4. Check the floating IPv6 addresses, prefix lengths, and routes on the active VM.
 
-If the floating and individual IPv6 addresses use different prefix lengths and the active VM uses the wrong prefix for the floating address, you may need to recreate the Virtual Router itself.
+If the active VM uses the individual IPv6 prefix length for a floating address that requires a different prefix length, you may need to recreate the Virtual Router itself.
