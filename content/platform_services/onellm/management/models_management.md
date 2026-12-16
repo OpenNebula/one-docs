@@ -1,6 +1,7 @@
 ---
-title: "Models Management"
-linkTitle: "Models Management"
+title: "OneLLM Model Management"
+cardTitle: "Model Management"
+linkTitle: "Model Management"
 date: "2026-12-01"
 description:
 type: docs

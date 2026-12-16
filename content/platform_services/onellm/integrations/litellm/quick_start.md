@@ -16,7 +16,37 @@ In Sunstone, open **OneLLM -> Deployments** and select a deployment in `RUNNING`
 
 Open `http://<LITELLM_ADDRESS>:4000/ui/` and sign in as a LiteLLM administrator. Use the service address and initial administrator credential described in the [catalog entry]({{% relref "platform_services/oneks/catalog/litellm.md#usage-and-configuration" %}}).
 
+
+{{< alert title="Note" type="primary" >}}
+To retrieve the `<LITELLM_ADDRESS>` you can use the following kubectl command:
+
+```shell
+kubectl get pods,services -n litellm
+```
+
+`litellm` is the default namespace used for the LiteLLM catalog installation, if you chose a different namespace during the installation of LiteLLM, substite `litellm` in the above command with that name. 
+
+This should give an output like this:
+
+```default
+NAME              TYPE           CLUSTER-IP      EXTERNAL-IP   PORT(S)          AGE
+service/litellm   LoadBalancer   10.43.241.143   10.0.1.118    4000:31820/TCP   12m
+```
+
+Substitute the value for `EXTERNAL-IP` for `<LITELLM_ADDRESS>` in the URL `http://<LITELLM_ADDRESS>:4000/ui/` to reach the LiteLLM interface. 
+{{< /alert >}}
+
+
 For the initial login with default UI settings, the username is `admin` and the password is the generated master key. If the installation has separate UI credentials, use those credentials. See the [LiteLLM Admin UI guide](https://docs.litellm.ai/docs/proxy/ui).
+
+{{< alert title="Note" type="primary" >}}
+For the default `admin` user the password can be retrieved as follows:
+
+```shell
+kubectl -n litellm get secret litellm-masterkey -o jsonpath='{.data.master-key}' | base64 --decode
+```
+{{< /alert >}}
+
 
 ## Step 3: Add the Model Manually
 

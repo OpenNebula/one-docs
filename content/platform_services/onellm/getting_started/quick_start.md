@@ -1,5 +1,6 @@
 ---
 title: "OneLLM Quick Start"
+cardTitle: "Quick Start"
 linkTitle: "Quick Start"
 date: "2026-12-03"
 description:
@@ -89,7 +90,7 @@ In **Configuration**, complete the fields as follows:
 * **Deployment Capacity**:
   * **CPU**: `2`
   * **Memory**: `8`, with **GB** selected as the unit
-  * **GPU**: `0`, to run this example without a GPU
+  * **GPU**: `1` (`0` to run this example without a GPU)
 
 Leave the optional **GPU Memory Utilization** field empty, then click **Next**:
 
