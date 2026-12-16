@@ -18,7 +18,7 @@ from sunstone_screenshots.manifest import screenshot_variants
 
 ROOT = Path(__file__).resolve().parents[3]
 BASE = ROOT / 'tools/sunstone-screenshots'
-GROUP = BASE / 'groups/vm-network-and-backups'
+GROUP = BASE / 'groups/7.6.0/vm-network-and-backups'
 DOCS = ['virtual_machines/vm_templates.md', 'virtual_machines/vm_instances.md', 'virtual_machines/images.md',
         'virtual_machines_networking/vn_templates.md', 'virtual_machines_networking/security_groups.md',
         'virtual_machines_networking/vrouter.md', 'virtual_machine_backups/operations.md']
@@ -53,17 +53,17 @@ class VMNetworkBackupMappingTests(unittest.TestCase):
         self.assertNotIn('oneform_token_env', settings)
 
     def test_inventory_connects_all_seven_pages_to_a_valid_group(self):
-        with (BASE / 'inventory.csv').open() as stream:
+        with (BASE / 'groups/7.6.0/inventory.csv').open() as stream:
             reader = csv.DictReader(stream)
             fields = reader.fieldnames
-            rows = [row for row in reader if row['group'] == 'groups/vm-network-and-backups/group.json']
+            rows = [row for row in reader if row['group'] == 'vm-network-and-backups/group.json']
         self.assertEqual(len(rows), 7)
         self.assertEqual({row['section'] for row in rows}, {'Virtual Machines', 'Virtual Networks', 'Backups'})
         with tempfile.TemporaryDirectory(prefix='.vm-network-catalogue-', dir=ROOT) as folder:
             inventory = Path(folder) / 'inventory.csv'
             for row in rows:
                 for key in ('group', 'manifest'):
-                    row[key] = os.path.relpath(BASE / row[key], inventory.parent)
+                    row[key] = os.path.relpath(BASE / 'groups/7.6.0' / row[key], inventory.parent)
             with inventory.open('w', newline='') as stream:
                 writer = csv.DictWriter(stream, fieldnames=fields)
                 writer.writeheader()

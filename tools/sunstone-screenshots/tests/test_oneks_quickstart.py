@@ -17,7 +17,7 @@ from sunstone_screenshots.workflow import load_group
 
 ROOT = Path(__file__).resolve().parents[3]
 BASE = ROOT / 'tools/sunstone-screenshots'
-GROUP = BASE / 'groups/oneks-quickstart'
+GROUP = BASE / 'groups/7.6.0/oneks-quickstart'
 DOC = 'content/getting_started/install_opennebula/evaluation/oneks_quickstart.md'
 
 
@@ -25,14 +25,14 @@ class OneKSManifestTests(unittest.TestCase):
     def test_lab_configs_use_the_preinstalled_742_baseline_and_retain_minione_settings(self):
         expected = 'https://github.com/OpenNebula/minione/releases/download/v7.4.2/minione'
         configs = [BASE / 'provision.example.json',
-                   BASE / 'groups/getting-started/provision.json',
-                   BASE / 'groups/service-and-hosts/provision.json',
+                   BASE / 'groups/7.6.0/getting-started/provision.json',
+                   BASE / 'groups/7.6.0/service-and-hosts/provision.json',
                    GROUP / 'provision.json',
-                   BASE / 'groups/cluster-provisioning/provision.json',
-                   BASE / 'groups/hosts-and-clusters/provision.json',
-                   BASE / 'groups/networking-and-storage/provision.json',
-                   BASE / 'groups/vm-network-and-backups/provision.json',
-                   BASE / 'groups/multitenancy/provision.json']
+                   BASE / 'groups/7.6.0/cluster-provisioning/provision.json',
+                   BASE / 'groups/7.6.0/hosts-and-clusters/provision.json',
+                   BASE / 'groups/7.6.0/networking-and-storage/provision.json',
+                   BASE / 'groups/7.6.0/vm-network-and-backups/provision.json',
+                   BASE / 'groups/7.6.0/multitenancy/provision.json']
         for config in configs:
             with self.subTest(config=config):
                 settings = json.loads(config.read_text())
@@ -51,11 +51,11 @@ class OneKSManifestTests(unittest.TestCase):
                          {'cpu': 4, 'vcpu': 4, 'memory_mb': 16384})
         self.assertEqual(paths, [GROUP / 'oneks_quickstart.json'])
         self.assertTrue(destroy)
-        with (BASE / 'inventory.csv').open() as stream:
+        with (BASE / 'groups/7.6.0/inventory.csv').open() as stream:
             rows = [r for r in csv.DictReader(stream) if r['doc'] == DOC]
         self.assertEqual(len(rows), 1)
-        self.assertEqual(BASE / rows[0]['manifest'], paths[0])
-        self.assertEqual(BASE / rows[0]['group'], GROUP / 'group.json')
+        self.assertEqual(BASE / 'groups/7.6.0' / rows[0]['manifest'], paths[0])
+        self.assertEqual(BASE / 'groups/7.6.0' / rows[0]['group'], GROUP / 'group.json')
         self.assertEqual(rows[0]['automation_status'], 'draft')
 
     def test_all_sunstone_pairs_are_mapped_once_in_document_order(self):
@@ -408,7 +408,8 @@ class OneKSGuestTests(unittest.TestCase):
 
 class ScreenshotMaskTests(unittest.TestCase):
     def test_masks_are_forwarded_for_all_screenshot_modes(self):
-        for options in ({}, {'selector': 'body'}, {'selector': 'body', 'buffer': 4}, {'clip': {}}):
+        for options in ({}, {'selector': 'body'}, {'selector': 'body', 'buffer': 4},
+                        {'selector': 'body', 'buffer': [1, 2, 3, 4]}, {'clip': {}}):
             with self.subTest(options=options):
                 page, mask, target = Mock(), Mock(), Mock()
                 mask.count.return_value = 1

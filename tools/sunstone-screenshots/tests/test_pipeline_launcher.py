@@ -21,10 +21,10 @@ class PipelineLauncherTests(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
         self.output = self.root / '.sunstone-screenshots'
-        self.pipeline = self.root / 'tools/sunstone-screenshots/pipeline.json'
+        self.pipeline = self.root / 'tools/sunstone-screenshots/groups/7.6.0/pipeline.json'
         self.pipeline.parent.mkdir(parents=True)
         self.pipeline.write_text('{}')
-        self.groups = [self.pipeline.parent / 'groups' / name / 'group.json' for name in ('first', 'second')]
+        self.groups = [self.pipeline.parent / name / 'group.json' for name in ('first', 'second')]
         self.configs = []
         for group in self.groups:
             group.parent.mkdir(parents=True)
@@ -75,6 +75,25 @@ class PipelineLauncherTests(unittest.TestCase):
         self.assertEqual(self.run_pipeline('pipelines/documentation-review'), 0)
         self.assertEqual(self.run_directory(), self.output / 'pipelines/documentation-review')
         launcher.datetime.now.assert_not_called()
+
+    def test_version_selects_maintenance_pipeline_and_matching_review_inventory(self):
+        pipeline = self.pipeline.parent.parent / '7.4.2/pipeline.json'
+        pipeline.parent.mkdir()
+        pipeline.write_text('{}')
+        self.assertEqual(self.run_pipeline('--version', '7.4.2', '--check'), 0)
+        launcher.workflow.load_suite.assert_called_once_with(pipeline, self.root)
+        self.assertEqual(self.command()[3], str(pipeline))
+
+        def finish(command):
+            run = Path(command[command.index('--run-dir') + 1])
+            run.mkdir(parents=True)
+            (run / 'suite.json').write_text('{}')
+            return 0
+
+        launcher.cli.main.side_effect = finish
+        self.assertEqual(self.run_pipeline('--version', '7.4.2'), 0)
+        review = shlex.split(self.stdout.getvalue().split('Review pipeline images:\n')[1].strip())
+        self.assertEqual(review[review.index('--inventory') + 1], str(pipeline.with_name('inventory.csv')))
 
     def test_default_timestamp_collision_uses_a_suffix_without_changing_the_previous_run(self):
         previous = self.output / 'pipelines/pipeline-20261203-163045'
@@ -182,22 +201,26 @@ class PipelineLauncherTests(unittest.TestCase):
 
 
 class PipelineDefinitionTests(unittest.TestCase):
-    def test_pipeline_includes_all_current_groups_in_inventory_order(self):
+    def test_each_release_pipeline_includes_its_groups_in_inventory_order(self):
         root = Path(__file__).resolve().parents[3]
-        base = root / 'tools/sunstone-screenshots'
-        groups = workflow.load_suite(base / 'pipeline.json', root)
-        with (base / 'inventory.csv').open() as stream:
-            expected = list(dict.fromkeys(row['group'] for row in csv.DictReader(stream)
-                if row['group'] and row['group'] != 'groups/single-node/group.json'))
-        self.assertEqual(groups, [(base / path).resolve() for path in expected])
-        current = {path.resolve() for path in (base / 'groups').glob('*/group.json')
-                   if path.parent.name != 'single-node'}
-        self.assertEqual(set(groups), current)
-        self.assertEqual(len(groups), 10)
+        releases = root / 'tools/sunstone-screenshots/groups'
+        for version in ('7.4.2', '7.6.0'):
+            with self.subTest(version=version):
+                base = releases / version
+                groups = workflow.load_suite(base / 'pipeline.json', root)
+                with (base / 'inventory.csv').open() as stream:
+                    expected = list(dict.fromkeys(row['group'] for row in csv.DictReader(stream) if row['group']))
+                self.assertEqual(groups, [(base / path).resolve() for path in expected])
+                self.assertEqual(set(groups), {path.resolve() for path in base.glob('*/group.json')})
+                self.assertEqual(len(groups), 10)
+                for path in base.rglob('*.json'):
+                    schema = json.loads(path.read_text()).get('$schema')
+                    if schema:
+                        self.assertTrue((path.parent / schema).is_file(), path)
 
     def test_real_pipeline_check_is_offline_and_creates_no_run_directory(self):
         root = Path(__file__).resolve().parents[3]
-        base = root / 'tools/sunstone-screenshots'
+        base = root / 'tools/sunstone-screenshots/groups/7.6.0'
         with TemporaryDirectory() as folder:
             output = Path(folder) / 'pipeline-output'
             with patch.object(launcher.lab, 'provision') as provision, \

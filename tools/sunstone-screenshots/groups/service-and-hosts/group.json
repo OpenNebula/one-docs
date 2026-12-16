@@ -1,7 +1,0 @@
-{
-  "$schema": "../../schemas/group.schema.json",
-  "version": 1,
-  "provision": "provision.json",
-  "destroyOnSuccess": true,
-  "manifests": ["oneslurm.json"]
-}

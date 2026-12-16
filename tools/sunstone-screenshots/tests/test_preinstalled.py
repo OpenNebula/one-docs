@@ -137,7 +137,10 @@ class PreinstalledProvisionTests(unittest.TestCase):
                 saved = BACKUP / name
                 self.assertEqual(hashlib.sha256(saved.read_bytes()).hexdigest(), digest)
                 old = json.loads(saved.read_text())
-                active = json.loads((BASE / name).read_text())
+                active_path = BASE / name
+                if name.startswith('groups/'):
+                    active_path = BASE / 'groups/7.6.0' / name.removeprefix('groups/')
+                active = json.loads(active_path.read_text())
                 self.assertEqual(old['template_id'], 80)
                 self.assertEqual(lab.provision_mode(old), 'minione')
                 self.assertEqual(active, dict(old, template_id=176, provision_mode='preinstalled'))

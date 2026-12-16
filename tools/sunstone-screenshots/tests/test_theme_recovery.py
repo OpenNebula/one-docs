@@ -7,7 +7,7 @@ import unittest
 from unittest.mock import patch
 
 
-GROUP = Path(__file__).resolve().parents[1] / 'groups/getting-started'
+GROUP = Path(__file__).resolve().parents[1] / 'groups/7.6.0/getting-started'
 
 
 class ThemeRecoveryTests(unittest.TestCase):

@@ -15,7 +15,7 @@ class ConsoleBrowserTests(unittest.TestCase):
     def test_drawer_overflow_hover_opens_vnc_tab_and_returns_to_logout(self):
         from playwright.sync_api import sync_playwright
 
-        recipe = json.loads((BASE / 'groups/getting-started/recipes/alpine-console.json').read_text())
+        recipe = json.loads((BASE / 'groups/7.6.0/getting-started/recipes/alpine-console.json').read_text())
         html = (BASE / 'tests/fixtures/console-menu.html').read_text()
         console_html = '<canvas width="640" height="480"></canvas>'
         with sync_playwright() as playwright:

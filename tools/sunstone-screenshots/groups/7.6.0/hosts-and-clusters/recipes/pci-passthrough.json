@@ -1,0 +1,184 @@
+{
+  "setup": [
+    {
+      "action": "goto",
+      "url": "${SUNSTONE_URL}/fireedge/sunstone/"
+    },
+    {
+      "action": "fill",
+      "selector": "input[type='text']",
+      "value": "${SUNSTONE_USER}"
+    },
+    {
+      "action": "fill",
+      "selector": "input[type='password']",
+      "value": "${SUNSTONE_PASSWORD}"
+    },
+    {
+      "action": "click",
+      "role": "button",
+      "name": "Sign In Now",
+      "exact": true
+    },
+    {
+      "action": "waitForSelector",
+      "selector": "[data-cy='sidebar-paper']:visible"
+    },
+    {
+      "action": "hover",
+      "selector": "[data-cy='sidebar-paper']:visible .sidebar-header"
+    },
+    {
+      "action": "click",
+      "selector": "[data-cy='sidebar-fixed-toggle-button']:visible"
+    },
+    {
+      "action": "defocus"
+    }
+  ],
+  "themeSteps": {
+    "light": [
+      {
+        "action": "waitTime",
+        "timeout": 1000
+      }
+    ],
+    "dark": [
+      {
+        "action": "waitTime",
+        "timeout": 1000
+      }
+    ]
+  },
+  "captures": [
+    {
+      "id": "host-pci",
+      "steps": [
+        {
+          "action": "goto",
+          "url": "${SUNSTONE_URL}/fireedge/sunstone/host"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": ".list-item:visible:has(:text-is('${LAB_HOST_NAME}'))"
+        },
+        {
+          "action": "click",
+          "selector": ".list-item:visible:has(:text-is('${LAB_HOST_NAME}'))"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "[class^='detailsdrawer']:visible, [class*=' detailsdrawer']:visible"
+        },
+        {
+          "action": "click",
+          "selector": "[data-cy='tab-pci']:visible"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "[data-cy='tab-content-pci']:visible"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "[data-cy='pci-filter-selector-PCI_FILTER']"
+        },
+        {
+          "action": "defocus"
+        }
+      ],
+      "screenshot": {
+        "selector": "body"
+      }
+    },
+    {
+      "id": "template-pci",
+      "steps": [
+        {
+          "action": "goto",
+          "url": "${SUNSTONE_URL}/fireedge/sunstone/vm-template/create"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "input[data-cy='general-information-NAME']"
+        },
+        {
+          "action": "fill",
+          "selector": "input[data-cy='general-information-NAME']",
+          "value": "${LAB_TEMPLATE_NAME}"
+        },
+        {
+          "action": "fill",
+          "selector": "input[data-cy='general-capacity-MEMORY'], [data-cy='general-capacity-MEMORY'] input[type='number']",
+          "value": "512"
+        },
+        {
+          "action": "fill",
+          "selector": "input[data-cy='general-capacity-CPU'], [data-cy='general-capacity-CPU'] input[type='number']",
+          "value": "1"
+        },
+        {
+          "action": "fill",
+          "selector": "input[data-cy='general-capacity-VCPU'], [data-cy='general-capacity-VCPU'] input[type='number']",
+          "value": "1"
+        },
+        {
+          "action": "click",
+          "selector": "[data-cy='stepper-next-button']:visible"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "[data-cy='tab-pci']:visible"
+        },
+        {
+          "action": "click",
+          "selector": "[data-cy='tab-pci']:visible"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "[data-cy='action-pci-attach']:visible"
+        },
+        {
+          "action": "defocus"
+        }
+      ],
+      "screenshot": {
+        "selector": "body",
+        "highlights": [
+          {
+            "selector": "[data-cy='action-pci-attach']:visible",
+            "buffer": 6,
+            "color": "#f31b22",
+            "width": 3
+          }
+        ]
+      }
+    }
+  ],
+  "teardown": [
+    {
+      "action": "press",
+      "selector": "body",
+      "key": "Escape"
+    },
+    {
+      "action": "goto",
+      "url": "${SUNSTONE_URL}/fireedge/sunstone/dashboard"
+    },
+    {
+      "action": "waitForSelector",
+      "selector": "[data-cy='sidebar-user-menu']:visible"
+    },
+    {
+      "action": "click",
+      "selector": "[data-cy='sidebar-user-menu']:visible"
+    },
+    {
+      "action": "click",
+      "selector": "[data-cy='sidebar-logout-button']:visible"
+    },
+    {
+      "action": "waitForSelector",
+      "selector": "input[type='password']"
+    }
+  ]
+}

@@ -24,7 +24,9 @@ The example includes three documents and six image comparisons:
 Open a document, enlarge an image pair and nominate a readable replacement with
 Substitute. Reload the page to verify persistence. The saved file is
 `<generated-directory>/run/review/substitutions.json`. Repository images remain
-unchanged. Selecting the same image again removes the intention.
+unchanged when nominating images. Selecting the same image again removes the
+intention. For a real Git checkout, **Commit images** or `review-commit` applies
+the approved replacements; `--target-repo` selects another documentation clone.
 
 ## Browser Checks
 

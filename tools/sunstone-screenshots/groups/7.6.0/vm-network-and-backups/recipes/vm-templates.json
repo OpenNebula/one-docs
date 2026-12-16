@@ -1,0 +1,417 @@
+{
+  "setup": [
+    {
+      "action": "goto",
+      "url": "${SUNSTONE_URL}/fireedge/sunstone/"
+    },
+    {
+      "action": "fill",
+      "selector": "input[type='text']",
+      "value": "${SUNSTONE_USER}"
+    },
+    {
+      "action": "fill",
+      "selector": "input[type='password']",
+      "value": "${SUNSTONE_PASSWORD}"
+    },
+    {
+      "action": "click",
+      "role": "button",
+      "name": "Sign In Now",
+      "exact": true
+    },
+    {
+      "action": "waitForSelector",
+      "selector": "[data-cy='sidebar-paper']:visible"
+    },
+    {
+      "action": "hover",
+      "selector": "[data-cy='sidebar-paper']:visible .sidebar-header"
+    },
+    {
+      "action": "click",
+      "selector": "[data-cy='sidebar-fixed-toggle-button']:visible"
+    },
+    {
+      "action": "defocus"
+    }
+  ],
+  "themeSteps": {
+    "light": [
+      {
+        "action": "waitTime",
+        "timeout": 1000
+      }
+    ],
+    "dark": [
+      {
+        "action": "waitTime",
+        "timeout": 1000
+      }
+    ]
+  },
+  "captures": [
+    {
+      "id": "vtpm-selector",
+      "steps": [
+        {
+          "action": "goto",
+          "url": "${SUNSTONE_URL}/fireedge/sunstone/vm-template"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": ".list-item:visible:has(:text-is('${LAB_TEMPLATE_NAME}'))"
+        },
+        {
+          "action": "click",
+          "selector": ".list-item:visible:has(:text-is('${LAB_TEMPLATE_NAME}'))"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "[class^='detailsdrawer']:visible, [class*=' detailsdrawer']:visible"
+        },
+        {
+          "action": "click",
+          "selector": "[data-cy='action-update_dialog']:visible"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "input[data-cy='general-information-NAME']"
+        },
+        {
+          "action": "click",
+          "selector": "[data-cy='stepper-next-button']:visible"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "[data-cy='tab-content-storage']:visible"
+        },
+        {"action": "click","selector": "[data-cy='tab-booting']:visible"},
+        {"action": "waitForSelector","selector": "input[data-cy$='TPM-MODEL']"},
+        {"action": "click","selector": "input[data-cy$='TPM-MODEL']"},
+        {"action": "fill", "selector": "input[data-cy$='TPM-MODEL']", "value": "tpm-crb"},
+        {
+          "action": "defocus"
+        }
+      ],
+      "screenshot": {
+        "selector": "body"
+      }
+    },
+    {
+      "id": "user-inputs-flat",
+      "steps": [
+        {
+          "action": "goto",
+          "url": "${SUNSTONE_URL}/fireedge/sunstone/vm-template"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": ".list-item:visible:has(:text-is('${LAB_FLAT_NAME}'))"
+        },
+        {
+          "action": "click",
+          "selector": ".list-item:visible:has(:text-is('${LAB_FLAT_NAME}'))"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "[class^='detailsdrawer']:visible, [class*=' detailsdrawer']:visible"
+        },
+        {
+          "action": "click",
+          "selector": "[data-cy='action-instantiate_dialog']:visible"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "input[data-cy='information-name']"
+        },
+        {
+          "action": "fill",
+          "selector": "input[data-cy='information-name']",
+          "value": "blog-example"
+        },
+        {
+          "action": "click",
+          "selector": "[data-cy='stepper-next-button']:visible"
+        },
+        {"action": "waitForSelector","selector": "textarea[data-cy$='BLOG_TITLE']"},
+        {"action": "fill","selector": "textarea[data-cy$='BLOG_TITLE']","value": "Example blog"},
+        {
+          "action": "fill",
+          "selector": "textarea[data-cy$='MYSQL_ENDPOINT']",
+          "value": "database.internal"
+        },
+        {
+          "action": "defocus"
+        }
+      ],
+      "screenshot": {
+        "selector": "body"
+      }
+    },
+    {
+      "id": "user-inputs-blog",
+      "steps": [
+        {
+          "action": "goto",
+          "url": "${SUNSTONE_URL}/fireedge/sunstone/vm-template"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": ".list-item:visible:has(:text-is('${LAB_GROUPED_NAME}'))"
+        },
+        {
+          "action": "click",
+          "selector": ".list-item:visible:has(:text-is('${LAB_GROUPED_NAME}'))"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "[class^='detailsdrawer']:visible, [class*=' detailsdrawer']:visible"
+        },
+        {
+          "action": "click",
+          "selector": "[data-cy='action-instantiate_dialog']:visible"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "input[data-cy='information-name']"
+        },
+        {
+          "action": "fill",
+          "selector": "input[data-cy='information-name']",
+          "value": "blog-example"
+        },
+        {
+          "action": "click",
+          "selector": "[data-cy='stepper-next-button']:visible"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "textarea[data-cy$='ONEAPP_BLOG_CONF_TITLE']"
+        },
+        {
+          "action": "fill",
+          "selector": "textarea[data-cy$='ONEAPP_BLOG_CONF_TITLE']",
+          "value": "Example blog"
+        },
+        {
+          "action": "defocus"
+        }
+      ],
+      "screenshot": {
+        "selector": "body"
+      }
+    },
+    {
+      "id": "user-inputs-sql",
+      "steps": [
+        {
+          "action": "click",
+          "selector": "[data-cy='tab-MYSQL']:visible"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "[data-cy='tab-content-MYSQL']:visible"
+        },
+        {
+          "action": "fill",
+          "selector": "textarea[data-cy$='ONEAPP_MYSQL_CONFIG_ENDPOINT']",
+          "value": "database.internal"
+        },
+        {
+          "action": "defocus"
+        }
+      ],
+      "screenshot": {
+        "selector": "body"
+      }
+    },
+    {
+      "id": "user-inputs-sql-additional",
+      "steps": [
+        {
+          "action": "click",
+          "selector": "input[data-cy$='ONEAPP_MYSQL_ADDITIONAL_ENABLED']"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "textarea[data-cy$='ONEAPP_MYSQL_ADDITIONAL_SOCKET']"
+        },
+        {
+          "action": "fill",
+          "selector": "textarea[data-cy$='ONEAPP_MYSQL_ADDITIONAL_SOCKET']",
+          "value": "/run/mysqld/mysqld.sock"
+        },
+        {
+          "action": "fill",
+          "selector": "textarea[data-cy$='ONEAPP_MYSQL_ADDITIONAL_CHARSET']",
+          "value": "utf8mb4"
+        },
+        {
+          "action": "defocus"
+        }
+      ],
+      "screenshot": {
+        "selector": "body"
+      }
+    },
+    {
+      "id": "user-inputs-metadata-blog",
+      "steps": [
+        {
+          "action": "goto",
+          "url": "${SUNSTONE_URL}/fireedge/sunstone/vm-template"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": ".list-item:visible:has(:text-is('${LAB_METADATA_NAME}'))"
+        },
+        {
+          "action": "click",
+          "selector": ".list-item:visible:has(:text-is('${LAB_METADATA_NAME}'))"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "[class^='detailsdrawer']:visible, [class*=' detailsdrawer']:visible"
+        },
+        {
+          "action": "click",
+          "selector": "[data-cy='action-instantiate_dialog']:visible"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "input[data-cy='information-name']"
+        },
+        {
+          "action": "fill",
+          "selector": "input[data-cy='information-name']",
+          "value": "blog-example"
+        },
+        {
+          "action": "click",
+          "selector": "[data-cy='stepper-next-button']:visible"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "textarea[data-cy$='ONEAPP_BLOG_CONF_TITLE']"
+        },
+        {
+          "action": "fill",
+          "selector": "textarea[data-cy$='ONEAPP_BLOG_CONF_TITLE']",
+          "value": "Example blog"
+        },
+        {
+          "action": "defocus"
+        }
+      ],
+      "screenshot": {
+        "selector": "body"
+      }
+    },
+    {
+      "id": "user-inputs-metadata-sql",
+      "steps": [
+        {
+          "action": "click",
+          "selector": "[data-cy='tab-MYSQL']:visible"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "[data-cy='tab-content-MYSQL']:visible"
+        },
+        {
+          "action": "fill",
+          "selector": "textarea[data-cy$='ONEAPP_MYSQL_CONFIG_ENDPOINT']",
+          "value": "database.internal"
+        },
+        {
+          "action": "click",
+          "selector": "input[data-cy$='ONEAPP_MYSQL_ADDITIONAL_ENABLED']"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "textarea[data-cy$='ONEAPP_MYSQL_ADDITIONAL_SOCKET']"
+        },
+        {
+          "action": "defocus"
+        }
+      ],
+      "screenshot": {
+        "selector": "body"
+      }
+    },
+    {
+      "id": "template-list",
+      "steps": [
+        {
+          "action": "goto",
+          "url": "${SUNSTONE_URL}/fireedge/sunstone/vm-template"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": ".list-item:visible:has(:text-is('${LAB_TEMPLATE_NAME}'))"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": ".list-item:visible:has(:text-is('${LAB_GROUPED_NAME}'))"
+        },
+        {
+          "action": "defocus"
+        }
+      ],
+      "screenshot": {
+        "selector": "body"
+      }
+    },
+    {
+      "id": "template-details",
+      "steps": [
+        {
+          "action": "click",
+          "selector": ".list-item:visible:has(:text-is('${LAB_TEMPLATE_NAME}'))"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "[class^='detailsdrawer']:visible, [class*=' detailsdrawer']:visible"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "[data-cy='tab-content-info']:visible"
+        },
+        {
+          "action": "defocus"
+        }
+      ],
+      "screenshot": {
+        "selector": "body"
+      }
+    }
+  ],
+  "teardown": [
+    {
+      "action": "press",
+      "selector": "body",
+      "key": "Escape"
+    },
+    {
+      "action": "goto",
+      "url": "${SUNSTONE_URL}/fireedge/sunstone/dashboard"
+    },
+    {
+      "action": "waitForSelector",
+      "selector": "[data-cy='sidebar-user-menu']:visible"
+    },
+    {
+      "action": "click",
+      "selector": "[data-cy='sidebar-user-menu']:visible"
+    },
+    {
+      "action": "click",
+      "selector": "[data-cy='sidebar-logout-button']:visible"
+    },
+    {
+      "action": "waitForSelector",
+      "selector": "input[type='password']"
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-"""Offline image comparisons and hash-bound substitution intentions. Never applies replacements."""
+"""Offline image comparisons, hash-bound selections and explicit screenshot commits."""
 
 from __future__ import annotations
 
@@ -112,8 +112,13 @@ def _atomic_json(path, value):
 
 
 class ReviewSession:
-    def __init__(self, repo_root, run_dir, inventory, replacement_root=None, manifest=None):
+    def __init__(self, repo_root, run_dir, inventory, replacement_root=None, manifest=None, target_repo=None):
         self.root = Path(repo_root).resolve()
+        self.target_root = Path(target_repo).expanduser().resolve() if target_repo else self.root
+        if not self.target_root.is_dir():
+            raise ReviewError('The target repository directory does not exist.')
+        from .review_git import target_info
+        self.target = target_info(self.target_root)
         self.run_dir = Path(run_dir).resolve()
         if not self.run_dir.is_dir():
             raise ReviewError('Review requires an existing run directory.')
@@ -122,6 +127,9 @@ class ReviewSession:
                                  if (self.run_dir / 'capture-results.json').is_file() else self.run_dir / 'screenshots')
         self.explicit_manifest = self._manifest_id(manifest) if manifest else None
         self.directory = _contained(self.run_dir, self.run_dir / 'review')
+        if target_repo:
+            scope = hashlib.sha256(f'{self.target_root}\0{self.target["branch"]}'.encode()).hexdigest()[:16]
+            self.directory = _contained(self.run_dir, self.directory / 'targets' / scope)
         self.selection_file = _contained(self.directory, self.directory / 'substitutions.json')
         self.lock = threading.RLock()
         self.paths = {}
@@ -152,15 +160,17 @@ class ReviewSession:
                     target = _contained(self.root, self.root / group_id)
                     for name in _json(target).get('manifests', []):
                         identity = self._manifest_id(target.parent / name)
-                        records.setdefault(identity, dict(status='not_run', root=run / 'screenshots',
-                                                         error=None, expected_images=None))
+                        failed_before_pages = not saved.get('pages') and bool(saved.get('error'))
+                        records.setdefault(identity, dict(status='failed' if failed_before_pages else 'not_run',
+                            root=run / 'screenshots', error=saved.get('error') if failed_before_pages else None,
+                            expected_images=None))
             elif fallback and fallback.get('group'):
                 target = _contained(self.root, self.root / fallback['group'])
                 if target.is_file():
                     for name in _json(target).get('manifests', []):
                         records[self._manifest_id(target.parent / name)] = dict(
                             status='failed' if fallback.get('status') == 'failed' else 'not_run',
-                            root=run / 'screenshots', error=None, expected_images=None)
+                            root=run / 'screenshots', error=fallback.get('error'), expected_images=None)
             captures = run / 'screenshots' / 'capture-results.json'
             if captures.is_file():
                 for identity, record in _json(captures).get('manifests', {}).items():
@@ -188,7 +198,12 @@ class ReviewSession:
 
     def refresh(self):
         with self.lock:
-            catalogue = build_catalogue(self.inventory, self.root)
+            from .review_git import target_info
+            target = target_info(self.target_root)
+            if target['branch'] != self.target['branch']:
+                raise ReviewError('The target branch changed. Restart review on the intended branch.')
+            self.target = target
+            catalogue = build_catalogue(self.inventory, self.root, documentation_root=self.target_root)
             self.records, notes = self._run_records()
             self.paths = {}
             comparisons = {}
@@ -217,7 +232,7 @@ class ReviewSession:
                     asset = reference['asset']
                     record = self.records.get(shot['manifest']) if shot else None
                     candidate_root = Path(record['root']) if record else self.replacement_root
-                    baseline = _contained(self.root, self.root / asset)
+                    baseline = _contained(self.target_root, self.target_root / asset)
                     candidate = _contained(candidate_root.resolve(), candidate_root / asset)
                     expected = bool(shot and record and record.get('status') != 'not_run')
                     selected = record.get('expected_images') if record else None
@@ -273,20 +288,26 @@ class ReviewSession:
                                 max_change=max((i['change_percent'] for i in unique if i['change_percent'] is not None), default=None))
             self.data = dict(version=1, run=dict(id=self.run_dir.name, name=self.run_dir.name), documents=documents,
                              comparisons=comparisons, notes=notes, catalogue_diagnostics=catalogue['summary'],
-                             selection_file='review/substitutions.json', metric='RGBA SSIM; change = 100 * (1 - max(0, SSIM)); no resizing')
+                             target=self.target, selection_file=self.selection_file.relative_to(self.run_dir).as_posix(),
+                             metric='RGBA SSIM; change = 100 * (1 - max(0, SSIM)); no resizing')
             return self.view()
 
     def _load_selections(self):
         if not self.selection_file.exists():
-            return dict(version=1, run=self.run_dir.name, selections=[])
+            return dict(version=1, run=self.run_dir.name, target=self._selection_target(), selections=[])
         data = _json(self.selection_file)
         if data.get('version') != 1 or data.get('run') != self.run_dir.name or not isinstance(data.get('selections'), list):
             raise ReviewError('Saved substitutions do not match this run or format; refusing to overwrite them.')
+        if data.get('target', self._selection_target()) != self._selection_target():
+            raise ReviewError('Saved substitutions belong to a different target repository or branch.')
         required = ('id', 'asset', 'replacement', 'baseline_sha256', 'candidate_sha256')
         if any(not isinstance(item, dict) or not all(isinstance(item.get(key), str) and item[key] for key in required)
                for item in data['selections']):
             raise ReviewError('Saved substitution entries are malformed; refusing to overwrite them.')
         return data
+
+    def _selection_target(self):
+        return dict(path=str(self.target_root), branch=self.target['branch'])
 
     def view(self):
         with self.lock:
@@ -306,7 +327,7 @@ class ReviewSession:
                            missing_baseline=sum(not i['baseline']['exists'] for i in self.data['comparisons'].values()),
                            missing_candidate=sum(i['expected'] and not i['candidate']['exists'] for i in self.data['comparisons'].values()),
                            failed=sum(d['status'] == 'failed' for d in self.data['documents']), selected=len(nominated), stale=len(stale))
-            return dict(self.data, selected=nominated, stale=stale, summary=summary)
+            return dict(self.data, selected=nominated, stale=stale, summary=summary, last_commit=saved.get('last_commit'))
 
     @contextmanager
     def _selection_lock(self):
@@ -330,7 +351,7 @@ class ReviewSession:
             entries = [s for s in saved['selections'] if s['id'] != identity]
             if selected:
                 paths = self.paths[identity]
-                baseline = _contained(self.root, paths['baseline'])
+                baseline = _contained(self.target_root, paths['baseline'])
                 candidate = _contained(paths['candidate_root'], paths['candidate'])
                 if not current['can_substitute'] or not baseline.is_file() or not candidate.is_file():
                     raise ReviewError('Both images must exist and be readable before substitution can be nominated.')
@@ -344,7 +365,7 @@ class ReviewSession:
                                     baseline_dimensions=[current['baseline']['width'], current['baseline']['height']],
                                     candidate_dimensions=[current['candidate']['width'], current['candidate']['height']],
                                     documents=current['documents'], nominated_at=datetime.now(timezone.utc).isoformat()))
-            saved.update(selections=entries, updated_at=datetime.now(timezone.utc).isoformat())
+            saved.update(selections=entries, target=self._selection_target(), updated_at=datetime.now(timezone.utc).isoformat())
             _atomic_json(self.selection_file, saved)
             return self.view()
 
@@ -355,11 +376,24 @@ class ReviewSession:
             _atomic_json(self.selection_file, saved)
             return self.view()
 
+    def commit(self, message):
+        from .review_git import commit_images
+        with self.lock, self._selection_lock():
+            saved = self._load_selections()
+            result = commit_images(self, saved['selections'], message)
+            saved.update(selections=[], last_commit=result, target=self._selection_target(),
+                         updated_at=datetime.now(timezone.utc).isoformat())
+            try:
+                _atomic_json(self.selection_file, saved)
+            except OSError as exc:
+                raise ReviewError(f'Git update finished ({result["commit"]}), but review metadata could not be saved: {exc}') from exc
+            return self.refresh()
+
     def image_path(self, identity, side):
         paths = self.paths.get(identity)
         if paths is None or side not in ('baseline', 'candidate'):
             raise ReviewError('Unknown image.')
-        root = self.root if side == 'baseline' else paths['candidate_root']
+        root = self.target_root if side == 'baseline' else paths['candidate_root']
         path = _contained(root, paths[side])
         info = self.data['comparisons'][identity][side]
         if not info['exists'] or info['error'] or not path.is_file():

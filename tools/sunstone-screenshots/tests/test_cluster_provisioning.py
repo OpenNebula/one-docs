@@ -19,7 +19,7 @@ from sunstone_screenshots.workflow import load_group
 
 ROOT = Path(__file__).resolve().parents[3]
 BASE = ROOT / 'tools/sunstone-screenshots'
-GROUP = BASE / 'groups/cluster-provisioning'
+GROUP = BASE / 'groups/7.6.0/cluster-provisioning'
 DOCS = ['cluster_providers/onprem_provider.md', 'cluster_provisions/onprem_nfs_cluster.md',
         'cluster_provisions/onprem_ssh_cluster.md', 'cluster_operations/provision_operations.md']
 
@@ -46,20 +46,20 @@ class ClusterProvisioningMappingTests(unittest.TestCase):
         self.assertEqual(producers, 17)
 
     def test_inventory_and_catalogue_keep_external_guides_separate(self):
-        with (BASE / 'inventory.csv').open() as stream:
+        with (BASE / 'groups/7.6.0/inventory.csv').open() as stream:
             reader = csv.DictReader(stream)
             fields = reader.fieldnames
             rows = [row for row in reader if row['section'] == 'Cluster Provisioning']
         self.assertEqual(len(rows), 10)
         self.assertEqual(sum(row['automation_status'] == 'external' for row in rows), 6)
-        self.assertTrue(all(row['group'] == 'groups/cluster-provisioning/group.json'
+        self.assertTrue(all(row['group'] == 'cluster-provisioning/group.json'
                             for row in rows if row['doc']))
         with tempfile.TemporaryDirectory(prefix='.cluster-catalogue-', dir=ROOT) as folder:
             inventory = Path(folder) / 'inventory.csv'
             for row in rows:
                 for key in ('group', 'manifest'):
                     if row[key]:
-                        row[key] = os.path.relpath(BASE / row[key], inventory.parent)
+                        row[key] = os.path.relpath(BASE / 'groups/7.6.0' / row[key], inventory.parent)
             with inventory.open('w', newline='') as stream:
                 writer = csv.DictWriter(stream, fieldnames=fields)
                 writer.writeheader()

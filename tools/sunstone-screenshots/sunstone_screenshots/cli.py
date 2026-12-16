@@ -16,6 +16,7 @@ from .manifest import ManifestError, load_manifest, screenshot_variants, validat
 from .qa_report import write_qa_report
 from . import provision as lab
 from . import workflow
+from .versions import DEFAULT_VERSION, available_versions, release_directory
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -52,11 +53,26 @@ def main(argv: list[str] | None = None) -> int:
 
     review_parser = subparsers.add_parser('review', help='Open the local React screenshot comparison and substitution review app.')
     review_parser.add_argument('--run-dir', required=True, help='Completed/failed group, suite or capture run directory.')
-    review_parser.add_argument('--inventory', default=str(Path(__file__).resolve().parents[1] / 'inventory.csv'))
+    review_parser.add_argument('--inventory', help='CSV inventory; overrides --version.')
+    review_parser.add_argument('--version', default=DEFAULT_VERSION,
+                               choices=available_versions(Path(__file__).resolve().parents[3]),
+                               help=f'Screenshot definition version (default: {DEFAULT_VERSION}).')
     review_parser.add_argument('--replacement-root', help='Override replacement location, for standalone capture debugging.')
     review_parser.add_argument('--manifest', help='Manifest reviewed by a legacy standalone capture with no saved run metadata.')
     review_parser.add_argument('--port', type=int, default=8765)
     review_parser.add_argument('--no-browser', action='store_true', help='Print the local URL without opening the browser.')
+    review_parser.add_argument('--target-repo', help='Documentation clone used for baseline images and selected-image commits; defaults to --repo-root.')
+
+    commit_parser = subparsers.add_parser('review-commit', help='Apply saved image selections and commit them to the reviewed documentation checkout.')
+    commit_parser.add_argument('--run-dir', required=True)
+    commit_parser.add_argument('--target-repo', help='Target documentation clone; use the same path as the review session.')
+    commit_parser.add_argument('--inventory', help='CSV inventory; overrides --version.')
+    commit_parser.add_argument('--version', default=DEFAULT_VERSION,
+                               choices=available_versions(Path(__file__).resolve().parents[3]),
+                               help=f'Screenshot definition version (default: {DEFAULT_VERSION}).')
+    commit_parser.add_argument('--replacement-root')
+    commit_parser.add_argument('--manifest')
+    commit_parser.add_argument('--message', default='docs: update Sunstone screenshots', help='Git commit message.')
 
     report_parser = subparsers.add_parser("qa-report", help="Create a visual old-vs-new screenshot QA report.")
     report_parser.add_argument("manifest", help="Path to manifest JSON.")
@@ -90,7 +106,8 @@ def main(argv: list[str] | None = None) -> int:
     group_parser.add_argument('--run-dir', required=True)
     group_parser.add_argument('--reuse', action='store_true', help='Explicitly reuse a ready lab with matching configuration.')
     group_parser.add_argument('--check', action='store_true', help='Validate group files without provisioning or SSH.')
-    group_parser.add_argument('--debug', action='store_true')
+    group_parser.add_argument('--debug', action='store_true',
+                              help='Show the browser and retain the lab on failure.')
     group_parser.add_argument('--recipe', action='append', dest='recipes', metavar='NAME',
                               help='Run only this recipe filename, stem or group-relative path; repeat to select several. Retains the lab.')
     group_parser.add_argument('--skip-hooks', action='store_true',
@@ -104,7 +121,8 @@ def main(argv: list[str] | None = None) -> int:
     suite_parser.add_argument('suite', help='Suite JSON listing group files in order.')
     suite_parser.add_argument('--run-dir', required=True, help='New directory containing separate group run directories.')
     suite_parser.add_argument('--check', action='store_true', help='Validate all groups without contacting infrastructure.')
-    suite_parser.add_argument('--debug', action='store_true')
+    suite_parser.add_argument('--debug', action='store_true',
+                              help='Show the browser; stop and retain the lab on group failure.')
     suite_parser.add_argument('--keep-open-on-failure', action='store_true',
                               help='Keep the browser open at a failed recipe step until Enter is pressed, before cleanup.')
     suite_parser.add_argument('--resume', action='store_true', help='Resume a suite stopped at readiness checks before screenshots started.')
@@ -117,6 +135,8 @@ def main(argv: list[str] | None = None) -> int:
 
     args = parser.parse_args(argv)
     repo_root = Path(args.repo_root).resolve()
+    if args.command in ('review', 'review-commit') and args.inventory is None:
+        args.inventory = str(release_directory(Path(__file__).resolve().parents[3], args.version) / 'inventory.csv')
 
     try:
         keep_sudo_alive = getattr(args, 'keep_sudo_alive', False) and not getattr(args, 'check', False)
@@ -144,7 +164,18 @@ def main(argv: list[str] | None = None) -> int:
             if args.command == 'review':
                 from .review_server import serve_review
                 return serve_review(repo_root, args.run_dir, args.inventory, args.replacement_root,
-                                    args.manifest, args.port, not args.no_browser)
+                                    args.manifest, args.port, not args.no_browser, target_repo=args.target_repo)
+            if args.command == 'review-commit':
+                from .review import ReviewSession
+                session = ReviewSession(repo_root, args.run_dir, args.inventory, args.replacement_root,
+                                        args.manifest, target_repo=args.target_repo)
+                result = session.commit(args.message)['last_commit']
+                if result['commit']:
+                    print(f'Committed {len(result["assets"])} images to {result["repository"]} '
+                          f'({result["branch"]}): {result["commit"]}')
+                else:
+                    print('Selected images already match the target; no commit was needed.')
+                return 0
             if args.command == "qa-report":
                 return _qa_report(args, repo_root)
             if args.command == "capture":
@@ -319,6 +350,22 @@ def _capture_workflow(args, repo_root, manifest_path, manifest):
     return 0
 
 
+def _inspect_failed_run(args):
+    return any(getattr(args, name, False) for name in (
+        'debug', 'keep_open_on_failure', 'headed', 'pause_before_step', 'pause_after_step'))
+
+
+def _destroy_group_lab(run_dir, summary):
+    summary['lab_status'] = 'destroying'
+    lab.save(run_dir / 'workflow.json', summary)
+    try:
+        lab.destroy(run_dir)
+    except BaseException as exc:
+        summary.update(lab_status='destroy-failed', cleanup_error=str(exc)[:4000])
+        raise
+    summary['lab_status'] = 'destroyed'
+
+
 def _run_group(args, repo_root):
     config, manifests, destroy_on_success = workflow.load_group(args.group, repo_root)
     recipes = getattr(args, 'recipes', None)
@@ -373,26 +420,62 @@ def _run_group(args, repo_root):
                                                                          if shot['id'] in selection[path]])
                 write_qa_report(report_manifest, repo_root, output, report)
                 entry.update(status='complete', report=str(report))
-            except BaseException:
-                entry['status'] = 'failed'
+            except BaseException as exc:
+                entry.update(status='failed', error=str(exc)[:4000])
                 raise
         if destroy_on_success:
-            summary['lab_status'] = 'destroying'
-            lab.save(run_dir / 'workflow.json', summary)
+            _destroy_group_lab(run_dir, summary)
+    except Exception as exc:
+        summary['error'] = str(exc)[:4000]
+        if destroy_on_success and not _inspect_failed_run(args) and summary['lab_status'] == 'retained':
+            print('Group failed; destroying its lab before abandoning the remaining pages.', flush=True)
             try:
-                lab.destroy(run_dir)
-            except BaseException:
-                summary['lab_status'] = 'destroy-failed'
-                raise
-            summary['lab_status'] = 'destroyed'
+                _destroy_group_lab(run_dir, summary)
+            except Exception as cleanup:
+                raise lab.ProvisionError(f'{exc}; lab destruction failed: {cleanup}') from exc
+        raise
     finally:
         lab.save(run_dir / 'workflow.json', summary)
         status = 'destroyed' if summary['lab_status'] == 'destroyed' else 'retained'
         print(f'Lab {status}; workflow results: {run_dir / "workflow.json"}')
         review_command = [str(Path(__file__).resolve().parents[1] / 'bin/sunstone-screenshots'),
-                          '--repo-root', str(repo_root), 'review', '--run-dir', str(run_dir), '--port', '0']
+                          '--repo-root', str(repo_root), 'review', '--run-dir', str(run_dir)]
+        inventory = Path(args.group).resolve().parent.parent / 'inventory.csv'
+        if inventory.is_file():
+            review_command.extend(['--inventory', str(inventory)])
+        review_command.extend(['--port', '0'])
         print('Review images:\n' + shlex.join(review_command))
     return 0
+
+
+def _cleanup_failed_suite_group(entry):
+    run_dir = Path(entry['run_dir'])
+    state_path = run_dir / 'state.json'
+    if not state_path.is_file():
+        # Provisioning writes state before requesting a VM allocation.
+        entry['lab_status'] = 'not-created'
+        return
+    state = lab.load(state_path)
+    workflow_path = run_dir / 'workflow.json'
+    summary = lab.load(workflow_path) if workflow_path.is_file() else {
+        'group': entry['group'], 'pages': [], 'lab_status': 'retained', 'error': entry['error']}
+    try:
+        if state.get('phase') != 'destroyed':
+            if summary.get('lab_status') in ('destroying', 'destroyed', 'destroy-failed'):
+                raise lab.ProvisionError(summary.get('cleanup_error') or
+                                         'Lab destruction was not confirmed; refusing to provision the next group.')
+            # A provisioning failure can happen before the page workflow exists.
+            _destroy_group_lab(run_dir, summary)
+            state = lab.load(state_path)
+        if state.get('phase') != 'destroyed':
+            raise lab.ProvisionError('Lab destruction was not confirmed; refusing to provision the next group.')
+        summary['lab_status'] = 'destroyed'
+        entry.update(vm_id=state['vm_id'], lab_status='destroyed')
+    except BaseException as exc:
+        summary.update(lab_status='destroy-failed', cleanup_error=str(exc)[:4000])
+        raise
+    finally:
+        lab.save(workflow_path, summary)
 
 
 def _run_suite(args, repo_root):
@@ -439,14 +522,31 @@ def _run_suite(args, repo_root):
                 if state.get('phase') != 'destroyed':
                     raise lab.ProvisionError('Group lab was not destroyed; refusing to provision the next group.')
                 entry.update(status='complete', vm_id=state['vm_id'], lab_status='destroyed')
-            except BaseException:
-                entry['status'] = 'failed'
-                raise
+            except BaseException as exc:
+                entry.update(status='failed', error=str(exc)[:4000])
+                if not isinstance(exc, Exception) or _inspect_failed_run(args):
+                    entry['lab_status'] = 'retained'
+                    raise
+                try:
+                    _cleanup_failed_suite_group(entry)
+                except BaseException as cleanup:
+                    entry.update(lab_status='destroy-failed', cleanup_error=str(cleanup)[:4000])
+                    if not isinstance(cleanup, Exception):
+                        raise
+                    raise lab.ProvisionError(f'{exc}; cannot continue because lab destruction failed: {cleanup}') from exc
+                print(f'Group failed: {entry["group"]}: {entry["error"]}\n'
+                      'Lab cleaned up; continuing with the next group.', file=sys.stderr, flush=True)
             lab.save(suite_path, summary)
     finally:
+        complete = sum(entry['status'] == 'complete' for entry in summary['groups'])
+        failed = sum(entry['status'] == 'failed' for entry in summary['groups'])
+        pending = len(summary['groups']) - complete - failed
+        summary.update(status='failed' if failed else 'incomplete' if pending else 'complete',
+                       completed_groups=complete, failed_groups=failed, pending_groups=pending)
         lab.save(suite_path, summary)
+        print(f'Pipeline results: {complete} completed, {failed} failed, {pending} pending.')
         print(f'Suite results: {suite_path}')
-    return 0
+    return 1 if failed else 0
 
 
 def _validate_suite_resume(saved, expected):

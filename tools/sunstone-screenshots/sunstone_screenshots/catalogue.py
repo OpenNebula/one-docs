@@ -11,13 +11,14 @@ from .docs_scan import scan_content, scan_document
 from .manifest import ManifestError, load_manifest, screenshot_variants, validate_manifest
 
 
-def build_catalogue(inventory: Path, repo_root: Path, discover: bool = False) -> dict:
-    return _Catalogue(inventory, repo_root).build(discover)
+def build_catalogue(inventory: Path, repo_root: Path, discover: bool = False, *, documentation_root=None) -> dict:
+    return _Catalogue(inventory, repo_root, documentation_root).build(discover)
 
 
 class _Catalogue:
-    def __init__(self, inventory, repo_root):
+    def __init__(self, inventory, repo_root, documentation_root=None):
         self.root = Path(repo_root).resolve()
+        self.documentation_root = Path(documentation_root).resolve() if documentation_root else self.root
         self.inventory = Path(inventory).resolve()
         if not self.inventory.is_relative_to(self.root):
             raise ManifestError('Catalogue inventory must be inside --repo-root.')
@@ -31,23 +32,26 @@ class _Catalogue:
         self.diagnostics = []
 
     def issue(self, code, message, source, severity='error'):
-        message = str(message).replace(str(self.root) + '/', '')
+        message = str(message).replace(str(self.root) + '/', '').replace(str(self.documentation_root) + '/', '')
         item = dict(severity=severity, code=code, source=source, message=message)
         if item not in self.diagnostics:
             self.diagnostics.append(item)
 
-    def relative(self, path):
-        return path.relative_to(self.root).as_posix()
+    def relative(self, path, root=None):
+        return path.relative_to(root or self.root).as_posix()
 
-    def path(self, base, value, source):
+    def path(self, base, value, source, root=None):
         if not isinstance(value, str) or not value.strip() or Path(value).is_absolute():
             self.issue('path.invalid', 'Expected a nonempty relative path.', source)
             return None
         target = (base / value).resolve()
-        if not target.is_relative_to(self.root):
+        if not target.is_relative_to(root or self.root):
             self.issue('path.outside-repository', f'Path escapes the repository: {value}', source)
             return None
         return target
+
+    def documentation_path(self, value, source):
+        return self.path(self.documentation_root, value, source, root=self.documentation_root)
 
     def file_info(self, path):
         if not path.is_file():
@@ -71,7 +75,7 @@ class _Catalogue:
 
     def document(self, doc_path, row=None, row_number=None, origin='dependency'):
         row = row or {}
-        path_id = self.relative(doc_path) if doc_path else None
+        path_id = self.relative(doc_path, self.documentation_root) if doc_path else None
         identity = row.get('id') or path_id or row.get('source_page') or f"unresolved:{row.get('title', '')}"
         if identity in self.documents or (path_id and path_id in self.documents_by_path):
             self.issue('document.duplicate', f'Duplicate document identity or path: {identity}', self.relative(self.inventory))
@@ -151,7 +155,7 @@ class _Catalogue:
         return identity
 
     def asset(self, path):
-        identity = self.relative(path)
+        identity = self.relative(path, self.documentation_root)
         if identity not in self.assets:
             self.assets[identity] = dict(id=identity, path=identity, documents=[], screenshots=[], **self.file_info(path))
         return identity
@@ -174,20 +178,22 @@ class _Catalogue:
                     if isinstance(commands, list):
                         references.extend((path.parent, c['script']) for c in commands if isinstance(c, dict) and 'script' in c)
             deferred = data.get('deferredScreenshots', [])
+            document_references = []
             if isinstance(deferred, list):
-                references.extend((self.root, d.get('image')) for d in deferred if isinstance(d, dict))
+                document_references.extend(d.get('image') for d in deferred if isinstance(d, dict))
             for shot in data['screenshots']:
                 if not isinstance(shot, dict):
                     continue
-                references.extend((self.root, shot[key]) for key in ('doc', 'image', 'darkImage') if key in shot)
+                document_references.extend(shot[key] for key in ('doc', 'image', 'darkImage') if key in shot)
                 if 'recipe' in shot:
                     references.append((path.parent, shot['recipe']))
                 if isinstance(shot.get('sharedFrom'), dict):
                     references.append((path.parent, shot['sharedFrom'].get('manifest')))
             safe_paths = [self.path(base, value, identity) is not None for base, value in references]
+            safe_paths.extend(self.documentation_path(value, identity) is not None for value in document_references)
             # Run existing format/hook/shared-source checks without executing any commands.
             if all(safe_paths):
-                for error in validate_manifest(data, self.root, path):
+                for error in validate_manifest(data, self.documentation_root, path):
                     self.issue('manifest.invalid', error, identity)
         except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
             message = exc.strerror if isinstance(exc, OSError) else str(exc).replace(str(path), identity)
@@ -202,7 +208,7 @@ class _Catalogue:
         for item in deferred if isinstance(deferred, list) else []:
             if not isinstance(item, dict):
                 continue
-            target = self.path(self.root, item.get('image'), identity)
+            target = self.documentation_path(item.get('image'), identity)
             if target:
                 node['deferred_screenshots'].append(dict(asset=self.asset(target), reason=item.get('reason', '')))
         for shot in data['screenshots']:
@@ -214,10 +220,10 @@ class _Catalogue:
             key = f"{identity}#{shot['id']}"
             if key in self.screenshots:
                 continue
-            doc = self.path(self.root, shot['doc'], key)
+            doc = self.documentation_path(shot['doc'], key)
             recipe = self.path(path.parent, shot['recipe'], key)
             record = dict(id=key, screenshot_id=shot['id'], title=shot.get('title', shot['id']), manifest=identity,
-                          doc=self.relative(doc) if doc else None, document=None,
+                          doc=self.relative(doc, self.documentation_root) if doc else None, document=None,
                           recipe=self.recipe(recipe) if recipe else None, capture=shot['capture'],
                           status=shot.get('status', 'draft'), assets=[], shared_from=None)
             self.screenshots[key] = record
@@ -231,7 +237,7 @@ class _Catalogue:
                 for capture in matches:
                     capture['screenshots'].append(key)
             for variant, image in screenshot_variants(shot):
-                target = self.path(self.root, image, key)
+                target = self.documentation_path(image, key)
                 if target:
                     record['assets'].append(dict(variant=variant, asset=self.asset(target)))
             shared = shot.get('sharedFrom')
@@ -255,7 +261,7 @@ class _Catalogue:
                     self.issue('inventory.invalid-row', f'CSV row {number} has the wrong number of columns.', self.relative(self.inventory))
                     continue
                 row = {key: value.strip() for key, value in row.items()}
-                doc = self.path(self.root, row['doc'], f'row {number}') if row['doc'] else None
+                doc = self.documentation_path(row['doc'], f'row {number}') if row['doc'] else None
                 entry = self.document(doc, row, number, 'inventory')
                 if entry is None:
                     continue
@@ -284,7 +290,7 @@ class _Catalogue:
                 continue
             document = self.documents_by_path.get(shot['doc'])
             if document is None:
-                document = self.document(self.root / shot['doc'])
+                document = self.document(self.documentation_root / shot['doc'])
                 if document is None:
                     continue
                 self.issue('document.dependency', 'Document included through a shared manifest dependency, not the inventory.', document['id'], 'warning')
@@ -326,7 +332,7 @@ class _Catalogue:
             for variant in reference.variants:
                 if variant.asset_path is None:
                     continue
-                target = self.path(self.root, variant.asset_path, document['id'])
+                target = self.documentation_path(variant.asset_path, document['id'])
                 if target is None:
                     continue
                 asset_id = self.asset(target)
@@ -360,11 +366,11 @@ class _Catalogue:
         self.read_inventory()
         references = {}
         if discover:
-            for reference in scan_content(self.root, Path('content')):
+            for reference in scan_content(self.documentation_root, Path('content')):
                 references.setdefault(reference.doc, []).append(reference)
             for doc, items in sorted(references.items()):
                 if doc not in self.documents_by_path and any(r.sunstone_candidate for r in items):
-                    document = self.document(self.root / doc, origin='discovered')
+                    document = self.document(self.documentation_root / doc, origin='discovered')
                     self.issue('document.untracked', 'Likely Sunstone page is missing from the inventory.', document['id'], 'warning')
         self.connect_documents()
         self.check_shared_order()
@@ -372,7 +378,7 @@ class _Catalogue:
             if document['exists']:
                 items = references.get(document['doc'])
                 if items is None:
-                    items = scan_document(self.root, Path(document['doc']))
+                    items = scan_document(self.documentation_root, Path(document['doc']))
                 self.connect_images(document, items)
             else:
                 self.connect_images(document, [])

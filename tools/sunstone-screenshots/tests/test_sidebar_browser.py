@@ -15,7 +15,7 @@ class SidebarBrowserTests(unittest.TestCase):
     def test_recipe_expands_drawer_with_zero_sized_wrapper_and_hidden_copy(self):
         from playwright.sync_api import TimeoutError as PlaywrightTimeoutError, sync_playwright
 
-        recipe = json.loads((BASE / 'groups/getting-started/recipes/minione.json').read_text())
+        recipe = json.loads((BASE / 'groups/7.6.0/getting-started/recipes/minione.json').read_text())
         steps = next(c['steps'] for c in recipe['captures'] if c['id'] == 'network-menu')
         html = (BASE / 'tests/fixtures/sidebar.html').read_text()
         with sync_playwright() as playwright:
@@ -46,7 +46,7 @@ class SidebarBrowserTests(unittest.TestCase):
     def test_post_instantiation_redirect_does_not_close_active_instances_menu(self):
         from playwright.sync_api import sync_playwright
 
-        recipe = json.loads((BASE / 'groups/getting-started/recipes/minione.json').read_text())
+        recipe = json.loads((BASE / 'groups/7.6.0/getting-started/recipes/minione.json').read_text())
         steps = next(c['steps'] for c in recipe['captures'] if c['id'] == 'running')
         html = (BASE / 'tests/fixtures/sidebar.html').read_text()
         start_url = 'http://sunstone.test/fireedge/sunstone/vm-template/instantiate'

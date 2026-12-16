@@ -27,6 +27,26 @@ python3 tools/sunstone-screenshots/run-group.py service-and-hosts labs --debug
 python3 tools/sunstone-screenshots/run-group.py control-plane-basics labs --debug --keep-open-on-failure
 ```
 
+Definitions live under `groups/<version>/`. The default is `7.6.0`; use
+`--version 7.4.2` for maintenance work:
+
+```bash
+python3 tools/sunstone-screenshots/run-group.py service-and-hosts labs --version 7.4.2 --check
+python3 tools/sunstone-screenshots/run-pipeline.py --version 7.4.2 --check
+```
+
+Each release contains independent manifests, recipes, provisioning settings,
+guest scripts, `pipeline.json` and `inventory.csv`. Update the matching release
+directory when behavior changes. The 7.6.0 definitions initially copy 7.4.2,
+including its VM template and miniONE settings; adjust those settings when the
+7.6.0 lab is ready. `--version` selects definitions; it does not change the lab
+settings stored in that release's provision files.
+
+Review commands printed by the launchers include the matching inventory. For
+manual review, use `review --version 7.4.2` (also supported by `review-commit`),
+or select a custom CSV with `--inventory`. When reusing a maintenance lab, pass
+the same `--version` along with `--reuse`.
+
 The launcher resolves paths from the repository, so it also works when invoked
 by its absolute path from another working directory. Each new run creates
 `.sunstone-screenshots/<subfolder>/<group>-YYYYMMDD-HHMMSS/`, using Madrid time.
@@ -88,7 +108,7 @@ command also accepts `--recipe` and `--skip-hooks`.
 
 The `cluster-provisioning` group creates a preinstalled frontend and three fresh
 dedicated Ubuntu target VMs for real NFS, SSH and recovery workflows. See its
-[group README](groups/cluster-provisioning/README.md) for image coverage, resource
+[group README](groups/7.6.0/cluster-provisioning/README.md) for image coverage, resource
 sizes, runtime credentials and native OneForm cleanup.
 
 ## Whole Pipeline Launcher
@@ -97,6 +117,7 @@ Run all ten current groups, in inventory order through Multitenancy:
 
 ```bash
 python3 tools/sunstone-screenshots/run-pipeline.py --check
+python3 tools/sunstone-screenshots/run-pipeline.py
 python3 tools/sunstone-screenshots/run-pipeline.py --debug --keep-open-on-failure
 ```
 
@@ -116,13 +137,24 @@ within `OUTPUT_ROOT`, which can be changed at the top of `run-pipeline.py`.
 The script finds the repository relative to its own location, so it can also
 be launched by absolute path from another working directory.
 
-[pipeline.json](pipeline.json) is the editable ordered list of current groups.
+Each release's `pipeline.json` is its editable ordered list of groups; the default
+is [groups/7.6.0/pipeline.json](groups/7.6.0/pipeline.json).
 Add new groups there as their manifests and recipes become ready. The launcher
 uses the existing suite runner: each group gets its own directory, such as
-`01-getting-started`, and a fresh lab. Successful groups destroy their labs
-before the next group starts. A failure stops the pipeline, retains the failing
-lab and leaves later groups pending. `--keep-open-on-failure` also keeps the
-failed browser open at `recipe-debug>` until you finish inspection.
+`01-getting-started`, and a fresh lab. Without `--debug` or
+`--keep-open-on-failure`, it runs headlessly. A failed recipe abandons the rest
+of its group, destroys that group's lab and continues with the next group after
+confirming destruction. Provisioning and guest teardown failures follow the
+same cleanup policy. Failed destruction stops the pipeline to avoid leaving
+VMs behind while allocating more. Local screenshots, logs and failure messages
+remain available to the review tool. The final summary counts completed,
+failed and pending groups; any failed group gives the command a nonzero exit
+status even when every group was attempted.
+
+With `--debug` or `--keep-open-on-failure`, a failure stops the pipeline and
+retains the failing lab. `--keep-open-on-failure` also keeps the failed browser
+open at `recipe-debug>` until you finish inspection. Interrupting a run with
+Ctrl+C stops execution rather than advancing to another group.
 
 All group files and required tokens are checked before provisioning begins.
 The launcher loads `.env` only when a group requires it, including Cluster
@@ -141,8 +173,13 @@ its `--recipe` option remains available for running individual recipes.
 tools/sunstone-screenshots/
 ├── bin/sunstone-screenshots          # CLI entry point
 ├── run-pipeline.py                  # Whole pipeline launcher; optional run folder
-├── pipeline.json                    # Ordered current groups
 ├── run-group.py                     # Individual group/recipe launcher
+├── groups/
+│   ├── 7.4.2/                       # Maintenance definitions
+│   │   ├── pipeline.json            # Ordered groups for this release
+│   │   ├── inventory.csv            # Document, group and manifest mappings
+│   │   └── <group>/                 # Manifests, recipes, provisions and scripts
+│   └── 7.6.0/                       # Independent copy; launcher default
 ├── manifest.example.json             # Example screenshot database
 ├── recipes/                          # Playwright recipe JSON files
 ├── requirements.txt                  # Playwright and Pillow capture dependencies
@@ -164,9 +201,9 @@ or requires credentials.
 
 ```bash
 tools/sunstone-screenshots/bin/sunstone-screenshots catalogue \
-  tools/sunstone-screenshots/inventory.csv --check
+  tools/sunstone-screenshots/groups/7.6.0/inventory.csv --check
 tools/sunstone-screenshots/bin/sunstone-screenshots catalogue \
-  tools/sunstone-screenshots/inventory.csv \
+  tools/sunstone-screenshots/groups/7.6.0/inventory.csv \
   --output .sunstone-screenshots/catalogue/current.json
 ```
 
@@ -223,8 +260,10 @@ The local React/Vite app provides a document list with separate content-change,
 dimension-change, missing-image and workflow-status indicators. Each document
 opens an ordered list of paired thumbnails. The enlarged comparison includes
 zoom, linked scrolling, previous/next navigation and the same Substitute control.
-This is a review tool, not a replacement executor: it never overwrites repository
-images or accesses OpenNebula/SSH credentials.
+Selections are saved for review. An explicit **Commit images** action or
+`review-commit` command applies the selected replacements and commits them to
+the target documentation checkout. Reviewing saved runs requires no
+OpenNebula or SSH connection.
 
 ### Install And Build
 
@@ -266,6 +305,22 @@ skip opening it, `--port 8766` for another port, or `--port 0` for an automatica
 allocated port. Stop the server with Ctrl+C. A suite root resolves each group's
 own screenshot directory. `--inventory` selects another CSV catalogue.
 
+To review and update a separate documentation clone, pass its root with
+`--target-repo`. Check out the intended branch in that clone before starting:
+
+```bash
+tools/sunstone-screenshots/bin/sunstone-screenshots review \
+  --run-dir .sunstone-screenshots/pipelines/my-run \
+  --target-repo /path/to/one-docs-clone
+```
+
+The target clone supplies the Markdown references and baseline images. The
+inventory, manifests and recipes still come from `--repo-root`, and generated
+images still come from `--run-dir`. This also works when the screenshot tool's
+repository contains no documentation or baseline images. The target's checked-out
+branch is shown in the UI; the tool does not switch branches or push commits.
+Omitting `--target-repo` uses `--repo-root` for the documentation too.
+
 For a new standalone capture, `--run-dir` can also point directly to its output
 directory containing `capture-results.json`. To associate a custom capture output
 with an existing lab directory, use `--replacement-root`. For a legacy capture
@@ -275,7 +330,7 @@ with no saved result record, also supply its manifest explicitly:
 tools/sunstone-screenshots/bin/sunstone-screenshots review \
   --run-dir .sunstone-screenshots/labs/getting-started-20261022-125938 \
   --replacement-root .sunstone-screenshots/debug/wordpress \
-  --manifest tools/sunstone-screenshots/groups/getting-started/validate_the_environment.json
+  --manifest tools/sunstone-screenshots/groups/7.6.0/getting-started/validate_the_environment.json
 ```
 
 New captures write `capture-results.json` under their output root, including
@@ -291,6 +346,30 @@ icons remain in the catalogue but are excluded from the review list. Markdown
 reference order is used where available. If Markdown was moved or deleted, the
 manifest capture order remains inspectable and the document gets a missing-page
 warning. This helps diagnose stale workflows before updating their mappings.
+
+### Measure Image Boxes
+
+Open an image comparison, click **Measure box**, and drag across either the
+Repository or Replacement image. Release to see the selected box in the image's
+original pixels and as percentages. Dragging in either direction works; a drag
+outside the image stops at its edges. Fit-mode margins, zoom, scrolling and the
+review browser's display density do not change the source-image coordinates.
+
+The coordinate panel provides four copyable JSON snippets: **Clip pixels**,
+**Clip percentages**, **Highlight pixels** and **Highlight percentages**. These
+use the recipe's existing `screenshot.clip` and `screenshot.highlights` formats.
+Each snippet has a Copy button and a selectable, read-only text field. If the
+browser blocks clipboard access, the button selects the text for Ctrl+C / Cmd+C.
+Click **Clear box** or draw again to replace the measurement. Moving to another
+image or refreshing a changed image clears the selection.
+
+Measurements always start at the selected image's top-left corner. Highlights
+use this coordinate system directly. Recipe clips use viewport bounds, so use a
+full-viewport screenshot when copying clip values. For pixel clips, its pixel
+dimensions must also match the recipe viewport; percentage clips work across
+display densities. Measurements from an already cropped or element screenshot
+are relative to that image, without an offset back to the original viewport.
+The widget only copies coordinates; it does not edit images or recipe files.
 
 ### Change Metrics
 
@@ -332,11 +411,47 @@ one intention affecting all consumers; conflicting candidates for the same targe
 are rejected. Click a selected Substitute control again to remove it, or clear
 the run's selections from the document list.
 
+When `--target-repo` is supplied, selections are stored separately for each
+target checkout and branch in `review/targets/<id>/substitutions.json`. The
+export includes the target path and branch, so approvals for one clone or branch
+are kept separate from another. The default review path remains
+`review/substitutions.json` when no target argument is supplied.
+
 Changing either file invalidates its saved intention. The app refuses stale
 nomination requests until comparisons are refreshed, and lists stale selections
-separately. A future substitution executor must verify both recorded hashes and
-approved paths again before copying anything; this release deliberately does
-not execute substitutions. The file contains no Sunstone passwords or VM state.
+separately. The file contains no Sunstone passwords or VM state.
+
+### Commit Selected Images
+
+Use **Commit images** in the review header after selecting replacements. Its
+dialog shows the target repository, checked-out branch, selected paths and an
+editable commit message. Confirming replaces those images and creates a local
+Git commit on that branch. Selecting images alone only saves the review choices.
+
+The same operation is available from the terminal:
+
+```bash
+tools/sunstone-screenshots/bin/sunstone-screenshots review-commit \
+  --run-dir .sunstone-screenshots/pipelines/my-run \
+  --target-repo /path/to/one-docs-clone \
+  --message "docs: update Sunstone screenshots"
+```
+
+Use the same target, inventory and replacement-root options as the review session.
+Only selected, tracked files below `assets/images/` are included. Unrelated
+staged files stay staged, and unrelated working-tree edits are preserved. The
+selected target images must have no uncommitted changes. Both recorded image
+hashes are checked again before applying replacements; changed images require
+refreshing and reviewing the selection again. Switching branches while review
+is open requires restarting it for the intended branch.
+
+Git uses the target clone's configured author and hooks. If Git rejects the
+commit while the checkout stays unchanged, the original images are restored
+and selections remain available for retry. If the checkout changes during the
+operation, the error identifies a backup directory containing the originals.
+Successful commits clear those selections and record the commit ID in the
+review file. Byte-identical selections create no empty commits. No push runs
+automatically.
 
 A disposable example using actual Sunstone screenshot copies and browser-check
 commands is in [examples/review/README.md](examples/review/README.md).
@@ -494,7 +609,7 @@ example, to provision a new getting-started lab and stop at a failing browser st
 ```bash
 sudo -v
 tools/sunstone-screenshots/bin/sunstone-screenshots run-group \
-  tools/sunstone-screenshots/groups/getting-started/group.json \
+  tools/sunstone-screenshots/groups/7.6.0/getting-started/group.json \
   --run-dir ".sunstone-screenshots/labs/getting-started-$(date +%Y%m%d-%H%M%S)" \
   --debug --keep-open-on-failure --keep-sudo-alive
 ```
@@ -755,6 +870,16 @@ immediately before the screenshot for that variant:
 theme toggle rather than only responding to browser color scheme, put those
 clicks in the `dark` or `light` list.
 
+For menus that close when the theme changes, put the menu-opening actions in
+the capture's `themeSteps` for **both** variants. Ordinary capture `steps` run
+once; theme steps run after the color scheme changes and before capturing and
+highlighting each image. Recipe-level theme steps run first, followed by those
+on the capture and its `screenshot` block. The `nic-security-menu` capture in
+`groups/7.6.0/vm-network-and-backups/recipes/vm-instances.json` shows this pattern:
+dismiss any existing menu with Escape, reopen it, wait for the option and hover
+it. The following capture also resets the menu so it works when the preceding
+image is filtered out.
+
 To move the mouse away from hover-opened menus, use viewport percentages:
 
 ```json
@@ -803,8 +928,24 @@ Pixel bounds are also supported:
 ```
 
 The bounds are left/right/top/bottom, not x/y/width/height. If `clip` is set,
-the crop is taken from the viewport. If `clip` is not set, `selector` and
-`buffer` work as before.
+the crop is taken from the viewport and takes precedence over `selector` and
+`buffer`.
+
+To add padding around an element screenshot, use `selector` with `buffer`.
+A single number applies to all sides. A four-value list specifies
+**[top, right, bottom, left]**, in CSS pixels:
+
+```json
+"screenshot": {
+  "selector": "[data-cy='details-panel']:visible",
+  "buffer": [15, 80, 15, 15]
+}
+```
+
+This adds 15 pixels above, below and to the left, and 80 pixels to the right.
+`"buffer": 15` is equivalent to `"buffer": [15, 15, 15, 15]`.
+Values must be nonnegative finite numbers; the default is `0`. Screenshot
+buffers apply only when `selector` is set and `clip` is absent.
 
 To redact credentials or other sensitive content without changing the live UI,
 add `maskSelectors` to the capture's `screenshot` options:
@@ -860,6 +1001,9 @@ after cropping. Percentage values range from 0 to 100, so a box from 0/0 to
 of top-left. Image dimensions and existing transparency are preserved.
 
 For element boxes, `buffer` adds space around the element and defaults to `0`.
+Use a single number for all sides or a four-value list in
+**[top, right, bottom, left]** order, such as `"buffer": [15, 80, 15, 15]`.
+Each value must be a nonnegative finite number.
 Both this buffer and `width` are measured in output-image pixels, including on
 high-DPI captures. The runner translates the element's position through the
 capture's crop, scroll position and device scale automatically. Element boxes
@@ -1187,7 +1331,7 @@ the CLI commands above perform provisioning explicitly.
 
 ### Page Manifests and Shared Labs
 
-`inventory.csv` is the master page inventory imported from the release spreadsheet.
+Each release's `inventory.csv` is its page inventory imported from the release spreadsheet.
 It preserves the source URL, assignment, priority, manual status, comments and
 reported UI issues. `automation_status` is separate from the historical `Merged`
 status: `pending` means no recipe yet, `draft` means incomplete/unverified,
@@ -1198,7 +1342,7 @@ executable workflows. Section records are retained as labels on page rows.
 
 ### Getting Started Pages (Inventory Rows 2-5)
 
-`groups/getting-started/group.json` contains one manifest per documentation page
+`groups/7.6.0/getting-started/group.json` contains one manifest per documentation page
 and shares one disposable miniONE VM between these ordered workflows:
 
 | Manifest | Captures |
@@ -1231,19 +1375,21 @@ nested-virtualization capacity to run WordPress and Alpine together.
 
 ```bash
 tools/sunstone-screenshots/bin/sunstone-screenshots run-group \
-  tools/sunstone-screenshots/groups/getting-started/group.json \
+  tools/sunstone-screenshots/groups/7.6.0/getting-started/group.json \
   --run-dir .sunstone-screenshots/labs/getting-started-01 --check
 
 sudo -v
 tools/sunstone-screenshots/bin/sunstone-screenshots run-group \
-  tools/sunstone-screenshots/groups/getting-started/group.json \
+  tools/sunstone-screenshots/groups/7.6.0/getting-started/group.json \
   --run-dir .sunstone-screenshots/labs/getting-started-01 --debug
 ```
 
 Review `<run-dir>/qa/001.html` through `004.html` against the originals.
-The VM is destroyed only after every page, cleanup hook and report succeeds;
-a failure retains the lab and its logs. Use a new run directory for a fresh run.
-This documentation group is separate from `groups/example-suite.json`.
+With the debug flags shown above, a failure retains the lab and its logs;
+success destroys it after every page, cleanup hook and report succeeds.
+Without debug/keep-open flags, a failed group also destroys its lab. Use a new
+run directory for a fresh run.
+The global pipeline begins with this group.
 
 The miniONE page creates one Alpine VM and removes it after the VNC capture.
 The VNC recipe opens the VM's information drawer, clicks the overflow menu,
@@ -1293,11 +1439,11 @@ that specific failure without provisioning another VM:
 
 ```bash
 sudo -v
-python3 tools/sunstone-screenshots/groups/getting-started/scripts/recover-theme.py \
+python3 tools/sunstone-screenshots/groups/7.6.0/getting-started/scripts/recover-theme.py \
   --run-dir .sunstone-screenshots/labs/getting-started-01
 
 tools/sunstone-screenshots/bin/sunstone-screenshots run-group \
-  tools/sunstone-screenshots/groups/getting-started/group.json \
+  tools/sunstone-screenshots/groups/7.6.0/getting-started/group.json \
   --run-dir .sunstone-screenshots/labs/getting-started-01 --reuse --debug
 ```
 
@@ -1312,7 +1458,7 @@ For selector debugging on a retained, ready lab, rerun only the affected page:
 ```bash
 sudo -v
 tools/sunstone-screenshots/bin/sunstone-screenshots capture \
-  tools/sunstone-screenshots/groups/getting-started/deploy_opennebula_onprem_with_minione.json \
+  tools/sunstone-screenshots/groups/7.6.0/getting-started/deploy_opennebula_onprem_with_minione.json \
   --run-dir .sunstone-screenshots/labs/getting-started-01 \
   --output-root .sunstone-screenshots/labs/getting-started-01/screenshots \
   --debug --keep-open-on-failure
@@ -1333,7 +1479,7 @@ leave it available for this debug command.
 ```bash
 sudo -v
 tools/sunstone-screenshots/bin/sunstone-screenshots capture \
-  tools/sunstone-screenshots/groups/getting-started/deploy_opennebula_onprem_with_minione.json \
+  tools/sunstone-screenshots/groups/7.6.0/getting-started/deploy_opennebula_onprem_with_minione.json \
   --run-dir .sunstone-screenshots/labs/getting-started-01 \
   --output-root .sunstone-screenshots/debug/alpine-console \
   --id minione.console --skip-hooks --debug --keep-open-on-failure
@@ -1392,7 +1538,7 @@ before new setup replaces those markers:
 
 ```bash
 sudo -v
-python3 tools/sunstone-screenshots/groups/getting-started/scripts/recover-theme.py \
+python3 tools/sunstone-screenshots/groups/7.6.0/getting-started/scripts/recover-theme.py \
   --run-dir .sunstone-screenshots/labs/getting-started-01 --include-alpine
 ```
 
@@ -1411,7 +1557,7 @@ use the WordPress recovery mode instead. Finish any paused capture before recove
 
 ```bash
 sudo -v
-python3 tools/sunstone-screenshots/groups/getting-started/scripts/recover-theme.py \
+python3 tools/sunstone-screenshots/groups/7.6.0/getting-started/scripts/recover-theme.py \
   --run-dir .sunstone-screenshots/labs/getting-started-20261022-125938 \
   --include-wordpress --keep-sudo-alive
 ```
@@ -1445,7 +1591,7 @@ group archive explicitly:
 
 ```bash
 sudo -v
-python3 tools/sunstone-screenshots/groups/getting-started/scripts/recover-theme.py \
+python3 tools/sunstone-screenshots/groups/7.6.0/getting-started/scripts/recover-theme.py \
   --run-dir .sunstone-screenshots/labs/getting-started-20261022-125938 \
   --include-wordpress --keep-sudo-alive \
   --workflow-record .sunstone-screenshots/labs/getting-started-20261022-125938/workflow.failed-wordpress-5f0f3d64d8e54e9eab986538bb49816e.json
@@ -1468,7 +1614,7 @@ enabled and sudo renewal active:
 ```bash
 sudo -v
 tools/sunstone-screenshots/bin/sunstone-screenshots capture \
-  tools/sunstone-screenshots/groups/getting-started/validate_the_environment.json \
+  tools/sunstone-screenshots/groups/7.6.0/getting-started/validate_the_environment.json \
   --run-dir .sunstone-screenshots/labs/getting-started-20261022-125938 \
   --output-root .sunstone-screenshots/debug/wordpress \
   --id validation.running \
@@ -1528,30 +1674,12 @@ replacement files exist, skips duplicate browser actions and still produces
 the consumer's own QA report. Standalone capture requires the producer's files
 in the same `--output-root`; it never substitutes the old tracked images.
 
-The starter `groups/single-node/` runs two workflows on the same provision:
+### Group Configuration
 
-1. `automated.json`: log in, instantiate the existing Alpine template as
-   `alpine`, wait up to five minutes for RUNNING in the VMs view,
-   capture that view and log out. Guest teardown terminates only that workflow's
-   VM with `onevm terminate --hard` and waits for DONE before continuing.
-2. `marketplace-apps.json`: log in again, open Storage > Apps, search for
-   `wordpress`, open Service WordPress - KVM, capture its details and log out.
-
-These examples cover one screenshot per page. WordPress is inspected without
-downloading or instantiating the appliance. The marketplace replacement remains
-a draft because the current documentation image shows a different app/view;
-review its suitability before promotion.
-
-```text
-groups/single-node/
-  group.json
-  automated.json
-  marketplace-apps.json
-  recipes/login.json
-  recipes/wordpress.json
-  scripts/prepare-alpine.sh
-  scripts/cleanup-alpine.sh
-```
+The getting-started group's Alpine hooks live in its own
+`scripts/prepare-alpine.sh` and `scripts/cleanup-alpine.sh`. Both the miniONE
+and environment-validation pages use them; interrupted captures can use
+`scripts/recover-theme.py` with `--include-alpine` as described above.
 
 `group.json` names one provisioning configuration and an explicit ordered list
 of page manifests. Paths are relative to the group file. You can move the
@@ -1564,13 +1692,13 @@ page from silently replacing another page's captures.
 
 ```bash
 tools/sunstone-screenshots/bin/sunstone-screenshots run-group \
-  tools/sunstone-screenshots/groups/single-node/group.json \
-  --run-dir .sunstone-screenshots/labs/pages-01 --check
+  tools/sunstone-screenshots/groups/7.6.0/getting-started/group.json \
+  --run-dir .sunstone-screenshots/labs/getting-started-01 --check
 
 sudo -v
 tools/sunstone-screenshots/bin/sunstone-screenshots run-group \
-  tools/sunstone-screenshots/groups/single-node/group.json \
-  --run-dir .sunstone-screenshots/labs/pages-01 --debug
+  tools/sunstone-screenshots/groups/7.6.0/getting-started/group.json \
+  --run-dir .sunstone-screenshots/labs/getting-started-01 --debug
 ```
 
 `--check` validates group/manifest/recipe references without SSH or provisioning;
@@ -1581,20 +1709,22 @@ Replacements go to `<run-dir>/screenshots/`, never directly into tracked assets.
 `workflow.json` records page results, report paths and `lab_status`. The VM is
 retained by default; use the existing `destroy` command explicitly. Groups can
 opt into `"destroyOnSuccess": true` to terminate their recorded VM after all
-page captures, guest teardown and QA report generation succeed. A failure keeps
-the lab for inspection; failed destruction is recorded as `destroy-failed`.
+page captures, guest teardown and QA report generation succeed. These groups
+also destroy their labs after a failure unless `--debug` or
+`--keep-open-on-failure` is set. Selecting individual recipes retains the lab
+for debugging. Failed destruction is recorded as `destroy-failed`.
 `--reuse` opts into an existing ready lab with matching provisioning settings.
-A previous failed/interrupted group run blocks reuse because cleanliness is
-unknown. Group execution stops at the first failure.
+Retained failed/interrupted runs can be retried with `--reuse`; manually clean up
+leftover resources first when needed. Group execution stops at the first failure.
 
 ### OneKS Evaluation Quickstart
 
-`groups/oneks-quickstart/group.json` adds the current
+`groups/7.6.0/oneks-quickstart/group.json` adds the current
 `content/getting_started/install_opennebula/evaluation/oneks_quickstart.md` page
 as an independent group, with its own fresh VM and 19 light/dark Sunstone image
 pairs. Its own provisioning configuration requests 16 GiB RAM, 4 vCPUs and 4 CPU
-units without modifying the underlying OS template. It is not included in the
-existing four-page group or example suite. Keep this group's repository URL
+units without modifying the underlying OS template. It runs separately from the
+four-page getting-started group and is included in `pipeline.json`. Keep its repository URL
 up to date separately from the getting-started configuration.
 
 The browser creates the private network, updates public DNS, provisions a real
@@ -1605,13 +1735,13 @@ application website is outside the Sunstone capture scope.
 
 This workload needs substantially more nested-VM capacity than the Alpine test;
 use an outer template with at least 16 GiB RAM and 4 vCPUs. See the
-[OneKS group README](groups/oneks-quickstart/README.md) for prerequisites, exact
+[OneKS group README](groups/7.6.0/oneks-quickstart/README.md) for prerequisites, exact
 coverage, timeout/cleanup behavior and debug/review commands. These captures are
 drafts pending a complete live run against the target build.
 
 ### GUI Views
 
-`groups/gui-views/group.json` adds independent draft workflows for Self-service
+`groups/7.6.0/gui-views/group.json` adds independent draft workflows for Self-service
 Cloud View, Group Admin View, and Configuration: 29 captures produce 58 light/dark
 images. It shares the getting-started provisioning settings but creates its own
 lab. Guest hooks prepare real role-specific users, shared/private Alpine
@@ -1626,13 +1756,13 @@ python3 tools/sunstone-screenshots/run-group.py gui-views labs --check
 python3 tools/sunstone-screenshots/run-group.py gui-views labs --debug --keep-open-on-failure
 ```
 
-See [GUI Views](groups/gui-views/README.md) for prerequisites, capture coverage,
+See [GUI Views](groups/7.6.0/gui-views/README.md) for prerequisites, capture coverage,
 cleanup rules, and review commands. Offline validation does not replace a live
 capture and visual review.
 
 ### Hosts and Clusters
 
-`groups/hosts-and-clusters/group.json` covers Host Management, Cluster Management
+`groups/7.6.0/hosts-and-clusters/group.json` covers Host Management, Cluster Management
 and Generic PCI Devices. It uses template 176's existing monitored KVM host,
 creates a real example cluster, and captures nine points as 18 light/dark images.
 The EVC recipe applies a monitored CPU model through Sunstone and verifies the
@@ -1645,13 +1775,13 @@ python3 tools/sunstone-screenshots/run-group.py hosts-and-clusters labs \
   --debug --keep-open-on-failure
 ```
 
-See [Hosts and Clusters](groups/hosts-and-clusters/README.md) for capture coverage,
+See [Hosts and Clusters](groups/7.6.0/hosts-and-clusters/README.md) for capture coverage,
 fixture configuration, cleanup and review commands. Live selector verification
 and screenshot polish remain pending.
 
 ### Networking and Storage
 
-`groups/networking-and-storage/group.json` combines Virtual Networks, Datastores,
+`groups/7.6.0/networking-and-storage/group.json` combines Virtual Networks, Datastores,
 Local Storage, Restic and Rsync into one template 176 lab. Five page manifests
 cover nine capture points as 18 light/dark images. Shared setup creates an
 example network and a selectable network template. The datastore recipes show
@@ -1665,13 +1795,13 @@ python3 tools/sunstone-screenshots/run-group.py networking-and-storage labs \
   --debug --keep-open-on-failure
 ```
 
-See [Networking and Storage](groups/networking-and-storage/README.md) for editable
+See [Networking and Storage](groups/7.6.0/networking-and-storage/README.md) for editable
 fixture names, scope, cleanup and review commands. Live selector verification
 and visual review remain pending.
 
 ### VM, Network and Backup Operations
 
-`groups/vm-network-and-backups/group.json` combines the next three inventory
+`groups/7.6.0/vm-network-and-backups/group.json` combines the next three inventory
 sections: Virtual Machines, Virtual Networks and Backups. Seven page manifests
 cover 29 capture points and 57 PNGs, including the existing light-only SSH
 console image. The requested Windows/RDP deferral accounts for five PNGs;
@@ -1689,13 +1819,13 @@ python3 tools/sunstone-screenshots/run-group.py vm-network-and-backups labs \
   --debug --keep-open-on-failure
 ```
 
-See [VM, Network and Backup Operations](groups/vm-network-and-backups/README.md)
+See [VM, Network and Backup Operations](groups/7.6.0/vm-network-and-backups/README.md)
 for the editable fixture script, per-page scope, prerequisites and cleanup.
 Live verification and visual review remain pending.
 
 ### Multitenancy screenshot group
 
-`groups/multitenancy/group.json` covers Users through Showback in Cloud System
+`groups/7.6.0/multitenancy/group.json` covers Users through Showback in Cloud System
 Administration: seven pages, 34 capture points and 68 light/dark PNGs. It uses
 template 176, disposable users and groups, a real VDC and a cached Alpine VM
 for native Accounting and Showback data.
@@ -1706,14 +1836,14 @@ python3 tools/sunstone-screenshots/run-group.py multitenancy labs \
   --debug --keep-open-on-failure
 ```
 
-See [Multitenancy](groups/multitenancy/README.md) for editable fixtures, the
+See [Multitenancy](groups/7.6.0/multitenancy/README.md) for editable fixtures, the
 60-second usage collection, temporary custom view and recipe selection.
 
-### Second Group: Services and Hosts
+### Services and Hosts
 
-`groups/service-and-hosts/group.json` provisions a separate miniONE VM using its
+`groups/7.6.0/service-and-hosts/group.json` provisions a separate miniONE VM using its
 own `provision.json`. This configuration starts from the same preinstalled
-template as the first group but creates a distinct VM and has independent build settings.
+template as getting-started but creates a distinct VM and has independent build settings.
 Update its configuration when changing builds; it is not linked to changes in
 the root `provision.example.json`.
 
@@ -1737,53 +1867,56 @@ finish.
 
 ```bash
 tools/sunstone-screenshots/bin/sunstone-screenshots run-group \
-  tools/sunstone-screenshots/groups/service-and-hosts/group.json \
+  tools/sunstone-screenshots/groups/7.6.0/service-and-hosts/group.json \
   --run-dir .sunstone-screenshots/labs/services-01 --check
 
 sudo -v
 tools/sunstone-screenshots/bin/sunstone-screenshots run-group \
-  tools/sunstone-screenshots/groups/service-and-hosts/group.json \
+  tools/sunstone-screenshots/groups/7.6.0/service-and-hosts/group.json \
   --run-dir .sunstone-screenshots/labs/services-01 --debug
 ```
 
-Run each group with its own run directory. Both example groups set
-`destroyOnSuccess` and destroy their labs after success. Both keep local screenshots,
-logs and QA reports. `--reuse` on a group with `destroyOnSuccess` also opts that
+Run each group with its own run directory. Groups with `destroyOnSuccess`
+destroy their labs after success and keep local screenshots, logs and QA reports.
+`--reuse` on a group with `destroyOnSuccess` also opts that
 reused lab into automatic destruction. Keep the repository tunnel running during
 provisioning, and ensure local sudo authorization lasts through any long imports.
 The inventory entries remain `draft` until the example captures are reviewed
 against the corresponding documentation.
 
-### Running Both Groups in Sequence
+### Running Groups in Sequence
 
-`groups/example-suite.json` lists the two groups in order. Run the suite to
-provision the first VM, capture Alpine and WordPress, destroy that VM, then
-provision a fresh VM for OneSlurm and host PCI and destroy it afterward:
+`pipeline.json` lists the current groups in order. The `run-pipeline.py` launcher
+described above runs this definition. You can also use the suite CLI directly
+to provision, capture and destroy each group's lab before starting the next:
 
 ```bash
 tools/sunstone-screenshots/bin/sunstone-screenshots run-suite \
-  tools/sunstone-screenshots/groups/example-suite.json \
-  --run-dir .sunstone-screenshots/suites/example-01 --check
+  tools/sunstone-screenshots/groups/7.6.0/pipeline.json \
+  --run-dir .sunstone-screenshots/pipelines/pipeline-01 --check
 
 sudo -v
 tools/sunstone-screenshots/bin/sunstone-screenshots run-suite \
-  tools/sunstone-screenshots/groups/example-suite.json \
-  --run-dir .sunstone-screenshots/suites/example-01 --debug
+  tools/sunstone-screenshots/groups/7.6.0/pipeline.json \
+  --run-dir .sunstone-screenshots/pipelines/pipeline-01 --debug
 ```
 
 Use a new suite run directory each time. Group paths are relative to the suite
 file. Every suite group must set `destroyOnSuccess` to `true`. All group files
 are validated before execution, and local provisioning settings are checked for
-both groups before allocating the first VM. `--check` remains offline.
+all groups before allocating the first VM. `--check` remains offline.
 
-Each group gets a separate subdirectory such as `01-single-node/` and
-`02-service-and-hosts/`, containing its own `state.json`, screenshots, logs and
+Each group gets a separate subdirectory such as `01-getting-started/` and
+`02-oneks-quickstart/`, containing its own `state.json`, screenshots, logs and
 QA reports. The suite-level `suite.json` records group status, run directories
 and the distinct outer VM IDs. The runner waits for destruction to finish and
-checks the recorded phase is `destroyed` before starting the next group. A
-capture, teardown or destruction failure stops the suite; later groups remain
-pending and the affected lab is retained for inspection. The suite does not
-reuse or destroy labs from other run directories.
+checks the recorded phase is `destroyed` before starting the next group.
+Unattended runs abandon a failed group, destroy its lab and continue. Debug or
+keep-open runs stop and retain the lab on failure. Failed or unconfirmed
+destruction always stops the suite, leaving later groups pending. The suite
+keeps partial artifacts and failure details for review and returns a nonzero
+status if any groups failed. It does not reuse or destroy labs from other run
+directories.
 
 If miniONE finished but the suite stopped while waiting for the inner API,
 monitored host or Sunstone, fix that guest issue and resume the existing run:
@@ -1791,8 +1924,8 @@ monitored host or Sunstone, fix that guest issue and resume the existing run:
 ```bash
 sudo -v
 tools/sunstone-screenshots/bin/sunstone-screenshots run-suite \
-  tools/sunstone-screenshots/groups/example-suite.json \
-  --run-dir .sunstone-screenshots/suites/example-01 --resume --debug
+  tools/sunstone-screenshots/groups/7.6.0/pipeline.json \
+  --run-dir .sunstone-screenshots/pipelines/pipeline-01 --resume --debug
 ```
 
 `--resume` rechecks readiness on the recorded VM, preserving its installation.
@@ -1885,13 +2018,13 @@ The optional `state` field accepts Playwright's `visible`, `hidden`, `attached`
 and `detached` states. The OneSlurm recipe waits for its import modal to become
 `hidden` before navigating to Service Templates.
 
-To repeat both examples on an existing ready lab after a successful group run:
+To rerun getting-started on a retained, ready lab:
 
 ```bash
 sudo -v
 tools/sunstone-screenshots/bin/sunstone-screenshots run-group \
-  tools/sunstone-screenshots/groups/single-node/group.json \
-  --run-dir .sunstone-screenshots/labs/pages-03 --reuse --debug
+  tools/sunstone-screenshots/groups/7.6.0/getting-started/group.json \
+  --run-dir .sunstone-screenshots/labs/getting-started-01 --reuse --debug
 ```
 
 Commands are trusted executable input. Only run reviewed manifests/recipes.
@@ -1902,22 +2035,23 @@ all teardown commands are attempted even if an earlier cleanup fails. Hard
 process termination cannot guarantee cleanup. Use idempotent teardown and delete
 only resources created by that page; the runner cannot prove a clean guest.
 
-If this example stops at Alpine teardown with a template mismatch, note that
+If getting-started stops at Alpine teardown with a template mismatch, note that
 `onevm list -x` omits `TEMPLATE_ID` in abbreviated pool records. Cleanup checks the
 full record from `onevm show <id> -x` before terminating the VM. To retry cleanup
 for a retained run, execute this helper on the laptop:
 
 ```bash
 sudo -v
-python3 tools/sunstone-screenshots/groups/single-node/scripts/recover-alpine.py \
-  --run-dir .sunstone-screenshots/labs/pages-03
+python3 tools/sunstone-screenshots/groups/7.6.0/getting-started/scripts/recover-theme.py \
+  --run-dir .sunstone-screenshots/labs/getting-started-01 --include-alpine
 ```
 
 The helper verifies the recorded outer VM, uses the failed invocation's ownership
-marker and runs the current cleanup script. Only after successful cleanup and
-marker removal does it archive `workflow.json` as `workflow.failed-<id>.json`,
-allowing `run-group --reuse` to rerun the group. It refuses runs stopped on other
-pages. If SSH or cleanup fails, the failed result remains in place.
+markers, removes Alpine and restores the original user settings. Only after
+successful cleanup does it archive `workflow.json`, allowing a retry with
+`run-group --reuse`. This mode requires a run stopped on the first miniONE page;
+use `--include-wordpress` for a failed validation page as described above.
+If SSH or cleanup fails, the failed result remains in place.
 
 Standalone `capture MANIFEST --run-dir LAB` also runs hooks and guest steps.
 Without `--run-dir`, browser-only recipes still work, but guest commands fail.
@@ -1952,6 +2086,21 @@ Run the unit tests without contacting infrastructure:
 ```bash
 PYTHONPATH=tools/sunstone-screenshots python3 -m unittest discover \
   -s tools/sunstone-screenshots/tests
+```
+
+The review UI's coordinate tests use Node's built-in test runner:
+
+```bash
+npm --prefix tools/sunstone-screenshots/review-ui test
+```
+
+After building the UI, the review browser tests cover drawing boxes, coordinate
+copying, zoom/scroll behavior, image changes and the mobile inspection modal:
+
+```bash
+SUNSTONE_SCREENSHOTS_BROWSER_TESTS=1 PYTHONPATH=tools/sunstone-screenshots \
+  python3 -m unittest discover -s tools/sunstone-screenshots/tests \
+  -p test_review_browser.py -v
 ```
 
 The opt-in browser regression uses a local HTML fixture with a zero-sized

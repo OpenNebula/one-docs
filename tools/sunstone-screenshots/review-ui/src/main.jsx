@@ -11,9 +11,11 @@ import {
   CircleCheck,
   CircleX,
   Clock3,
+  Crop,
   Download,
   Expand,
   Files,
+  GitCommitHorizontal,
   ImageOff,
   LoaderCircle,
   Menu,
@@ -29,6 +31,8 @@ import {
   X,
 } from "lucide-react";
 import "./styles.css";
+import { MeasuredImage, MeasurementPanel } from "./ImageMeasurement.jsx";
+import { CommitDialog } from "./CommitDialog.jsx";
 
 const STATUS = {
   complete: ["Complete", CircleCheck, "good"],
@@ -105,6 +109,9 @@ function ImagePane({
   onOpen,
   zoom = "fit",
   paneRef,
+  measurementEnabled = false,
+  selection,
+  onMeasure,
 }) {
   const info = item[side];
   const missing = !info.exists || info.error;
@@ -126,6 +133,10 @@ function ImagePane({
           <ImageOff size={thumbnail ? 25 : 36} />
           <span>{loadError ? "Image changed or unavailable" : message}</span>
         </span>
+      ) : !thumbnail ? (
+        <MeasuredImage key={url} src={url} alt={`${title}: ${item.asset}`} zoom={zoom} width={info.width}
+          enabled={measurementEnabled} selection={selection} onSelection={onMeasure}
+          onError={() => { setLoadError(true); onMeasure?.(null); }} />
       ) : (
         <img
           src={url}
@@ -246,8 +257,16 @@ function ComparisonModal({
     scrolling = useRef(false);
   const [zoom, setZoom] = useState("fit");
   const [linked, setLinked] = useState(true);
+  const [measuring, setMeasuring] = useState(false);
+  const [measurement, setMeasurement] = useState(null);
   const row = rows[position],
     item = comparisons[row.id];
+  const imageKey = (side) => `${item.id}/${side}/${item[side].sha256}`;
+  const measured = measurement && measurement.key === imageKey(measurement.side) ? measurement : null;
+  const onMeasure = (side, next) => setMeasurement((current) => next
+    ? { ...next, side, key: imageKey(side) }
+    : current?.side === side ? null : current);
+  useEffect(() => setMeasurement(null), [item.id, item.baseline.sha256, item.candidate.sha256]);
   useEffect(() => {
     const element = dialog.current;
     element.showModal();
@@ -255,7 +274,7 @@ function ComparisonModal({
   }, []);
   useEffect(() => {
     const keydown = (event) => {
-      if (event.target instanceof HTMLInputElement) return;
+      if (event.target instanceof Element && event.target.closest("input, textarea, select, [contenteditable='true']")) return;
       if (event.key === "ArrowRight")
         setPosition((p) => Math.min(rows.length - 1, p + 1));
       if (event.key === "ArrowLeft") setPosition((p) => Math.max(0, p - 1));
@@ -341,6 +360,10 @@ function ComparisonModal({
       <div className="dialog-toolbar">
         <ImageIndicators item={item} />
         <div className="zoom-controls">
+          <button className={`measure-toggle ${measuring ? "active" : ""}`} aria-pressed={measuring}
+            onClick={() => setMeasuring(!measuring)}>
+            <Crop size={16} />Measure box
+          </button>
           <label className="checkbox-label">
             <input
               type="checkbox"
@@ -384,9 +407,14 @@ function ComparisonModal({
         </div>
       </div>
       <div className="enlarged-pair">
-        <ImagePane item={item} side="baseline" zoom={zoom} paneRef={oldPane} />
-        <ImagePane item={item} side="candidate" zoom={zoom} paneRef={newPane} />
+        <ImagePane item={item} side="baseline" zoom={zoom} paneRef={oldPane}
+          measurementEnabled={measuring} selection={measured?.side === "baseline" ? measured : null}
+          onMeasure={(next) => onMeasure("baseline", next)} />
+        <ImagePane item={item} side="candidate" zoom={zoom} paneRef={newPane}
+          measurementEnabled={measuring} selection={measured?.side === "candidate" ? measured : null}
+          onMeasure={(next) => onMeasure("candidate", next)} />
       </div>
+      {measuring && <MeasurementPanel selection={measured} onClear={() => setMeasurement(null)} />}
       <footer className="dialog-footer">
         <span>{item.asset}</span>
         <span>
@@ -568,6 +596,8 @@ function App() {
     [pending, setPending] = useState(null),
     [navOpen, setNavOpen] = useState(false);
   const [hash, setHash] = useState(window.location.hash);
+  const [committing, setCommitting] = useState(false);
+  const [commitNotice, setCommitNotice] = useState("");
   useEffect(() => {
     const change = () => {
       setHash(window.location.hash);
@@ -621,6 +651,15 @@ function App() {
       throw new Error(payload.error || "Selection could not be saved.");
     setData(payload);
     setError("");
+    return payload;
+  };
+  const commit = async (message) => {
+    const payload = await mutate("/api/commit", { message });
+    const result = payload.last_commit;
+    setCommitting(false);
+    setCommitNotice(result.commit
+      ? `Committed ${result.assets.length} ${result.assets.length === 1 ? "image" : "images"} to ${result.branch} (${result.commit.slice(0, 10)}).`
+      : "Selected images already match the target; no commit was needed.");
   };
   const toggle = async (item) => {
     setPending(item.id);
@@ -778,8 +817,11 @@ function App() {
           ))}
         </div>
         <div className="sidebar-footer">
+          <span className="eyebrow">TARGET REPOSITORY</span>
+          <strong title={data?.target?.path}>{data?.target?.name || "Loading"}</strong>
+          <span>{data?.target?.branch || "No Git branch"}</span>
           <span className="eyebrow">REVIEW FILE</span>
-          <span>review/substitutions.json</span>
+          <span title={data?.selection_file}>substitutions.json</span>
         </div>
       </aside>
       <div className="workspace">
@@ -815,9 +857,19 @@ function App() {
               <Download size={15} />
               <span>Export selections</span>
             </a>
+            <button
+              className="button"
+              aria-label="Commit selected images"
+              title={data?.target?.error || "Commit selected images to the target repository"}
+              disabled={!data?.target?.can_commit || !data?.summary.selected || data?.summary.stale > 0 || pending !== null}
+              onClick={() => setCommitting(true)}
+            >
+              <GitCommitHorizontal size={15} /><span>Commit images</span>
+            </button>
           </div>
         </header>
         <main>
+          {commitNotice && <div className="notice good" role="status">{commitNotice}</div>}
           {error && (
             <div className="notice bad" role="alert">
               <AlertTriangle size={18} />
@@ -1139,6 +1191,8 @@ function App() {
           )}
         </main>
       </div>
+      {committing && data && <CommitDialog target={data.target}
+        items={data.selected.map(id => data.comparisons[id])} onCommit={commit} onClose={() => setCommitting(false)} />}
     </div>
   );
 }

@@ -1,5 +1,4 @@
 import json
-import importlib.util
 import os
 from contextlib import redirect_stderr, redirect_stdout
 from io import StringIO
@@ -13,13 +12,13 @@ from unittest.mock import Mock, patch
 from sunstone_screenshots import capture, cli, workflow
 
 
-GROUP = Path(__file__).resolve().parents[1] / 'groups/single-node'
+GROUP = Path(__file__).resolve().parents[1] / 'groups/7.6.0/getting-started'
 
 
 class CaptureWorkflowTests(unittest.TestCase):
     def test_console_only_debug_can_skip_manifest_hooks_but_retains_credentials_and_filters(self):
         root = Path(__file__).resolve().parents[3]
-        manifest = root / 'tools/sunstone-screenshots/groups/getting-started/deploy_opennebula_onprem_with_minione.json'
+        manifest = root / 'tools/sunstone-screenshots/groups/7.6.0/getting-started/deploy_opennebula_onprem_with_minione.json'
         for skip_hooks in (False, True):
             for failed in (False, True):
                 with self.subTest(skip_hooks=skip_hooks, failed=failed), TemporaryDirectory() as tmp:
@@ -260,7 +259,7 @@ class AlpineCleanupTests(unittest.TestCase):
         token = workflow.guest_runner.set(execute)
         try:
             manifest = {'hooks': {'setup': [{'script': 'scripts/prepare-alpine.sh'}]}}
-            workflow.capture_with_hooks(manifest, lambda: None, GROUP / 'automated.json')
+            workflow.capture_with_hooks(manifest, lambda: None, GROUP / 'deploy_opennebula_onprem_with_minione.json')
         finally:
             workflow.guest_runner.reset(token)
         self.assertIn('onetemplate list -x', execute.call_args.args[0]['command'])
@@ -269,49 +268,3 @@ class AlpineCleanupTests(unittest.TestCase):
     def test_script_hook_requires_existing_file(self):
         with self.assertRaisesRegex(workflow.ManifestError, 'does not exist'):
             workflow.validate_commands([{'script': 'missing.sh'}], GROUP)
-
-
-class AlpineRecoveryTests(unittest.TestCase):
-    def setUp(self):
-        self.temp = TemporaryDirectory()
-        self.addCleanup(self.temp.cleanup)
-        self.run = Path(self.temp.name)
-        spec = importlib.util.spec_from_file_location('recover_alpine', GROUP / 'scripts/recover-alpine.py')
-        self.module = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(self.module)
-        self.result = {'group': str(GROUP / 'group.json'),
-                       'pages': [{'manifest': str(GROUP / 'automated.json'), 'status': 'failed'}]}
-        (self.run / 'workflow.json').write_text(json.dumps(self.result))
-        (self.run / 'state.json').write_text(json.dumps({'phase': 'ready', 'config': {}}))
-        self.workflow_id = 'a' * 32
-        self.marker = SimpleNamespace(returncode=0, stdout=json.dumps(
-            {'name': 'alpine', 'workflow_id': self.workflow_id}))
-
-    def recover(self, results):
-        with patch.object(self.module.lab, 'connect'), \
-             patch.object(self.module.lab, 'owned_vm', return_value=SimpleNamespace(STATE=3, LCM_STATE=3)), \
-             patch.object(self.module.lab, 'ssh', side_effect=results) as ssh:
-            self.module.recover(self.run)
-        return ssh
-
-    def test_recovery_archives_failure_only_after_verified_cleanup(self):
-        ssh = self.recover([self.marker, SimpleNamespace(returncode=0), SimpleNamespace(returncode=0)])
-        self.assertIn('export SUNSTONE_WORKFLOW_ID=' + self.workflow_id, ssh.call_args_list[1].args[2])
-        self.assertFalse((self.run / 'workflow.json').exists())
-        self.assertEqual(json.loads((self.run / f'workflow.failed-{self.workflow_id}.json').read_text()), self.result)
-
-    def test_failed_cleanup_preserves_failed_run(self):
-        with self.assertRaisesRegex(workflow.lab.ProvisionError, 'recovery failed'):
-            self.recover([self.marker, SimpleNamespace(returncode=1)])
-        self.assertTrue((self.run / 'workflow.json').exists())
-
-    def test_marker_remaining_preserves_failed_run(self):
-        with self.assertRaisesRegex(workflow.lab.ProvisionError, 'marker remains'):
-            self.recover([self.marker, SimpleNamespace(returncode=0), SimpleNamespace(returncode=1)])
-        self.assertTrue((self.run / 'workflow.json').exists())
-
-    def test_recovery_refuses_other_failed_page(self):
-        self.result['pages'][0]['manifest'] = str(GROUP / 'marketplace-apps.json')
-        (self.run / 'workflow.json').write_text(json.dumps(self.result))
-        with self.assertRaisesRegex(workflow.lab.ProvisionError, 'first, Alpine workflow'):
-            self.recover([])

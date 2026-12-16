@@ -16,17 +16,17 @@ from sunstone_screenshots.workflow import load_group
 
 ROOT = Path(__file__).resolve().parents[3]
 BASE = ROOT / 'tools/sunstone-screenshots'
-GROUP = BASE / 'groups/getting-started'
+GROUP = BASE / 'groups/7.6.0/getting-started'
 
 
 class GettingStartedManifestTests(unittest.TestCase):
     def test_first_four_inventory_rows_map_to_their_own_page_manifests(self):
-        with (BASE / 'inventory.csv').open() as stream:
+        with (BASE / 'groups/7.6.0/inventory.csv').open() as stream:
             rows = list(csv.DictReader(stream))[:4]
         config, paths, destroy = load_group(GROUP / 'group.json', ROOT)
         self.assertEqual(config, GROUP / 'provision.json')
         self.assertTrue(destroy)
-        self.assertEqual(paths, [(BASE / row['manifest']).resolve() for row in rows])
+        self.assertEqual(paths, [(BASE / 'groups/7.6.0' / row['manifest']).resolve() for row in rows])
         for row, path, count in zip(rows, paths, (9, 9, 8, 22)):
             manifest = json.loads(path.read_text())
             self.assertEqual({s['doc'] for s in manifest['screenshots']}, {row['doc']})

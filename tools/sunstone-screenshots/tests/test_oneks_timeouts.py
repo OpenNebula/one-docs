@@ -9,7 +9,7 @@ from unittest.mock import Mock, patch
 
 
 BASE = Path(__file__).resolve().parents[1]
-GROUP = BASE / 'groups/oneks-quickstart'
+GROUP = BASE / 'groups/7.6.0/oneks-quickstart'
 CONFIG = '''name: General Purpose
 supported_k8s_versions: [v1.34.2]
 dependencies:

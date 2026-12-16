@@ -1,0 +1,41 @@
+<!doctype html>
+<style>
+  body { margin: 0; min-height: 100vh; background: white; color: black; }
+  @media (prefers-color-scheme: dark) { body { background: #222; color: white; } }
+  [hidden] { display: none !important; }
+  .detailsdrawer { padding: 16px; }
+  #menu { position: absolute; left: 120px; top: 180px; padding: 12px; background: #ddd; color: black; }
+  .menu-button-option-label { width: 140px; height: 28px; }
+</style>
+<div class="list-item" onclick="document.querySelector('#drawer').hidden = false">
+  <span>application-server</span>
+</div>
+<div id="drawer" class="detailsdrawer" hidden>
+  <h1 data-cy="vm-info-title">application-server</h1>
+  <button data-cy="tab-network" onclick="document.querySelector('#network').hidden = false">Network</button>
+  <div id="network" data-cy="tab-content-network" hidden>
+    <table><tbody><tr><td>NIC 0</td><td>
+      <button data-cy="nic-actions-0" onclick="menu.hidden = !menu.hidden">Actions</button>
+    </td></tr></tbody></table>
+  </div>
+</div>
+<div id="menu" hidden>
+  <div class="menu-button-option-label" onclick="menu.hidden = true; document.querySelector('#security-dialog').hidden = false">
+    Security groups
+  </div>
+</div>
+<div id="security-dialog" role="dialog" hidden>
+  <span>web-access</span><button>Add Security Group</button>
+</div>
+<script>
+  const menu = document.querySelector('#menu');
+  window.closeOnThemeChange = true;
+  window.themeChanges = 0;
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+    window.themeChanges++;
+    if (window.closeOnThemeChange) menu.hidden = true;
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape') menu.hidden = true;
+  });
+</script>

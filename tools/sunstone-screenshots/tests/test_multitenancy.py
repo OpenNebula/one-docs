@@ -16,7 +16,7 @@ from sunstone_screenshots.manifest import screenshot_variants
 
 ROOT = Path(__file__).resolve().parents[3]
 BASE = ROOT / 'tools/sunstone-screenshots'
-GROUP = BASE / 'groups/multitenancy'
+GROUP = BASE / 'groups/7.6.0/multitenancy'
 DOCS = ['manage_users', 'manage_groups', 'manage_vdcs', 'fireedge_sunstone_views',
         'chmod', 'accounting', 'showback']
 
@@ -38,10 +38,10 @@ class MultitenancyMappingTests(unittest.TestCase):
             counts.append(len(captured))
         self.assertEqual(counts, [4, 12, 2, 14, 24, 2, 10])
         self.assertEqual(json.loads(config.read_text())['template_id'], 176)
-        with (BASE / 'inventory.csv').open() as stream:
+        with (BASE / 'groups/7.6.0/inventory.csv').open() as stream:
             rows = [r for r in csv.DictReader(stream) if r['section'] == 'Multitenancy']
         self.assertEqual(len(rows), 7)
-        self.assertTrue(all(r['group'] == 'groups/multitenancy/group.json' for r in rows))
+        self.assertTrue(all(r['group'] == 'multitenancy/group.json' for r in rows))
 
     def test_offline_validation_and_single_recipe_selection_do_not_allocate_a_lab(self):
         with patch.object(cli.lab, 'provision') as provision, contextlib.redirect_stdout(io.StringIO()):

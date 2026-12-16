@@ -19,7 +19,7 @@ from sunstone_screenshots.workflow import load_group
 
 ROOT = Path(__file__).resolve().parents[3]
 BASE = ROOT / 'tools/sunstone-screenshots'
-GROUP = BASE / 'groups/gui-views'
+GROUP = BASE / 'groups/7.6.0/gui-views'
 
 
 def guest_hooks():
@@ -183,7 +183,7 @@ class GuiViewsSetupTests(unittest.TestCase):
 class GuiViewsMappingTests(unittest.TestCase):
     def test_all_document_images_are_mapped_or_explicitly_deferred(self):
         provision, paths, destroy = load_group(GROUP / 'group.json', ROOT)
-        self.assertEqual(provision, BASE / 'groups/getting-started/provision.json')
+        self.assertEqual(provision, BASE / 'groups/7.6.0/getting-started/provision.json')
         self.assertTrue(destroy)
         self.assertEqual(len(paths), 3)
         counts = []
@@ -204,17 +204,17 @@ class GuiViewsMappingTests(unittest.TestCase):
         self.assertEqual(counts, [24, 24, 10])
 
     def test_inventory_catalogue_for_the_three_pages_has_no_errors_or_unmapped_images(self):
-        with (BASE / 'inventory.csv').open() as stream:
+        with (BASE / 'groups/7.6.0/inventory.csv').open() as stream:
             reader = csv.DictReader(stream)
             fields = reader.fieldnames
-            rows = [r for r in reader if r['group'] == 'groups/gui-views/group.json']
+            rows = [r for r in reader if r['group'] == 'gui-views/group.json']
         self.assertEqual(len(rows), 3)
         with tempfile.TemporaryDirectory(prefix='.gui-views-check-', dir=ROOT) as directory:
             inventory = Path(directory) / 'inventory.csv'
             for row in rows:
                 self.assertEqual(row['automation_status'], 'draft')
                 for key in ('group', 'manifest'):
-                    row[key] = os.path.relpath(BASE / row[key], inventory.parent)
+                    row[key] = os.path.relpath(BASE / 'groups/7.6.0' / row[key], inventory.parent)
             with inventory.open('w', newline='') as stream:
                 writer = csv.DictWriter(stream, fieldnames=fields)
                 writer.writeheader()

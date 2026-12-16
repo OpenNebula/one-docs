@@ -1,0 +1,16 @@
+{
+  "$schema": "../../schemas/suite.schema.json",
+  "version": 1,
+  "groups": [
+    "getting-started/group.json",
+    "oneks-quickstart/group.json",
+    "control-plane-basics/group.json",
+    "gui-views/group.json",
+    "cluster-provisioning/group.json",
+    "hosts-and-clusters/group.json",
+    "networking-and-storage/group.json",
+    "vm-network-and-backups/group.json",
+    "service-and-hosts/group.json",
+    "multitenancy/group.json"
+  ]
+}

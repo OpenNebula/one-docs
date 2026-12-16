@@ -1,0 +1,237 @@
+{
+  "setup": [
+    {
+      "action": "goto",
+      "url": "${SUNSTONE_URL}/fireedge/sunstone/"
+    },
+    {
+      "action": "fill",
+      "selector": "input[type='text']",
+      "value": "${SUNSTONE_USER}"
+    },
+    {
+      "action": "fill",
+      "selector": "input[type='password']",
+      "value": "${SUNSTONE_PASSWORD}"
+    },
+    {
+      "action": "click",
+      "role": "button",
+      "name": "Sign In Now",
+      "exact": true
+    },
+    {
+      "action": "waitForSelector",
+      "selector": "[data-cy='sidebar-paper']:visible"
+    },
+    {
+      "action": "hover",
+      "selector": "[data-cy='sidebar-paper']:visible .sidebar-header"
+    },
+    {
+      "action": "click",
+      "selector": "[data-cy='sidebar-fixed-toggle-button']:visible"
+    },
+    {
+      "action": "defocus"
+    },
+    {
+      "action": "goto",
+      "url": "${SUNSTONE_URL}/fireedge/sunstone/cluster"
+    },
+    {
+      "action": "waitForSelector",
+      "selector": ".list-item:visible:has(:text-is('default'))"
+    },
+    {
+      "action": "click",
+      "selector": "[data-cy='action-create_dialog']:visible"
+    },
+    {
+      "action": "waitForSelector",
+      "selector": "[data-cy='cluster-onpremise']:visible"
+    },
+    {
+      "action": "click",
+      "selector": "[data-cy='cluster-onpremise']:visible"
+    },
+    {
+      "action": "click",
+      "selector": "[data-cy='dg-accept-button']:visible"
+    },
+    {
+      "action": "waitForSelector",
+      "selector": "input[data-cy='general-NAME']"
+    },
+    {
+      "action": "fill",
+      "selector": "input[data-cy='general-NAME']",
+      "value": "SSH cluster"
+    }
+  ],
+  "themeSteps": {
+    "light": [
+      {
+        "action": "waitTime",
+        "timeout": 1000
+      }
+    ],
+    "dark": [
+      {
+        "action": "waitTime",
+        "timeout": 1000
+      }
+    ]
+  },
+  "captures": [
+    {
+      "id": "ssh-deployment-type",
+      "steps": [
+        {
+          "action": "click",
+          "selector": "[data-cy='stepper-next-button']:visible"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "[data-cy='ssh_cluster']:visible"
+        },
+        {
+          "action": "click",
+          "selector": "[data-cy='ssh_cluster']:visible"
+        },
+        {
+          "action": "waitTime",
+          "timeout": 500
+        },
+        {
+          "action": "defocus"
+        }
+      ],
+      "screenshot": {
+        "selector": "body"
+      }
+    },
+    {
+      "id": "ssh-user-inputs",
+      "steps": [
+        {
+          "action": "click",
+          "selector": "[data-cy='stepper-next-button']:visible"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "[data-cy$='-oneform_onprem_hosts']:visible"
+        },
+        {
+          "action": "fill",
+          "selector": "input[data-cy$='-oneform_onprem_hosts']",
+          "value": "${LAB_SSH_HOST}"
+        },
+        {
+          "action": "press",
+          "selector": "input[data-cy$='-oneform_onprem_hosts']",
+          "key": "Enter"
+        },
+        {
+          "action": "fill",
+          "selector": "input[data-cy$='-phydev_name']",
+          "value": "${LAB_SSH_HOST_INTERFACE}"
+        },
+        {
+          "action": "fill",
+          "selector": "input[data-cy$='-network_address']",
+          "value": "198.51.100.0"
+        },
+        {
+          "action": "fill",
+          "selector": "input[data-cy$='-network_mask']",
+          "value": "255.255.255.0"
+        },
+        {
+          "action": "fill",
+          "selector": "input[data-cy$='-gateway']",
+          "value": "198.51.100.1"
+        },
+        {
+          "action": "fill",
+          "selector": "input[data-cy$='-dns']",
+          "value": "198.51.100.53"
+        },
+        {
+          "action": "fill",
+          "selector": "input[data-cy$='-ip']",
+          "value": "198.51.100.100"
+        },
+        {
+          "action": "evaluate",
+          "script": "document.querySelector(\"[data-cy$='-oneform_onprem_hosts']\").scrollIntoView({block: 'center'})"
+        },
+        {
+          "action": "defocus"
+        }
+      ],
+      "screenshot": {
+        "selector": "body"
+      }
+    },
+    {
+      "id": "deploy-ssh",
+      "steps": [
+        {
+          "action": "click",
+          "selector": "[data-cy='stepper-next-button']:visible"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "[data-cy='oneform-tags']:visible"
+        },
+        {
+          "action": "click",
+          "selector": "[data-cy='stepper-next-button']:visible"
+        },
+        {
+          "action": "waitForURL",
+          "url": "**/cluster/create_cloud_logs/*",
+          "timeout": 90000
+        },
+        {
+          "action": "guestCommand",
+          "command": "python3 /root/screenshot-lab/cluster-provisioning.py record ssh",
+          "timeout": 7300
+        },
+        {
+          "action": "guestCommand",
+          "command": "python3 /root/screenshot-lab/cluster-provisioning.py wait-running ssh",
+          "timeout": 7300
+        }
+      ]
+    }
+  ],
+  "teardown": [
+    {
+      "action": "press",
+      "selector": "body",
+      "key": "Escape"
+    },
+    {
+      "action": "goto",
+      "url": "${SUNSTONE_URL}/fireedge/sunstone/dashboard"
+    },
+    {
+      "action": "waitForSelector",
+      "selector": "[data-cy='sidebar-user-menu']:visible"
+    },
+    {
+      "action": "click",
+      "selector": "[data-cy='sidebar-user-menu']:visible"
+    },
+    {
+      "action": "click",
+      "selector": "[data-cy='sidebar-logout-button']:visible"
+    },
+    {
+      "action": "waitForSelector",
+      "selector": "input[type='password']"
+    }
+  ]
+}

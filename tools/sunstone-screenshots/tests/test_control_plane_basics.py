@@ -12,15 +12,15 @@ from sunstone_screenshots import cli
 
 ROOT = Path(__file__).resolve().parents[3]
 BASE = ROOT / 'tools/sunstone-screenshots'
-GROUP = BASE / 'groups/control-plane-basics'
+GROUP = BASE / 'groups/7.6.0/control-plane-basics'
 
 
 class ControlPlaneBasicsTests(unittest.TestCase):
     def test_group_covers_document_screenshots_in_order_and_links_inventory(self):
         provision, paths, destroy = load_group(GROUP / 'group.json', ROOT)
-        self.assertEqual(provision, BASE / 'groups/getting-started/provision.json')
+        self.assertEqual(provision, BASE / 'groups/7.6.0/getting-started/provision.json')
         self.assertTrue(destroy)
-        with (BASE / 'inventory.csv').open() as stream:
+        with (BASE / 'groups/7.6.0/inventory.csv').open() as stream:
             rows = list(csv.DictReader(stream))
         count = 0
         for path in paths:
@@ -33,7 +33,7 @@ class ControlPlaneBasicsTests(unittest.TestCase):
             self.assertEqual(actual, expected)
             count += len(actual)
             row = next(r for r in rows if r['doc'] == doc)
-            self.assertEqual(BASE / row['manifest'], path)
+            self.assertEqual(BASE / 'groups/7.6.0' / row['manifest'], path)
             self.assertEqual(row['automation_status'], 'draft')
             recipe = json.loads((path.parent / manifest['screenshots'][0]['recipe']).read_text())
             self.assertEqual([s['capture'] for s in manifest['screenshots']], [c['id'] for c in recipe['captures']])

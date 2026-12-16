@@ -19,9 +19,10 @@ class LauncherTests(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
         self.output = self.root / '.sunstone-screenshots'
-        self.group = self.root / 'tools/sunstone-screenshots/groups/example/group.json'
+        self.group = self.root / 'tools/sunstone-screenshots/groups/7.6.0/example/group.json'
         self.group.parent.mkdir(parents=True)
         self.group.write_text('{}')
+        (self.group.parent.parent / 'pipeline.json').write_text('{}')
         self.config = self.group.with_name('provision.json')
         self.config.write_text(json.dumps({'ssh_local_user': 'oneadmin',
                                            'minione_token_env': 'LAUNCHER_TEST_TOKEN'}))
@@ -70,6 +71,21 @@ class LauncherTests(unittest.TestCase):
         launcher.subprocess.run.assert_not_called()
         self.assertFalse(self.output.exists())
         self.assertIn('--check', launcher.cli.main.call_args.args[0])
+
+    def test_version_selects_the_maintenance_group_before_execution(self):
+        release = self.group.parent.parent.parent / '7.4.2'
+        release.mkdir()
+        (release / 'pipeline.json').write_text('{}')
+        self.assertEqual(self.run_launcher('example', 'checks', '--version', '7.4.2', '--check'), 0)
+        expected = release / 'example/group.json'
+        launcher.workflow.load_group.assert_called_once_with(expected, self.root)
+        self.assertEqual(launcher.cli.main.call_args.args[0][3], str(expected))
+
+    def test_unknown_version_is_rejected_before_backend_execution(self):
+        with self.assertRaises(SystemExit):
+            self.run_launcher('example', 'checks', '--version', '8.0.0', '--check')
+        launcher.workflow.load_group.assert_not_called()
+        launcher.cli.main.assert_not_called()
 
     def test_custom_output_root_is_used(self):
         self.output = self.root / 'alternate-output'

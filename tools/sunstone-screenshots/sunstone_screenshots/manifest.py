@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 from typing import Any, Iterable
 
+from .buffers import buffer_sides
 from .highlights import validate_highlights
 
 
@@ -107,7 +108,9 @@ def validate_manifest(manifest: dict[str, Any], repo_root: Path, manifest_path: 
                     recipe_entry_skipped(entry)
                 for capture in captures:
                     try:
-                        validate_highlights(capture.get('screenshot', {}).get('highlights', []))
+                        options = capture.get('screenshot', {})
+                        buffer_sides(options.get('buffer', 0), 'screenshot.buffer')
+                        validate_highlights(options.get('highlights', []))
                     except ValueError as exc:
                         errors.append(f'{prefix}: capture {capture.get("id")}: {exc}')
                 validate_commands([s for s in steps if s.get('action') == 'guestCommand'])

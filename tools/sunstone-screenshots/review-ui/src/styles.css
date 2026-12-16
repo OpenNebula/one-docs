@@ -237,6 +237,32 @@ nav button.active {
 .sidebar-footer > .eyebrow {
   margin-bottom: 5px;
 }
+.sidebar-footer > strong,
+.sidebar-footer > span {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.sidebar-footer > .eyebrow:not(:first-child) { margin-top: 12px; }
+.commit-dialog {
+  width: min(660px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 0;
+  color: #242b30;
+  background: #fff;
+  overflow: auto;
+}
+.commit-dialog::backdrop { background: rgb(20 30 33 / 55%); }
+.commit-dialog h2 { margin: 0; font-size: 19px; }
+.commit-body { padding: 8px 22px 18px; }
+.commit-body dl { display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; }
+.commit-body dt { font-weight: 600; }
+.commit-body dd { margin: 0; overflow-wrap: anywhere; }
+.commit-body label { display: block; font-weight: 600; margin-bottom: 8px; }
+.commit-body textarea { width: 100%; min-height: 82px; padding: 10px; font: inherit; resize: vertical; }
+.commit-files { max-height: 200px; overflow: auto; padding-left: 20px; overflow-wrap: anywhere; }
+.commit-actions { display: flex; justify-content: flex-end; gap: 10px; padding: 16px 22px; border-top: 1px solid var(--border); }
 .workspace {
   margin-left: 218px;
   min-width: 0;
@@ -1030,6 +1056,141 @@ main {
   display: block;
   flex: none;
   height: auto;
+}
+.image-surface {
+  position: relative;
+  flex: none;
+  line-height: 0;
+}
+.image-surface img {
+  display: block;
+}
+.pane-body.fit .image-surface {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+.pane-body.actual .image-surface {
+  width: max-content;
+}
+.image-measure-layer {
+  position: absolute;
+  cursor: crosshair;
+  touch-action: none;
+  user-select: none;
+}
+.image-measure-box {
+  position: absolute;
+  border: 2px solid #d62c4c;
+  background: #e239641f;
+  box-shadow: inset 0 0 0 1px #ffffffb3;
+  pointer-events: none;
+}
+.measure-toggle,
+.coordinate-copy {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: white;
+  padding: 5px 8px;
+  font-size: 11px;
+  white-space: nowrap;
+}
+.measure-toggle {
+  margin-right: 8px;
+}
+.measure-toggle.active {
+  border-color: var(--teal);
+  background: #e7f4f3;
+  color: var(--teal);
+}
+.measurement-panel {
+  height: 226px;
+  max-height: 35vh;
+  flex-shrink: 0;
+  overflow: auto;
+  padding: 10px 16px;
+  background: #f0f5f3;
+  border-top: 1px solid var(--border);
+}
+.measurement-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  margin-bottom: 8px;
+}
+.measurement-size {
+  color: var(--muted);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.measurement-heading .coordinate-copy {
+  margin-left: auto;
+}
+.measurement-empty {
+  color: var(--muted);
+  padding: 32px 0;
+  font-size: 12px;
+}
+.coordinate-snippets {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.coordinate-snippet {
+  min-width: 0;
+}
+.coordinate-snippet-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  margin-bottom: 5px;
+}
+.coordinate-snippet textarea {
+  display: block;
+  width: 100%;
+  height: 122px;
+  resize: none;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: white;
+  color: #242b30;
+  padding: 7px;
+  font: 11px/1.35 ui-monospace, monospace;
+  white-space: pre;
+  outline-offset: 2px;
+}
+.coordinate-snippet textarea:focus-visible {
+  outline: 2px solid var(--teal);
+}
+.coordinate-copy-status {
+  display: block;
+  font-size: 10px;
+  color: var(--teal);
+}
+.measurement-note {
+  color: var(--muted);
+  font-size: 10px;
+  margin-top: 6px;
+}
+@media (max-width: 900px) {
+  .coordinate-snippets {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .zoom-controls {
+    flex-wrap: wrap;
+  }
+  .measurement-panel {
+    padding: 10px;
+  }
 }
 .dialog-footer {
   flex-shrink: 0;

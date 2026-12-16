@@ -3,6 +3,8 @@
 from io import BytesIO
 import math
 
+from .buffers import buffer_sides
+
 
 PIXELS = ('x1', 'y1', 'x2', 'y2')
 PERCENTAGES = tuple(name + 'Percent' for name in PIXELS)
@@ -54,8 +56,7 @@ def validate_highlights(highlights):
                 raise ValueError(f'{prefix}: name must be a string used with role.')
             if 'exact' in item and (type(item['exact']) is not bool or not locators.intersection({'role', 'label', 'text'})):
                 raise ValueError(f'{prefix}: exact must be a boolean used with role, label or text.')
-            if not _number(item.get('buffer', 0)) or item.get('buffer', 0) < 0:
-                raise ValueError(f'{prefix}: buffer must be a nonnegative finite pixel count.')
+            buffer_sides(item.get('buffer', 0), f'{prefix}: buffer')
         if type(item.get('width', 3)) is not int or item.get('width', 3) <= 0:
             raise ValueError(f'{prefix}: width must be a positive integer pixel count.')
         color = item.get('color', 'red')
@@ -85,11 +86,11 @@ def render_highlights(data, highlights, elements, region):
                 PERCENTAGES, (image.width, image.height, image.width, image.height))]
         else:
             box = elements[index]
-            buffer = item.get('buffer', 0)
-            corners = [(box['x'] - region['x']) * scale_x - buffer,
-                       (box['y'] - region['y']) * scale_y - buffer,
-                       (box['x'] + box['width'] - region['x']) * scale_x + buffer,
-                       (box['y'] + box['height'] - region['y']) * scale_y + buffer]
+            top, right, bottom, left = buffer_sides(item.get('buffer', 0))
+            corners = [(box['x'] - region['x']) * scale_x - left,
+                       (box['y'] - region['y']) * scale_y - top,
+                       (box['x'] + box['width'] - region['x']) * scale_x + right,
+                       (box['y'] + box['height'] - region['y']) * scale_y + bottom]
         x1, y1, x2, y2 = corners
         if x2 <= 0 or y2 <= 0 or x1 >= image.width or y1 >= image.height:
             raise ValueError(f'highlights[{index + 1}]: box does not intersect the captured image.')

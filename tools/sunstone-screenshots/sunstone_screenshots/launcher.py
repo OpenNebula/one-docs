@@ -12,6 +12,7 @@ from zoneinfo import ZoneInfo
 
 from . import cli, provision as lab, workflow
 from .manifest import ManifestError
+from .versions import DEFAULT_VERSION, available_versions, release_directory
 
 
 def load_env(path):
@@ -79,12 +80,14 @@ def authenticate_configs(configs, repo_root, keep_sudo_alive=False):
 def main(argv=None, *, repo_root, output_root):
     repo_root = Path(repo_root).resolve()
     groups = repo_root / 'tools/sunstone-screenshots/groups'
-    names = sorted(path.parent.name for path in groups.glob('*/group.json'))
+    names = sorted({path.parent.name for path in groups.glob('*/*/group.json')})
     parser = argparse.ArgumentParser(
         description='Run a screenshot group with automatic output paths, .env loading and sudo setup.',
         allow_abbrev=False,
     )
-    parser.add_argument('group', choices=names, help='Group folder under tools/sunstone-screenshots/groups.')
+    parser.add_argument('group', choices=names, help='Group folder in the selected release.')
+    parser.add_argument('--version', default=DEFAULT_VERSION, choices=available_versions(repo_root),
+                        help=f'Screenshot definition version (default: {DEFAULT_VERSION}).')
     parser.add_argument('subfolder', help='Output subfolder below OUTPUT_ROOT; an existing run with --reuse.')
     parser.add_argument('--check', action='store_true', help='Validate offline without credentials or creating output.')
     parser.add_argument('--debug', action='store_true', help='Show the browser, slow actions and print recipe steps.')
@@ -98,7 +101,7 @@ def main(argv=None, *, repo_root, output_root):
     args = parser.parse_args(argv)
 
     try:
-        group = groups / args.group / 'group.json'
+        group = release_directory(repo_root, args.version) / args.group / 'group.json'
         config, manifests, _ = workflow.load_group(group, repo_root)
         if args.recipes:
             workflow.select_group_recipes(group, manifests, args.recipes)
@@ -125,14 +128,18 @@ def pipeline_main(argv=None, *, repo_root, output_root, pipeline_path):
         description='Run all configured screenshot groups with automatic output paths and sudo setup.',
         allow_abbrev=False,
     )
+    parser.add_argument('--version', choices=available_versions(repo_root),
+                        help='Use this release\'s pipeline instead of the configured default.')
     parser.add_argument('folder', nargs='?', help='Exact new run folder below OUTPUT_ROOT; defaults to pipelines/pipeline-YYYYMMDD-HHMMSS.')
     parser.add_argument('--check', action='store_true', help='Validate the complete pipeline offline without creating output.')
-    parser.add_argument('--debug', action='store_true', help='Show the browser, slow actions and print recipe steps.')
+    parser.add_argument('--debug', action='store_true', help='Show the browser and recipe steps; stop and retain the lab on group failure.')
     parser.add_argument('--keep-open-on-failure', action='store_true', help='Keep the browser open at a failed step; the pipeline stops and retains that lab.')
     parser.add_argument('--keep-sudo-alive', action='store_true', help='Refresh sudo authorization; automatic when any group uses ssh_local_user.')
     args = parser.parse_args(argv)
 
     try:
+        if args.version:
+            pipeline_path = release_directory(repo_root, args.version) / 'pipeline.json'
         groups = workflow.load_suite(pipeline_path, repo_root)
         if args.folder is None:
             run_dir = run_directory(Path(output_root), 'pipelines', 'pipeline')
@@ -154,7 +161,8 @@ def pipeline_main(argv=None, *, repo_root, output_root, pipeline_path):
         finally:
             if not args.check and (run_dir / 'suite.json').is_file():
                 review = [str(repo_root / 'tools/sunstone-screenshots/bin/sunstone-screenshots'),
-                          '--repo-root', str(repo_root), 'review', '--run-dir', str(run_dir), '--port', '0']
+                          '--repo-root', str(repo_root), 'review', '--run-dir', str(run_dir),
+                          '--inventory', str(pipeline_path.with_name('inventory.csv')), '--port', '0']
                 print('Review pipeline images:\n' + shlex.join(review), flush=True)
     except (OSError, ValueError, ManifestError, lab.ProvisionError) as exc:
         print(f'error: {exc}', file=sys.stderr)

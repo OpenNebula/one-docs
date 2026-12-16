@@ -54,6 +54,24 @@ class HighlightTests(unittest.TestCase):
         self.assertEqual(image.getpixel((19, 25)), (255, 255, 255))
         self.assertEqual(image.getpixel((63, 25)), (255, 0, 0))
 
+    def test_element_box_uses_independent_buffers_after_crop_and_scaling(self):
+        image = self.render([{'selector': '#button', 'buffer': [3, 8, 7, 5]}],
+                            elements={0: {'x': 60, 'y': 50, 'width': 20, 'height': 10}},
+                            region={'x': 50, 'y': 40, 'width': 100, 'height': 60},
+                            data=image_bytes((200, 120)))
+        for position in ((15, 25), (30, 17), (67, 25), (30, 46)):
+            self.assertEqual(image.getpixel(position), (255, 0, 0))
+        for position in ((14, 25), (18, 25), (30, 16), (30, 20), (68, 25), (30, 47)):
+            self.assertEqual(image.getpixel(position), (255, 255, 255))
+
+    def test_uniform_buffer_list_matches_single_value_including_fractional_values(self):
+        for buffer in (0, 4, 2.5):
+            with self.subTest(buffer=buffer):
+                elements = {0: {'x': 20, 'y': 20, 'width': 40, 'height': 20}}
+                scalar = self.render([{'selector': '#button', 'buffer': buffer}], elements)
+                sides = self.render([{'selector': '#button', 'buffer': [buffer] * 4}], elements)
+                self.assertEqual(scalar.tobytes(), sides.tobytes())
+
     def test_full_image_percentage_box_reaches_last_pixel(self):
         image = self.render([{'x1Percent': 0, 'y1Percent': 0, 'x2Percent': 100, 'y2Percent': 100}])
         self.assertEqual(image.getpixel((99, 79)), (255, 0, 0))

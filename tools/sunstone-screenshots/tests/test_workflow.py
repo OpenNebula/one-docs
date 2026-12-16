@@ -124,11 +124,11 @@ class WorkflowTests(unittest.TestCase):
             capture.assert_called_once()
             self.assertEqual(json.loads((root / 'workflow.json').read_text())['pages'][0]['status'], 'failed')
 
-    def test_example_group_validates(self):
+    def test_getting_started_group_validates(self):
         root = Path(__file__).resolve().parents[3]
-        config, manifests, destroy_on_success = workflow.load_group(root / 'tools/sunstone-screenshots/groups/single-node/group.json', root)
+        config, manifests, destroy_on_success = workflow.load_group(root / 'tools/sunstone-screenshots/groups/7.6.0/getting-started/group.json', root)
         self.assertTrue(config.is_file())
-        self.assertEqual(len(manifests), 2)
+        self.assertEqual(len(manifests), 4)
         self.assertTrue(destroy_on_success)
 
     def test_group_success_provisions_once_and_reports_each_page(self):
@@ -167,7 +167,7 @@ class WorkflowTests(unittest.TestCase):
 
     def test_second_group_has_independent_provision_and_destruction_policy(self):
         root = Path(__file__).resolve().parents[3]
-        base = root / 'tools/sunstone-screenshots/groups'
+        base = root / 'tools/sunstone-screenshots/groups/7.6.0'
         first_config, _, first_destroy = workflow.load_group(base / 'getting-started/group.json', root)
         second_config, pages, destroy = workflow.load_group(base / 'service-and-hosts/group.json', root)
         self.assertNotEqual(first_config, second_config)
@@ -181,9 +181,9 @@ class WorkflowTests(unittest.TestCase):
             with self.subTest(value=value), patch.object(workflow.json, 'loads', return_value={
                     'version': 1, 'destroyOnSuccess': value}):
                 with self.assertRaisesRegex(workflow.ManifestError, 'must be a boolean'):
-                    workflow.load_group(root / 'tools/sunstone-screenshots/groups/service-and-hosts/group.json', root)
+                    workflow.load_group(root / 'tools/sunstone-screenshots/groups/7.6.0/service-and-hosts/group.json', root)
 
-    def test_automatic_destruction_happens_only_after_all_reports(self):
+    def test_unattended_group_destroys_after_success_or_capture_and_report_failure(self):
         for failure in (None, 'capture', 'report', 'destroy'):
             with self.subTest(failure=failure), TemporaryDirectory() as tmp:
                 root = Path(tmp)
@@ -215,8 +215,11 @@ class WorkflowTests(unittest.TestCase):
                         self.assertEqual(cli._run_group(args, root), 0)
                 summary = json.loads((root / 'workflow.json').read_text())
                 if failure in ('capture', 'report'):
-                    self.assertNotIn('destroy', events)
-                    self.assertEqual(summary['lab_status'], 'retained')
+                    self.assertEqual(events, ['provision', 'capture'] +
+                                     (['report'] if failure == 'report' else []) + ['destroy'])
+                    self.assertEqual(summary['lab_status'], 'destroyed')
+                    self.assertIn(failure + ' failed', summary['error'])
+                    self.assertIn(failure + ' failed', summary['pages'][0]['error'])
                 else:
                     self.assertEqual(events, ['provision', 'capture', 'report', 'capture', 'report', 'destroy'])
                     self.assertEqual(summary['lab_status'], 'destroy-failed' if failure else 'destroyed')
@@ -256,10 +259,16 @@ class WorkflowTests(unittest.TestCase):
 
     def test_group_rejects_duplicate_manifests_before_provision(self):
         root = Path(__file__).resolve().parents[3]
-        group = root / 'tools/sunstone-screenshots/groups/single-node/group.json'
-        original = json.loads(group.read_text())
-        original['manifests'] = [original['manifests'][0]] * 2
-        with patch.object(workflow.json, 'loads', side_effect=[original, json.loads((group.parent / 'automated.json').read_text()),
-                          json.loads((group.parent / 'recipes/login.json').read_text())]):
-            with self.assertRaisesRegex(workflow.ManifestError, 'Duplicate manifest'):
+        original_group = root / 'tools/sunstone-screenshots/groups/7.6.0/getting-started/group.json'
+        original = json.loads(original_group.read_text())
+        manifest = original_group.parent / original['manifests'][0]
+        original['provision'] = str(original_group.parent / original['provision'])
+        original['manifests'] = [str(manifest)] * 2
+        with TemporaryDirectory() as tmp:
+            group = Path(tmp) / 'group.json'
+            group.write_text(json.dumps(original))
+            page = json.loads(manifest.read_text())
+            page['group'] = str(group)
+            with patch.object(workflow, 'load_manifest', return_value=page), \
+                 self.assertRaisesRegex(workflow.ManifestError, 'Duplicate manifest'):
                 workflow.load_group(group, root)

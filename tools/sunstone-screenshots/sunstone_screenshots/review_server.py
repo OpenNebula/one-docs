@@ -119,6 +119,8 @@ def make_server(session, port=8765, ui_directory=UI_DIRECTORY):
                     data = session.refresh()
                 elif self.path == '/api/clear':
                     data = session.clear()
+                elif self.path == '/api/commit':
+                    data = session.commit(body.get('message'))
                 else:
                     self.json_response(404, dict(error='Unknown API endpoint.'))
                     return
@@ -129,7 +131,7 @@ def make_server(session, port=8765, ui_directory=UI_DIRECTORY):
     return ThreadingHTTPServer(('127.0.0.1', port), Handler)
 
 
-def serve_review(repo_root, run_dir, inventory, replacement_root=None, manifest=None, port=8765, open_browser=True):
+def serve_review(repo_root, run_dir, inventory, replacement_root=None, manifest=None, port=8765, open_browser=True, target_repo=None):
     if not 0 <= port <= 65535:
         raise ReviewError('Review port must be between 0 and 65535.')
     if not (UI_DIRECTORY / 'index.html').is_file():
@@ -140,11 +142,12 @@ def serve_review(repo_root, run_dir, inventory, replacement_root=None, manifest=
     except ImportError as exc:
         raise ReviewError('Install the review dependencies: python3 -m pip install -r tools/sunstone-screenshots/requirements-review.txt') from exc
     print('Building review comparisons...', flush=True)
-    session = ReviewSession(repo_root, run_dir, inventory, replacement_root, manifest)
+    session = ReviewSession(repo_root, run_dir, inventory, replacement_root, manifest, target_repo=target_repo)
     server = make_server(session, port)
     url = f'http://127.0.0.1:{server.server_port}'
     print(f'Sunstone screenshot review: {url}', flush=True)
     print(f'Substitution intentions: {session.selection_file}', flush=True)
+    print(f'Target repository: {session.target_root} (branch: {session.target["branch"] or "unavailable"})', flush=True)
     if open_browser:
         webbrowser.open(url)
     try:

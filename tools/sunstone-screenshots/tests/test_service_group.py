@@ -8,7 +8,7 @@ from unittest.mock import patch
 from sunstone_screenshots.capture import _run_step
 
 
-GROUP = Path(__file__).resolve().parents[1] / 'groups/service-and-hosts'
+GROUP = Path(__file__).resolve().parents[1] / 'groups/7.6.0/service-and-hosts'
 
 
 class OneSlurmFixtureTests(unittest.TestCase):

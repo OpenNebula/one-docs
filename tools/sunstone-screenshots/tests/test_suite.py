@@ -9,28 +9,44 @@ from sunstone_screenshots import cli, workflow
 
 
 class SuiteTests(unittest.TestCase):
-    def test_example_suite_validates_in_requested_order(self):
-        root = Path(__file__).resolve().parents[3]
-        groups = workflow.load_suite(root / 'tools/sunstone-screenshots/groups/example-suite.json', root)
-        self.assertEqual([g.parent.name for g in groups], ['single-node', 'service-and-hosts'])
+    def setUp(self):
+        self.temp = TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+        self.suite = self.root / 'suite.json'
+        (self.root / 'provision.json').write_text('{}')
+        (self.root / 'doc.md').write_text('fixture')
+        (self.root / 'image.png').write_text('fixture')
+        (self.root / 'recipe.json').write_text(json.dumps({'captures': [{'id': 'demo', 'steps': []}]}))
+        groups = ['first/group.json', 'second/group.json']
+        self.suite.write_text(json.dumps({'version': 1, 'groups': groups}))
+        for name in groups:
+            path = self.root / name
+            path.parent.mkdir()
+            path.write_text(json.dumps({'version': 1, 'provision': '../provision.json',
+                                        'manifests': ['page.json'], 'destroyOnSuccess': True}))
+            (path.parent / 'page.json').write_text(json.dumps({'version': 1, 'group': 'group.json',
+                'screenshots': [{'id': 'demo', 'doc': 'doc.md', 'image': 'image.png',
+                                 'recipe': '../recipe.json', 'capture': 'demo'}]}))
+
+    def test_suite_validates_in_requested_order(self):
+        groups = workflow.load_suite(self.suite, self.root)
+        self.assertEqual([g.parent.name for g in groups], ['first', 'second'])
 
     def test_check_is_offline_and_does_not_create_run_directory(self):
-        root = Path(__file__).resolve().parents[3]
         with TemporaryDirectory() as tmp, patch.object(cli.lab, 'provision') as provision, \
              patch.object(cli.lab, 'configuration') as configuration:
             run_dir = Path(tmp) / 'suite'
-            self.assertEqual(cli.main(['--repo-root', str(root), 'run-suite',
-                str(root / 'tools/sunstone-screenshots/groups/example-suite.json'),
+            self.assertEqual(cli.main(['--repo-root', str(self.root), 'run-suite', str(self.suite),
                 '--run-dir', str(run_dir), '--check']), 0)
             self.assertFalse(run_dir.exists())
         provision.assert_not_called()
         configuration.assert_not_called()
 
     def test_suite_rejects_retained_groups_before_execution(self):
-        root = Path(__file__).resolve().parents[3]
         with patch.object(workflow, 'load_group', return_value=(Path('config'), [], False)):
             with self.assertRaisesRegex(workflow.ManifestError, 'require destroyOnSuccess'):
-                workflow.load_suite(root / 'tools/sunstone-screenshots/groups/example-suite.json', root)
+                workflow.load_suite(self.suite, self.root)
 
     def test_suite_rejects_duplicate_group_paths(self):
         with TemporaryDirectory() as tmp:

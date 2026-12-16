@@ -1,0 +1,166 @@
+{
+  "setup": [
+    {
+      "action": "goto",
+      "url": "${SUNSTONE_URL}/fireedge/sunstone/"
+    },
+    {
+      "action": "fill",
+      "selector": "input[type='text']",
+      "value": "${SUNSTONE_USER}"
+    },
+    {
+      "action": "fill",
+      "selector": "input[type='password']",
+      "value": "${SUNSTONE_PASSWORD}"
+    },
+    {
+      "action": "click",
+      "role": "button",
+      "name": "Sign In Now",
+      "exact": true
+    },
+    {
+      "action": "waitForSelector",
+      "selector": "[data-cy='sidebar-paper']:visible"
+    },
+    {
+      "action": "hover",
+      "selector": "[data-cy='sidebar-paper']:visible .sidebar-header"
+    },
+    {
+      "action": "click",
+      "selector": "[data-cy='sidebar-fixed-toggle-button']:visible"
+    },
+    {
+      "action": "defocus"
+    }
+  ],
+  "themeSteps": {
+    "light": [
+      {
+        "action": "waitTime",
+        "timeout": 1000
+      }
+    ],
+    "dark": [
+      {
+        "action": "waitTime",
+        "timeout": 1000
+      }
+    ]
+  },
+  "captures": [
+    {
+      "id": "datastore-cache",
+      "steps": [
+        {
+          "action": "goto",
+          "url": "${SUNSTONE_URL}/fireedge/sunstone/datastore"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": ".list-item:visible:has(:text-is('${LAB_IMAGE_DATASTORE_NAME}'))"
+        },
+        {
+          "action": "click",
+          "role": "button",
+          "name": "Create Datastore",
+          "exact": true
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "input[data-cy='general-NAME']"
+        },
+        {
+          "action": "fill",
+          "selector": "input[data-cy='general-NAME']",
+          "value": "${LAB_CACHE_DATASTORE_NAME}"
+        },
+        {
+          "action": "click",
+          "selector": "[data-cy='general-TYPE'] button[value='IMAGE_DS']"
+        },
+        {
+          "action": "fill",
+          "selector": "input[data-cy='general-STORAGE_BACKEND']",
+          "value": "Filesystem - local-SSH mode"
+        },
+        {
+          "action": "click",
+          "role": "option",
+          "name": "Filesystem - local-SSH mode",
+          "exact": true
+        },
+        {
+          "action": "click",
+          "selector": "[data-cy='stepper-next-button']:visible"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "input[data-cy='general-NAME']",
+          "state": "hidden"
+        },
+        {
+          "action": "click",
+          "selector": "[data-cy='stepper-next-button']:visible"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "input[data-cy='confAttributes-CACHE_ENABLE']"
+        },
+        {
+          "action": "click",
+          "selector": "input[data-cy='confAttributes-CACHE_ENABLE']"
+        },
+        {
+          "action": "waitForSelector",
+          "selector": "input[data-cy='confAttributes-CACHE_PATH']"
+        },
+        {
+          "action": "fill",
+          "selector": "input[data-cy='confAttributes-CACHE_PATH']",
+          "value": "/var/lib/one/cache"
+        },
+        {
+          "action": "fill",
+          "selector": "input[data-cy='confAttributes-CACHE_MIN_AGE']",
+          "value": "3600"
+        },
+        {
+          "action": "defocus"
+        }
+      ],
+      "screenshot": {
+        "selector": "body"
+      }
+    }
+  ],
+  "teardown": [
+    {
+      "action": "press",
+      "selector": "body",
+      "key": "Escape"
+    },
+    {
+      "action": "goto",
+      "url": "${SUNSTONE_URL}/fireedge/sunstone/dashboard"
+    },
+    {
+      "action": "waitForSelector",
+      "selector": "[data-cy='sidebar-user-menu']:visible"
+    },
+    {
+      "action": "click",
+      "selector": "[data-cy='sidebar-user-menu']:visible"
+    },
+    {
+      "action": "click",
+      "selector": "[data-cy='sidebar-logout-button']:visible"
+    },
+    {
+      "action": "waitForSelector",
+      "selector": "input[type='password']"
+    }
+  ]
+}

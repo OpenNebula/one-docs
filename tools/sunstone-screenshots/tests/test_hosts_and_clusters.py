@@ -19,7 +19,7 @@ from sunstone_screenshots.workflow import load_group
 
 ROOT = Path(__file__).resolve().parents[3]
 BASE = ROOT / 'tools/sunstone-screenshots'
-GROUP = BASE / 'groups/hosts-and-clusters'
+GROUP = BASE / 'groups/7.6.0/hosts-and-clusters'
 DOCS = ['hosts_and_clusters/hosts.md', 'hosts_and_clusters/cluster_guide.md',
         'pci_passthrough_sriov/generic_devices.md']
 
@@ -46,24 +46,24 @@ class HostsClustersMappingTests(unittest.TestCase):
         self.assertNotIn('oneform_token_env', settings)
 
     def test_inventory_migrates_pci_to_its_current_document_and_single_group(self):
-        with (BASE / 'inventory.csv').open() as stream:
+        with (BASE / 'groups/7.6.0/inventory.csv').open() as stream:
             reader = csv.DictReader(stream)
             fields = reader.fieldnames
             rows = [row for row in reader if row['section'] == 'Hosts and Clusters']
         self.assertEqual(len(rows), 3)
-        self.assertTrue(all(row['group'] == 'groups/hosts-and-clusters/group.json' for row in rows))
+        self.assertTrue(all(row['group'] == 'hosts-and-clusters/group.json' for row in rows))
         with tempfile.TemporaryDirectory(prefix='.hosts-catalogue-', dir=ROOT) as folder:
             inventory = Path(folder) / 'inventory.csv'
             for row in rows:
                 for key in ('group', 'manifest'):
-                    row[key] = os.path.relpath(BASE / row[key], inventory.parent)
+                    row[key] = os.path.relpath(BASE / 'groups/7.6.0' / row[key], inventory.parent)
             with inventory.open('w', newline='') as stream:
                 writer = csv.DictWriter(stream, fieldnames=fields)
                 writer.writeheader()
                 writer.writerows(rows)
             catalogue = build_catalogue(inventory, ROOT)
         self.assertTrue(catalogue['valid'], catalogue['diagnostics'])
-        _, services, _ = load_group(BASE / 'groups/service-and-hosts/group.json', ROOT)
+        _, services, _ = load_group(BASE / 'groups/7.6.0/service-and-hosts/group.json', ROOT)
         self.assertEqual([path.name for path in services], ['oneslurm.json'])
 
     def test_offline_check_never_contacts_infrastructure(self):

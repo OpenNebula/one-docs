@@ -90,14 +90,36 @@ class ReviewTests(unittest.TestCase):
         suite = self.root / 'suite'
         child = suite / '01-first'
         shutil.copytree(self.run, child)
+        workflow = json.loads((child / 'workflow.json').read_text())
+        workflow['lab_status'] = 'destroyed'
+        (child / 'workflow.json').write_text(json.dumps(workflow))
         (suite / 'suite.json').write_text(json.dumps({'groups': [
-            {'group': 'group.json', 'run_dir': '01-first', 'status': 'failed'}]}))
+            {'group': 'group.json', 'run_dir': '01-first', 'status': 'failed', 'lab_status': 'destroyed'}]}))
         session = ReviewSession(self.root, suite, self.root / 'inventory.csv')
         item = self.item(session, 'same')
         self.assertTrue(item['candidate']['exists'])
         self.assertTrue(item['replacement'].startswith('01-first/screenshots/'))
         self.nominate(session, item)
         self.assertTrue((suite / 'review/substitutions.json').is_file())
+        failed = next(doc for doc in session.data['documents'] if doc['id'] == 'second')
+        self.assertEqual(failed['status'], 'failed')
+        self.assertIn('RUNNING', failed['failure'])
+
+    def test_provisioning_failure_is_visible_with_or_without_a_page_workflow_record(self):
+        suite = self.root / 'suite'
+        child = suite / '01-first'
+        child.mkdir(parents=True)
+        message = 'Frontend SSH readiness check failed'
+        (suite / 'suite.json').write_text(json.dumps({'groups': [dict(
+            group='group.json', run_dir='01-first', status='failed', lab_status='destroyed', error=message)]}))
+        for has_workflow in (False, True):
+            with self.subTest(has_workflow=has_workflow):
+                if has_workflow:
+                    (child / 'workflow.json').write_text(json.dumps(dict(
+                        group='group.json', pages=[], lab_status='destroyed', error=message)))
+                session = ReviewSession(self.root, suite, self.root / 'inventory.csv')
+                self.assertTrue(all(doc['status'] == 'failed' for doc in session.data['documents']))
+                self.assertTrue(all(message in doc['failure'] for doc in session.data['documents']))
 
     def test_shared_nomination_has_one_target_and_all_document_consumers(self):
         second = json.loads((self.root / 'second.json').read_text())

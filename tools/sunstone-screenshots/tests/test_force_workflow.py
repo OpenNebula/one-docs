@@ -11,7 +11,7 @@ from sunstone_screenshots import cli, workflow
 
 
 ROOT = Path(__file__).resolve().parents[3]
-MANIFEST = ROOT / 'tools/sunstone-screenshots/groups/oneks-quickstart/oneks_quickstart.json'
+MANIFEST = ROOT / 'tools/sunstone-screenshots/groups/7.6.0/oneks-quickstart/oneks_quickstart.json'
 
 
 class ForceWorkflowTests(unittest.TestCase):
@@ -40,7 +40,7 @@ class ForceWorkflowTests(unittest.TestCase):
             self.assertEqual((root / 'abandoned-new-attempt').stat().st_mode & 0o777, 0o700)
 
     def test_oneslurm_archives_only_its_marker(self):
-        manifest = json.loads((ROOT / 'tools/sunstone-screenshots/groups/service-and-hosts/oneslurm.json').read_text())
+        manifest = json.loads((ROOT / 'tools/sunstone-screenshots/groups/7.6.0/service-and-hosts/oneslurm.json').read_text())
         with TemporaryDirectory() as tmp:
             root = Path(tmp)
             for name in ('oneslurm-workflow.json', 'oneks-workflow.json', 'theme-workflow.json'):

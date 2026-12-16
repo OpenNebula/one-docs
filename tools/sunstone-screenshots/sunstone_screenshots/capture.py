@@ -10,6 +10,7 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Any
 
+from .buffers import buffer_sides
 from .manifest import manifest_defaults, recipe_entry_skipped, recipe_steps, screenshot_variants
 from .highlights import LOCATORS, render_highlights, validate_highlights
 
@@ -250,7 +251,9 @@ def _load_recipe(path: Path) -> dict[str, Any]:
         raise CaptureError(f'{path}: {exc}') from exc
     for capture in recipe['captures']:
         try:
-            validate_highlights(capture.get('screenshot', {}).get('highlights', []))
+            options = capture.get('screenshot', {})
+            buffer_sides(options.get('buffer', 0), 'screenshot.buffer')
+            validate_highlights(options.get('highlights', []))
         except ValueError as exc:
             raise CaptureError(f'{path}: capture {capture.get("id")}: {exc}') from exc
     return recipe
@@ -547,7 +550,7 @@ def _element_region(page, locator):
 def _capture_screenshot(page, options, target, variables, annotated=False):
     selector = options.get("selector")
     omit_background = bool(options.get("omitBackground", False))
-    buffer = int(options.get("buffer", 0))
+    top, right, bottom, left = buffer_sides(options.get('buffer', 0), 'screenshot.buffer')
     clip = _clip_from_options(page, options)
     destination = ({'type': 'jpeg' if target.suffix.lower() in ('.jpg', '.jpeg') else 'png'}
                    if annotated else {'path': str(target)})
@@ -573,14 +576,15 @@ def _capture_screenshot(page, options, target, variables, annotated=False):
         return data, _viewport_region(page, clip) if annotated else None
 
     if selector:
-        if buffer > 0:
+        if any((top, right, bottom, left)):
             box = page.locator(_expand(selector, variables)).first.bounding_box()
             if not box:
                 raise CaptureError(f"Could not get bounding box for screenshot selector: {selector}")
-            clip = {
-                "x": max(box["x"] - buffer, 0), "y": max(box["y"] - buffer, 0),
-                "width": box["width"] + buffer * 2, "height": box["height"] + buffer * 2,
-            }
+            x = max(box['x'] - left, 0)
+            y = max(box['y'] - top, 0)
+            clip = {'x': x, 'y': y,
+                    'width': box['x'] + box['width'] + right - x,
+                    'height': box['y'] + box['height'] + bottom - y}
             data = page.screenshot(
                 **destination,
                 omit_background=omit_background,

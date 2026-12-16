@@ -15,7 +15,7 @@ class RefreshBrowserTests(unittest.TestCase):
     def test_vm_can_become_running_while_refresh_stays_disabled(self):
         from playwright.sync_api import sync_playwright
 
-        recipe = json.loads((BASE / 'groups/getting-started/recipes/minione.json').read_text())
+        recipe = json.loads((BASE / 'groups/7.6.0/getting-started/recipes/minione.json').read_text())
         steps = next(c['steps'] for c in recipe['captures'] if c['id'] == 'running')
         wait = next(step for step in steps if step['action'] == 'waitForSelector')
         html = """<!doctype html>

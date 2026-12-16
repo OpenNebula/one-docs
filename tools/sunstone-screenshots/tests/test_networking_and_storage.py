@@ -17,7 +17,7 @@ from sunstone_screenshots.manifest import screenshot_variants
 
 ROOT = Path(__file__).resolve().parents[3]
 BASE = ROOT / 'tools/sunstone-screenshots'
-GROUP = BASE / 'groups/networking-and-storage'
+GROUP = BASE / 'groups/7.6.0/networking-and-storage'
 DOCS = ['networking_system/manage_vnets.md', 'storage_system/datastores.md',
         'storage_system/local_ds.md', 'backup_system/restic.md', 'backup_system/rsync.md']
 
@@ -46,10 +46,10 @@ class NetworkingStorageMappingTests(unittest.TestCase):
         self.assertNotIn('oneform_token_env', settings)
 
     def test_five_inventory_pages_share_one_valid_catalogue_group(self):
-        with (BASE / 'inventory.csv').open() as stream:
+        with (BASE / 'groups/7.6.0/inventory.csv').open() as stream:
             reader = csv.DictReader(stream)
             fields = reader.fieldnames
-            rows = [row for row in reader if row['group'] == 'groups/networking-and-storage/group.json']
+            rows = [row for row in reader if row['group'] == 'networking-and-storage/group.json']
         self.assertEqual(len(rows), 5)
         self.assertEqual([row['section'] for row in rows],
                          ['Networking System', 'Storage System', 'Storage System', 'Backup System', 'Backup System'])
@@ -57,7 +57,7 @@ class NetworkingStorageMappingTests(unittest.TestCase):
             inventory = Path(folder) / 'inventory.csv'
             for row in rows:
                 for key in ('group', 'manifest'):
-                    row[key] = os.path.relpath(BASE / row[key], inventory.parent)
+                    row[key] = os.path.relpath(BASE / 'groups/7.6.0' / row[key], inventory.parent)
             with inventory.open('w', newline='') as stream:
                 writer = csv.DictWriter(stream, fieldnames=fields)
                 writer.writeheader()
