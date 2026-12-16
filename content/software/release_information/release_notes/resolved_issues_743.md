@@ -76,4 +76,6 @@ The following issues have been solved in 7.4.3:
 * Fix temporary image files remaining on the Front-end after failed interactive restores [#8322](https://github.com/OpenNebula/one/issues/8322).
 * Fix manually applied Image locks being cleared when the last VM using the image terminates [#8371](https://github.com/OpenNebula/one/issues/8371).
 * Fix VM HA recovery failures when a disk symlink on the destination Host already points to the correct LVM logical volume [#8385](https://github.com/OpenNebula/one/issues/8385).
-* Fix Problematic behavior in Sunstone memory unit in multiple operations [#8362](https://github.com/OpenNebula/one/issues/8362).
+* Fix Sunstone automatically changing the selected memory unit when users edit or clear the memory value in VM or VM Template forms [#8362](https://github.com/OpenNebula/one/issues/8362).
+* Fix an issue where a malformed disk UUID could cause the oVirt API to detach the wrong disk from a VM [#8382](https://github.com/OpenNebula/one/issues/8382).
+* Fix the oVirt API retrying permanent NIC attachment failures and hiding the underlying error [#8380](https://github.com/OpenNebula/one/issues/8380).
