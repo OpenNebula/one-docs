@@ -135,6 +135,8 @@ These instructions apply to both the Front-end and hypervisor Nodes on AlmaLinux
 
 {{< alert title="Important" type="warning" >}}
 Without the `ruby:3.3` module stream enabled, the upgrade fails on unresolved dependencies with a message similar to `package ruby-libs-3.3... is filtered out by modular filtering`. No package is changed in that case: enable the stream and run the upgrade again. Do not use the `--nobest` or `--skip-broken` options suggested by the package manager, the OpenNebula packages would only be skipped and left in the old version.{{< /alert >}}
+{{< alert title="Note" type="info" >}}
+On AlmaLinux 9 and RHEL 9 the upgrade also replaces the distribution default Ruby 3.0 with Ruby 3.3. The OpenNebula repository enables the `ruby:3.3` module stream automatically, no manual step is needed.{{< /alert >}}
 
 ```bash
 yum upgrade opennebula opennebula-gate opennebula-flow opennebula-fireedge opennebula-form opennebula-ovirtapi opennebula-guacd opennebula-migration python3-pyone
