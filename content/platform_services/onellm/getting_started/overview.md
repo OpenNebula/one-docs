@@ -8,7 +8,7 @@ aliases: ["/platform_services/onellm/overview/"]
 weight: 1
 ---
 
-OneLLM provides model registration and inference deployment management on OpenNebula. It enables users to register large language models, deploy them on prepared OneKS Kubernetes Clusters, and manage and monitor their deployment lifecycle.
+OneLLM provides a streamlined way to manage and deploy LLMs for high-performance inference on OpenNebula clouds. It enables users to register large language models, deploy them on prepared OneKS Kubernetes Clusters, and manage and monitor their entire deployment lifecycle.
 
 OneLLM is designed for teams that need a repeatable way to provide model inference on their OpenNebula infrastructure. Users can maintain a shared catalog of registered Models and create separate inference deployments for different applications or environments, including multiple deployments of the same Model.
 

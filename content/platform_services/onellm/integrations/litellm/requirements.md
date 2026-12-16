@@ -14,7 +14,7 @@ Before you configure the integration, check the following requirements.
 | Inference URL | The **Endpoint** value shown in the deployment's **Info** tab, including any path. See [Accessing a Model Deployment]({{% relref "platform_services/onellm/management/model_deployments_management.md#accessing-a-model-deployment" %}}). |
 | Backend model identifier | A model ID returned by the deployment's `/v1/models` endpoint or accepted by a successful direct inference request. |
 | LiteLLM application | A ready installation from the [OneKS Application Catalog]({{% relref "platform_services/oneks/catalog/litellm.md" %}}), including its managed database and storage dependencies. |
-| Administrator access | A LiteLLM administrator account, or the initial administrator credential described in the catalog entry. |
+| Administrator access | A LiteLLM administrator account, or the initial administrator credential described in the catalog entry. A default administrator account is installed by default with LiteLLM unless configured otherwise. |
 | Consumer access | A browser or API client that can reach the LiteLLM service. |
 
 The LiteLLM application can run on the inference Cluster or on a separate Cluster. LiteLLM must be able to reach the OneLLM inference URL from its own network.

@@ -12,11 +12,14 @@ Before users create Model Deployments, prepare a OneKS Kubernetes Cluster with m
 
 ## Prepare a Kubernetes Cluster with OneKS
 
-Complete the [OneKS Basic Configuration]({{% relref "platform_services/oneks/getting_started/basic_configuration.md" %}}). Ensure to complete the [configuration for the GPU]({{% relref "platform_services/oneks/getting_started/basic_configuration/#configuring-the-worker-nodes-for-gpus" %}}).
+Complete the [OneKS Basic Configuration]({{% relref "platform_services/oneks/getting_started/basic_configuration.md" %}}). Ensure to complete the [configuration for the GPU]({{% relref "platform_services/oneks/getting_started/basic_configuration/#configuring-the-worker-nodes-for-gpus" %}}) if you will be using a GPU for inference. 
+
+OneLLM utilizes a Kubernetes load-balancer service. Therefore the public Virtual Network used for the OneKS Cluster that you will use to deploy OneLLM needs an additional Ethernet address range with an available MAC lease for the load balancer, as well as the IPv4 address range that will be used for the Virtual Router and Control Plane. Please refer to the [Configuration Documentation for LoadBalancer Services]({{% relref "platform_services/oneks/management/configuration/#public-virtual-network-for-loadbalancer-services" %}}). 
 
 Next follow the first two steps of the [Managed Kubernetes Quick Start]({{% relref "platform_services/oneks/getting_started/quick_start.md" %}}) to create and access a Kubernetes Cluster:
 
 * [Create a New K8s Cluster]({{% relref "platform_services/oneks/getting_started/quick_start/#create-a-new-k8s-cluster" %}})
+  * It is recommended to increase the **Memory** of the **Single-Node Control Plane** to 8 Gb
 * [Retrieve the Kubeconfig]({{% relref "platform_services/oneks/getting_started/quick_start/#retrieve-the-kubeconfig" %}})
 
 **Do not** continue with the **Add Worker Capacity** section of that document, instead continue with [**Add OneLLM Workers**](#add-onellm-workers) below. 

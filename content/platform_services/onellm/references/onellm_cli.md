@@ -1,5 +1,6 @@
 ---
 title: "OneLLM CLI Reference"
+cardTitle: "CLI Reference"
 linkTitle: "CLI"
 date: "2026-12-03"
 description:
