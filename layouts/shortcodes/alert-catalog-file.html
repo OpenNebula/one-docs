@@ -1,0 +1,46 @@
+{{- $path := path.Join "alert-catalog" "inventory" (.Get 0) -}}
+{{- if eq (.Get 0) "packaged" -}}
+  {{- $path = "alert-catalog/opennebula-7.4.2.yml" -}}
+{{- end -}}
+{{- $resource := resources.Get $path -}}
+{{- if not $resource -}}
+  {{- errorf "%s: alert catalog rule file %q was not found" .Position $path -}}
+{{- end -}}
+<div class="alert-catalog">
+{{- range (transform.Unmarshal $resource.Content).groups -}}
+  {{- $group := .name -}}
+  {{- range .rules -}}
+<details class="alert-catalog__rule" id="{{ .alert | anchorize }}">
+  <summary>
+    <span class="alert-catalog__title">{{ .alert }}</span>
+    <span class="alert-catalog__severity">{{ .labels.severity }}</span>
+  </summary>
+  <div class="alert-catalog__body">
+    <table class="td-initial" aria-label="{{ .alert }} rule details"><tbody>
+      <tr><th scope="row">Alert name</th><td>{{ .alert }}</td></tr>
+      <tr><th scope="row">Group</th><td>{{ $group }}</td></tr>
+      <tr><th scope="row">Expression <code>expr</code></th><td><pre class="alert-catalog__expression"><code>{{ strings.TrimSpace .expr }}</code></pre></td></tr>
+      <tr><th scope="row">Duration <code>for</code></th><td>{{ with .for }}{{ . }}{{ else }}First matching evaluation (no delay configured){{ end }}</td></tr>
+      <tr><th scope="row">Message</th><td>{{ or .annotations.message .annotations.description .annotations.title }}</td></tr>
+      {{ with .annotations.user_action }}<tr><th scope="row">Recommended action</th><td>{{ . }}</td></tr>{{ end }}
+    </tbody></table>
+    <details class="alert-catalog__yaml">
+      <summary>Prometheus rule group (YAML)</summary>
+      {{- $yaml := printf "  - name: %s\n    rules:\n      - alert: %s\n        expr: |-\n          %s" ($group | jsonify) (.alert | jsonify) (replace (strings.TrimSpace .expr) "\n" "\n          ") -}}
+      {{- with .for }}{{ $yaml = printf "%s\n        for: %s" $yaml . }}{{ end -}}
+      {{- $rule := . -}}
+      {{- range $field := slice "labels" "annotations" -}}
+        {{- with index $rule $field -}}
+          {{- $yaml = printf "%s\n        %s:" $yaml $field -}}
+          {{- range $key, $value := . -}}
+            {{- $yaml = printf "%s\n          %s: %s" $yaml $key ($value | jsonify (dict "noHTMLEscape" true)) -}}
+          {{- end -}}
+        {{- end -}}
+      {{- end -}}
+      {{ highlight $yaml "yaml" "" }}
+    </details>
+  </div>
+</details>
+  {{- end -}}
+{{- end -}}
+</div>

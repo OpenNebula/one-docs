@@ -77,11 +77,15 @@ Failed LVM backups in versions earlier than OpenNebula 7.4.2 can leave backup sn
 
 Before migrating an affected VM, verify that its LVM thin pools are inactive on the destination Host. Migrating while its thin pool is active there can load stale metadata and cause guest data loss. After upgrading, run a new backup that includes the affected disks to clean their obsolete snapshots on the source Host.
 
-### Image Imports Use `/var/tmp`
+### Image Imports Ignore `STAGING_DIR` (Fixed in 7.4.3)
 
-The LVM Image Datastore driver [ignores `STAGING_DIR`](https://github.com/OpenNebula/one/issues/8114) during image imports and writes the temporary image to `/var/tmp/one_img<ID>.<random>`. When `BRIDGE_LIST` is configured, this path is on the selected bridge Host. Otherwise, it is on the Front-end Host. This affects both RAW and QCOW2 image imports.
+Before OpenNebula 7.4.3, the LVM Image Datastore driver [ignored `STAGING_DIR`](https://github.com/OpenNebula/one/issues/8114) and always staged RAW and QCOW2 images in `/var/tmp`. Starting with 7.4.3, the driver uses `STAGING_DIR` and falls back to `/var/tmp` if the attribute is missing or empty.
 
-Before importing an image, ensure that `/var/tmp` on the applicable Host has enough free space for the complete image. A [failed or interrupted download](https://github.com/OpenNebula/one/issues/8187) can leave a partial `one_img...` file in `/var/tmp`. After confirming that no image import is using it, remove the stale file to recover the occupied space.
+If you configure `BRIDGE_LIST`, the driver stages the image on the selected bridge Host. Otherwise, it uses the Front-end Host. Ensure that the staging directory on each eligible Host has enough free space for the complete image.
+
+### Interrupted Downloads Can Leave Temporary Files
+
+A [failed or interrupted download](https://github.com/OpenNebula/one/issues/8187) can leave a partial `one_img<ID>.<random>` file in the staging directory. After confirming that no image import is using it, remove the stale file to recover the occupied space.
 
 ## Ceph Datastores
 
