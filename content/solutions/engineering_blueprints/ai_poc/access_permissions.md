@@ -5,7 +5,7 @@ description: ""
 weight: 3
 ---
 
-This guide shows how to create tenants for three services in OpenNebula: **GPU as a Service**, **Kubernetes as a Service** and **Token Factory**. Kubernetes as a Service uses OneKS. Token Factory uses OneLLM and LiteLLM.
+This guide shows how to create tenants for three services in OpenNebula: **GPU as a Service**, **Kubernetes as a Service** and **Token Factory**. Kubernetes as a Service uses OneKS. Token Factory uses OneLLM, LiteLLM, and Open WebUI.
 
 As **ncp-operator**, create each tenant's group and administrator, assign the service view, associate infrastructure resources through a VDC, and set quotas.
 
@@ -17,7 +17,7 @@ The GPU as a Service example creates the following objects:
 | --- | --- | --- |
 | Group | `vm-tenant` | Groups the tenant's users and resources. |
 | Group administrator | `vm-tenant-admin` | Manages the tenant's users and resources. |
-| Sunstone view | **VMs view** | Gives the tenant the interface for VM management. |
+| Sunstone view | **Cloud view** | Gives the tenant the interface for VM management. |
 | Virtual network | `vm-public` | Connects the tenant's VMs. |
 | Virtual Data Center (VDC) | `vm-tenant-vdc` | Gives the tenant access to selected Hosts, datastores and networks. |
 | Group quota | **PCI Devices**: `1` | Limits the tenant's VMs to one non-network PCI device, such as a GPU. |
@@ -26,7 +26,7 @@ The GPU as a Service example creates the following objects:
 
 Connect to the PoC VPN as described in the [Connection Guide]({{% relref "solutions/engineering_blueprints/ai_poc/connecting/" %}}). Sign into Sunstone as **ncp-operator** with **Admin** view.
 
-The account must have permission to create groups, users, Virtual Networks and VDCs, assign resources, set group quotas and create ACL rules. The PoC includes the service views used in this guide.
+The account must have permission to create groups, users, Virtual Networks and VDCs, assign resources, set group quotas and create ACL rules. The PoC team prepares the **Cloud view** for VM and Kubernetes management and the **AI Operator view** for Token Factory.
 
 ## Step 1: Create the Tenant Group and Administrator
 
@@ -61,66 +61,51 @@ The creation permission lets the tenant instantiate VMs. **Permissions - View** 
 
 In **Views**, configure both group members and the administrator:
 
-1. Under **Views - Groups**, set **Default view** to **VMs view**. Enable **VMs view** and disable the other views.
-2. Under **Views - Admin**, set **Default view** to **VMs view**. Enable **VMs view** and disable the other views.
+1. Under **Views - Groups**, set **Default view** to **Cloud view**. Enable **Cloud view** and disable the other views.
+2. Under **Views - Admin**, set **Default view** to **Cloud view**. Enable **Cloud view** and disable the other views.
 3. Continue to **System**, keep the default settings, and click **Finish**.
 
-The view selects the Sunstone interface. The permissions determine which operations the user can perform. Set both view sections so that the tenant administrator and group members use the service interface.
-
-{{< image
-  path="/images/poc/ai_poc/multitenancy/service-views.png"
-  alt="Select VMs view for both group members and group administrators" align="center" width="90%" mb="20px"
->}}
+The view selects the Sunstone interface. The permissions determine which operations the user can perform. Set both view sections so the tenant administrator and group members use the assigned interface. [Configuring Access to Sunstone Views]({{% relref "product/cloud_system_administration/multitenancy/fireedge_sunstone_views.md#fireedge-suns-views-configuring-access" %}})
 
 ## Step 3: Create the Tenant Virtual Network
 
-1. Open **Networks -> Virtual Networks** and start the creation wizard.
-2. Set the network name to `vm-public`.
-3. Associate the network with the OpenNebula Cluster that contains the Hosts for the tenant's VMs.
-4. Select the network driver and the bridge or VLAN configured on those Hosts.
-5. Add an IPv4 address range. Set the first address and size to an available range in your infrastructure.
-6. Set the subnet mask, gateway and DNS for that network, then save it.
+The PoC team supplies the network settings for the evaluation. Before you create a network, get its name, OpenNebula Cluster, driver, and host connection settings. For each IPv4 range, get the first address, size, and subnet mask. For public networks, also get the gateway and DNS servers. For a Kubernetes public network that will host LoadBalancer Services, get the Ethernet lease count.
 
-The public IPv4 pool for this PoC contains 100 addresses, from `10.16.6.100` to `10.16.6.199`. Use the following network settings:
+As **ncp-operator**, open **Networks -> Virtual Networks -> Create Virtual Network**. Use the values supplied for your PoC. The screenshots in this step show a GPU VM public network example.
 
-| **Setting** | **Value** |
-| --- | --- |
-| OpenNebula Cluster | `default` (`0`) |
-| Driver | **Bridged** |
-| Physical device | `enp33s0f2np2` |
-| Custom bridge name | `br0` |
-| First IPv4 address / size | `10.16.6.120` / `20` |
-| Network mask | `255.255.255.0` |
-| Gateway | `10.16.6.1` |
-| DNS | `8.8.8.8` |
-
-The address range supplies IP addresses for the tenant's VMs. In Step 4, add this network to the tenant's VDC to grant access to it.
-
-See [Defining and Managing Virtual Networks]({{% relref "product/cluster_configuration/networking_system/manage_vnets/" %}}) for driver and address range settings.
+**General.** Enter the supplied **Name** and select the assigned **Cluster**. The example uses `vm-public` and `#0 default`. Click **Next** to open **Advanced options**.
 
 {{< image
   path="/images/poc/ai_poc/multitenancy/network-general.png"
-  alt="Create the tenant virtual network on the assigned OpenNebula cluster" align="center" width="90%" mb="20px"
+  alt="General settings for the example vm-public network on Cluster 0" align="center" width="90%" mb="20px"
 >}}
+
+**Configuration.** Select the supplied **Driver**. For the **Bridged** example, leave **Use private host networking or a user-defined bridge** off, enter the supplied **Physical device**, enable **Custom name for bridge**, and enter the supplied **Bridge**. The screenshot uses `enp33s0f2np2` and `br0`. If the PoC uses a VLAN, use the driver and VLAN settings supplied for that network. [Virtual Network Drivers]({{% relref "product/cluster_configuration/networking_system/manage_vnets/" %}})
 
 {{< image
   path="/images/poc/ai_poc/multitenancy/network-bridge.png"
-  alt="Set the virtual network bridge for the infrastructure" align="center" width="90%" mb="20px"
+  alt="Bridged public network example with physical device enp33s0f2np2 and custom bridge br0" align="center" width="90%" mb="20px"
 >}}
+
+**Addresses.** Click **Add Address Range** and select **IPv4**. Enter the supplied **First IPv4 address** and **Size**, then click **Accept**. In the GPU VM example, the first address is `10.16.6.120` and the size is `20`. This range supplies IP addresses for the tenant's VMs.
 
 {{< image
   path="/images/poc/ai_poc/multitenancy/network-address-range.png"
-  alt="Add an IPv4 address range to the tenant network" align="center" width="90%" mb="20px"
+  alt="GPU VM example IPv4 range starting at 10.16.6.120 with 20 addresses" align="center" width="90%" mb="20px"
 >}}
+
+**Context.** Enter the supplied **Network mask**, **Gateway**, and **DNS**. The example shows `255.255.255.0`, `10.16.6.1`, and `8.8.8.8`.
 
 {{< image
   path="/images/poc/ai_poc/multitenancy/network-context.png"
-  alt="Set the tenant network mask, gateway and DNS" align="center" width="90%" mb="20px"
+  alt="Public network Context tab with the example mask, gateway, and DNS filled in" align="center" width="90%" mb="20px"
 >}}
+
+Click **Finish**, then open the saved network and check the settings and IPv4 range. For GPU as a Service, add this network to the tenant VDC in [Step 4](#step-4-assign-infrastructure-through-a-vdc). For OneKS or OneLLM, continue with [Prepare the Public Network](#prepare-the-public-network) to check the LoadBalancer ranges, then prepare the private network.
 
 ## Step 4: Assign Infrastructure Through a VDC
 
-A VDC associates the tenant group with the infrastructure that it can use.
+A VDC associates the tenant group with the Hosts, datastores, and Virtual Networks that it can use. OpenNebula creates the infrastructure ACLs from the VDC assignments. Share operator-owned appliance templates and images separately using [Grant Access to Specific Resources](#grant-access-to-specific-resources).
 
 1. Open **System -> VDCs** and start the creation wizard.
 2. Set the VDC name to `vm-tenant-vdc`.
@@ -129,11 +114,11 @@ A VDC associates the tenant group with the infrastructure that it can use.
 
    * Hosts with the required CPU, memory and an available GPU for PCI passthrough.
    * Compatible image and system datastores for the VM disks.
-   * The `vm-public` Virtual Network created in Step 3.
+   * The public Virtual Network created in Step 3, called `vm-public` in the GPU VM example. For OneKS and OneLLM, add the public and private networks described below.
 
 5. Save the VDC.
 
-For this PoC, select Host `10.16.6.18` and datastores `system`, `default` and `files`.
+Use the Hosts and datastores supplied for your PoC.
 
 Select individual Hosts, datastores and networks to control the allocation. Selecting an entire OpenNebula Cluster also gives access to that Cluster's networks and datastores.
 
@@ -189,11 +174,11 @@ The `vm-tenant` setup is complete. Continue with [GPU as a Service]({{% relref "
 
 ## Tenants for OneKS and OneLLM
 
-To create a tenant for another service, repeat Steps 1 to 5 with these names and views:
+Follow Steps 1 to 5 with the names and views in the table. Use the Kubernetes network and quota instructions below for Steps 3 to 5.
 
 | **Service** | **Tenant group** | **Group administrator** | **Sunstone view** | **VDC** |
 | --- | --- | --- | --- | --- |
-| Kubernetes as a Service | `k8s-tenant` | `k8s-tenant-admin` | **OneKS view** | `k8s-tenant-vdc` |
+| Kubernetes as a Service | `k8s-tenant` | `k8s-tenant-admin` | **Cloud view** | `k8s-tenant-vdc` |
 | Token Factory | `llm-tenant` | `llm-tenant-admin` | **AI Operator view** | `llm-tenant-vdc` |
 
 ### Permissions and Views
@@ -207,127 +192,105 @@ OneKS creates images, VM templates, virtual routers and VMs for the Kubernetes i
   alt="Allow creation of the resources required by OneKS" align="center" width="90%" mb="20px"
 >}}
 
-Set the service view as the default and enabled view in both **Views - Groups** and **Views - Admin**. Disable the other views. Use **OneKS view** for Kubernetes management or **AI Operator view** for Kubernetes and OneLLM model deployments.
-
-{{< image
-  path="/images/poc/ai_poc/multitenancy/kubernetes-views.png"
-  alt="Select OneKS view for the Kubernetes tenant and its administrator" align="center" width="90%" mb="20px"
->}}
+Set the service view as the default and enabled view in both **Views - Groups** and **Views - Admin**. Disable the other views. For Kubernetes as a Service, select **Cloud view**. For Token Factory, select **AI Operator view** to manage Kubernetes and OneLLM model deployments.
 
 ### Kubernetes Services: OneKS and OneLLM
 
-Prepare two networks before the tenant administrator creates a Kubernetes Cluster:
-
-| **Network** | **Purpose** | **Address ranges** |
-| --- | --- | --- |
-| Public network | External Cluster access and LoadBalancer service addresses | IPv4 and ETHER |
-| Private network | Communication between the Cluster router, control plane and workers | IPv4 |
-
-For OneLLM, use this procedure for the LiteLLM service Cluster and the inference Cluster. LiteLLM must be able to reach the inference gateway. Their service addresses must also be reachable from the PoC VPN.
+Use the public and private network settings supplied for each Kubernetes Cluster. The public network provides external connectivity. The private network connects the Cluster router, control-plane VMs, and worker VMs. [OneKS Public and Private Virtual Networks]({{% relref "platform_services/oneks/getting_started/basic_configuration.md#public-and-private-virtual-networks" %}})
 
 #### Prepare the Public Network
 
-1. Open **Networks -> Virtual Networks** and create the public network for the tenant: `k8s-public` for OneKS or `llm-public` for OneLLM.
-2. Associate it with the physical OpenNebula Cluster that will Host the Kubernetes VMs.
-3. Configure the bridge or VLAN, subnet mask, gateway and DNS supplied for the infrastructure.
-4. In **Address Ranges**, confirm that the IPv4 range has free addresses for Cluster access and LoadBalancer Services.
+As **ncp-operator**, create the public Virtual Network using the settings supplied for the Kubernetes Cluster. Add the IPv4 range first so that it has ID `0`. [Step 3](#step-3-create-the-tenant-virtual-network) shows how to enter the network name, host connection settings, IPv4 range, and Context values. The Kubernetes screenshots show a separate example called `k8s-public`, with an IPv4 range starting at `10.16.6.140` and a size of `20`.
 
-Use the public-network driver, bridge, mask, gateway and DNS from the VM network procedure, with these IPv4 ranges:
+Before handing the network over to the tenant, the **ncp-operator** must create an Ethernet (`ETHER`) address range at ID `1` for Kubernetes `LoadBalancer` Services. For Token Factory, apply this requirement to the public network of each Cluster that hosts the inference gateway, LiteLLM, or Open WebUI.
 
-| **Service** | **Public network** | **First IPv4 address** | **Size** |
-| --- | --- | --- | --- |
-| Kubernetes as a Service | `k8s-public` | `10.16.6.140` | `20` |
-| Token Factory | `llm-public` | `10.16.6.100` | `20` |
+| **Range type** | **Required ID** | **Purpose and capacity** |
+| --- | --- | --- |
+| IPv4 (`IP4`) | `0` | Supplies the service IP address. Leave one free IP address per LoadBalancer Service in addition to the addresses needed for cluster access. |
+| Ethernet (`ETHER`) | `1` | Supplies a MAC address lease for the LoadBalancer's Virtual Router. Leave a free MAC lease for each LoadBalancer that needs a router. |
 
-Create the IPv4 range first, then add the ETHER range below.
-
-{{< image
-  path="/images/poc/ai_poc/multitenancy/kubernetes-public-ipv4.png"
-  alt="Public Kubernetes network with an IPv4 address range" align="center" width="90%" mb="20px"
->}}
-
-Add the ETHER range used by the OpenNebula cloud controller manager (CCM):
-
-1. Click **Add Address Range**.
-2. Set **Address range type** to **Ethernet / DHCP**.
-3. Set **Size** to the required MAC address capacity, for example `10`.
-4. Leave **Shared** disabled and **First MAC address** empty.
-5. Click **Accept** and confirm that both ranges appear in the list.
+After adding the IPv4 range, open the public network and select **Address Ranges -> Add Address Range**. Set **Address range type** to **Ethernet / DHCP** and enter the supplied lease count in **Size**. For the setup shown, leave **Shared** off and **First MAC address** blank. Click **Accept**. The screenshot shows a size of `10`.
 
 {{< image
   path="/images/poc/ai_poc/multitenancy/kubernetes-ether-create.png"
-  alt="Add an Ethernet address range for OpenNebula LoadBalancer routers" align="center" width="90%" mb="20px"
+  alt="Ethernet address range example with size 10, Shared off, and First MAC address blank" align="center" width="90%" mb="20px"
 >}}
 
-The PoC CCM uses IPv4 range **ID 0** for service IP addresses and ETHER range **ID 1** for LoadBalancer router MAC addresses. Check these IDs in the saved network. The ETHER range does not supply the service IP addresses.
+In the saved network, confirm that **Address Ranges** shows IPv4 at ID `0` and Ethernet at ID `1`, with enough free leases in each range. Ask the PoC team to correct any mismatch before deploying the Services. [OneKS LoadBalancer Network Requirements]({{% relref "platform_services/oneks/management/configuration.md#public-virtual-network-for-loadbalancer-services" %}})
 
 {{< image
   path="/images/poc/ai_poc/multitenancy/kubernetes-public-ranges.png"
-  alt="Saved public network with IPv4 range ID 0 and ETHER range ID 1" align="center" width="90%" mb="20px"
+  alt="Example k8s-public network with 20 IPv4 leases at ID 0 and 10 Ethernet leases at ID 1" align="center" width="90%" mb="20px"
 >}}
 
-#### Create the Private Network
+#### Prepare the Private Network
 
-1. Create the private network: `k8s-private` for OneKS or `llm-private` for OneLLM.
-2. Select the infrastructure's private bridge or VLAN and the same physical OpenNebula Cluster as the public network.
-3. Use the private subnet and mask assigned to the tenant. The subnet must not overlap the public network or the Kubernetes pod and service networks.
-4. Add an IPv4 address range with capacity for the Cluster router, control plane and workers.
-5. Leave **Gateway** unset. OneKS configures the Cluster router's private IP as the nodes' gateway.
-6. Save the network.
+Open **Networks -> Virtual Networks -> Create Virtual Network**. In **General**, enter the supplied private network name and select the same OpenNebula Cluster as the public network. Click **Next**.
 
-The private network must connect all Hosts where the Cluster VMs can run. A bridge without an uplink connects VMs on one Host only. For multiple Hosts, use the shared Layer 2 network prepared for the infrastructure. See [OneKS network configuration]({{% relref "platform_services/oneks/getting_started/basic_configuration/" %}}).
-
-In this PoC, create each private network on OpenNebula Cluster `0` with the **Bridged** driver and bridge `natbr0`.
-
-{{< image
-  path="/images/poc/ai_poc/multitenancy/kubernetes-private-general.png"
-  alt="Name the private Kubernetes network and select its physical OpenNebula cluster" align="center" width="90%" mb="20px"
->}}
+**Configuration.** Select the supplied driver. For the **Bridged** example, enable **Use private host networking or a user-defined bridge** and **Custom name for bridge**, then enter the supplied **Bridge**. The screenshot uses `natbr0`. The private network must connect all hosts where the Cluster VMs can run.
 
 {{< image
   path="/images/poc/ai_poc/multitenancy/kubernetes-private-bridge.png"
-  alt="Select the Bridged driver and the prepared private bridge" align="center" width="90%" mb="20px"
+  alt="Bridged private network example using the user-defined bridge natbr0" align="center" width="90%" mb="20px"
 >}}
 
-Use these private IPv4 ranges, with mask `255.255.255.0` and **Gateway** empty:
-
-| **Service** | **Private network** | **First IPv4 address** | **Size** |
-| --- | --- | --- | --- |
-| Kubernetes as a Service | `k8s-private` | `192.168.160.1` | `254` |
-| Token Factory | `llm-private` | `192.168.150.2` | `253` |
+**Addresses.** Add an **IPv4** range and enter the supplied **First IPv4 address** and **Size**. The range must have enough addresses for the Cluster router, control plane, and workers. Check that the assigned subnet does not overlap the public network or the Kubernetes Pod and Service networks. The example starts at `192.168.160.1` and has `254` addresses.
 
 {{< image
   path="/images/poc/ai_poc/multitenancy/kubernetes-private-address-range.png"
-  alt="Add the private IPv4 address range with its first address and size" align="center" width="90%" mb="20px"
+  alt="Example private IPv4 range starting at 192.168.160.1 with 254 addresses" align="center" width="90%" mb="20px"
 >}}
+
+**Context.** Enter the supplied **Network mask** and leave **Gateway** and **DNS** blank for this PoC setup. OneKS configures the control plane and workers to use the Virtual Router's private IP as their gateway. The screenshot shows a mask of `255.255.255.0`. [OneKS Network Setup]({{% relref "platform_services/oneks/getting_started/basic_configuration.md#public-and-private-virtual-networks" %}})
 
 {{< image
   path="/images/poc/ai_poc/multitenancy/kubernetes-private-context.png"
-  alt="Set the private subnet mask and leave Gateway unset for OneKS" align="center" width="90%" mb="20px"
+  alt="Private network Context tab with the example mask filled in and Gateway and DNS blank" align="center" width="90%" mb="20px"
 >}}
 
-In Step 4, include both networks in the tenant VDC. Give the tenant administrator the network names and the physical OpenNebula Cluster to use.
-
-{{< image
-  path="/images/poc/ai_poc/multitenancy/kubernetes-vdc-networks.png"
-  alt="Include the public and private Kubernetes networks in the tenant VDC" align="center" width="90%" mb="20px"
->}}
+Click **Finish** and confirm the network has the assigned private IPv4 range. Add both networks to the tenant VDC in [Step 4](#step-4-assign-infrastructure-through-a-vdc). Give the tenant administrator the names of the public and private networks and the OpenNebula Cluster to select in the OneKS wizard.
 
 ### Resource Access and Quotas
 
 In Step 4, select Hosts and datastores with capacity for the Kubernetes control planes, workers and router VMs. For OneLLM, include capacity for both the LiteLLM service Cluster and the inference Cluster.
 
-Also grant the tenant group **USE** on the physical OpenNebula Cluster that the tenant administrator will select in the Kubernetes creation wizard:
-
-1. Open **System -> ACLs** and create a rule.
-2. Set the subject to the tenant **Group**: `k8s-tenant` or `llm-tenant`.
-3. Select resource type **Cluster**.
-4. Set **Scope** to **Identifier** and select the specific Cluster ID.
-5. Select the **USE** right and save the rule.
-
-This rule lets the wizard read the Cluster. The VDC determines the Host, network and datastore allocation.
+Use [Grant Access to Specific Resources](#grant-access-to-specific-resources) to give the tenant group **USE** on the assigned OpenNebula Cluster. This lets the tenant select that Cluster in the OneKS wizard. Assign the Cluster's eligible Hosts, datastores, and networks through the VDC.
 
 In Step 5, size the CPU, memory and VM quotas for all the Kubernetes VMs required by the service. The PCI quota applies to GPUs attached to workers. A worker can use one GPU for several model deployments when GPU sharing is configured.
+
+## Grant Access to Specific Resources
+
+As **ncp-operator**, use the tenant group created for the selected service. Record the IDs of the VM template and the images referenced by its disks. For OneKS and Token Factory, also record the ID of the physical OpenNebula Cluster assigned to the tenant.
+
+| **Service** | **Resource type** | **Rule to create** |
+| --- | --- | --- |
+| GPU as a Service | **Virtual Machine Template**, **Image** | Grant **USE** on the prepared vLLM template and each image it references. |
+| Kubernetes as a Service or Token Factory | **Virtual Machine Template**, **Image** | Grant **USE** on the supplied OneKS appliance template and each image it references. |
+| Kubernetes as a Service or Token Factory | **Cluster** | Grant **USE** on the assigned OpenNebula Cluster that the tenant selects in the OneKS wizard. |
+
+Create a separate rule for each resource ID:
+
+1. In Sunstone's **Admin** view, open **System -> ACLs -> Create ACL** and choose **From Form**.
+2. In **Users**, choose **A group** and select the tenant group that receives access.
+3. In **Resources**, select the resource type from the table. In **Resource identifier**, set **Scope** to **Identifier** and enter the resource's numeric ID.
+4. In **Rights**, select **USE**. In **Zone**, select the zone that contains the resource.
+5. Check the tenant group, resource type and ID, right, and zone in **Summary**. Click **Finish**, then confirm the rule appears in the ACL list.
+
+In the wizard, **A group** identifies who receives access. The **Identifier** scope selects the specific object that the group can use. The screenshots illustrate two different PoC resources. Use the group and IDs assigned to your PoC.
+
+{{< image
+  path="/images/poc/ai_poc/kubernetes_as_a_service/acl-template-identifier.png"
+  alt="Sunstone ACL wizard with Identifier scope selected and an example template ID entered" align="center" width="90%" mb="20px"
+>}}
+
+{{< image
+  path="/images/poc/ai_poc/gpu_as_a_service/acl-template-summary.png"
+  alt="Sunstone ACL summary confirming USE access for the VM tenant group on a specific template" align="center" width="90%" mb="20px"
+>}}
+
+Keep the appliance objects owned by the operator. If the evaluation requires exclusive access, review the objects' group and other permissions and any existing ACLs, because grants are cumulative. [Managing ACLs via Sunstone]({{% relref "product/cloud_system_administration/multitenancy/chmod.md#managing-acls-via-sunstone" %}})
+
+Before handing over, check access in the tenant administrator's service view. For GPU as a Service, confirm the template is available to instantiate and check that its disk images are **READY**. For Kubernetes as a Service or Token Factory, confirm that the assigned Cluster and networks appear in the OneKS creation wizard. The tenant's first VM or Cluster deployment confirms that its permissions, image access, and VDC resources work together.
 
 ## Next Steps
 

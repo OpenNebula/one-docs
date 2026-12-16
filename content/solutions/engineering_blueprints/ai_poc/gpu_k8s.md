@@ -10,270 +10,66 @@ Use [OneKS]({{% relref "platform_services/oneks/" %}}) to provide a Kubernetes C
 | **Role** | **Interface** | **Work** |
 | --- | --- | --- |
 | NCP operator | Sunstone **Admin** view | Prepare the tenant resources and grant access to the OneKS appliance template and image. |
-| Tenant administrator | Sunstone **OneKS view** and `kubectl` | Create the Cluster and GPU worker, install GPU Operator, and provide Kubernetes access. |
+| Tenant administrator | Sunstone **Cloud view** and `kubectl` | Create the Cluster and GPU worker, install GPU Operator, and provide Kubernetes access. |
 | End user | `kubectl` | Submit a GPU workload, read its result, and delete the workload. |
 
 ## Before Starting
 
-Connect to the PoC VPN as described in the [Connection Guide]({{% relref "solutions/engineering_blueprints/ai_poc/connecting/" %}}). The **ncp-operator** must complete [Multitenancy]({{% relref "solutions/engineering_blueprints/ai_poc/access_permissions/" %}}) for the OneKS service. This includes the group and administrator, **OneKS view**, public and private networks, VDC resources and quotas.
+Connect to the PoC VPN as described in the [Connection Guide]({{% relref "solutions/engineering_blueprints/ai_poc/connecting/" %}}). The **ncp-operator** must complete [Multitenancy]({{% relref "solutions/engineering_blueprints/ai_poc/access_permissions/" %}}) for the OneKS service. This includes the group and administrator, **Cloud view**, public and private networks, VDC resources and quotas.
 
 This guide uses `k8s-tenant` and `k8s-tenant-admin` as example names. Use the names and network settings supplied for your tenant.
 
-The PoC must provide an available GPU, a worker flavour configured for GPU passthrough, and the **NVIDIA GPU Operator** application. The tenant administrator and end user need `kubectl` on their local machines. Follow the [Kubernetes installation instructions](https://kubernetes.io/docs/tasks/tools/) for your operating system. Use a client version compatible with the Cluster.
+The PoC team provides an available GPU, the worker profiles, and access to the **NVIDIA GPU Operator** application. The tenant administrator and end user need `kubectl` on their local machines. Follow the [Kubernetes installation instructions](https://kubernetes.io/docs/tasks/tools/) for your operating system. Use a client version compatible with the Cluster.
 
 For LLM inference through LiteLLM, follow [Token Factory]({{% relref "solutions/engineering_blueprints/ai_poc/ai_inference/" %}}). That service uses OneLLM Ready to install its GPU software stack. This page describes the standalone Kubernetes service.
 
 ## NCP Operator
 
-Sign into Sunstone as **ncp-operator**. Complete the shared [Kubernetes network preparation]({{% relref "solutions/engineering_blueprints/ai_poc/access_permissions/#kubernetes-services-oneks-and-onellm" %}}) before granting appliance access.
-
-### Identify the OneKS Appliance
-
-1. Open **Templates -> VM Templates** and find the OneKS appliance template supplied for the PoC.
-2. Record its template ID.
-3. Open **Storage -> Images**, find the OneKS appliance image and record its image ID.
-4. Confirm that the image is **READY** and stored in an image datastore available to the tenant through its VDC.
-
-The appliance template and image can remain owned by the NCP operator. Use ACLs to give the tenant access.
+Complete the shared [Kubernetes network preparation]({{% relref "solutions/engineering_blueprints/ai_poc/access_permissions.md#kubernetes-services-oneks-and-onellm" %}}). Locate the supplied OneKS VM template and image, and check that the image is **READY** in a datastore available to the tenant through the VDC.
 
 ### Grant the Tenant Appliance Access
 
-In **System -> ACLs**, create a rule with these settings:
+Grant the Kubernetes tenant group **USE** on the supplied OneKS appliance template and its images. Confirm that the group also has **USE** on the physical OpenNebula Cluster assigned to the evaluation. [Grant Access to Specific Resources]({{% relref "solutions/engineering_blueprints/ai_poc/access_permissions.md#grant-access-to-specific-resources" %}})
 
-| **Field** | **Value** |
-| --- | --- |
-| Users | **A group**: `k8s-tenant` |
-| Resources | **Virtual Machine Template** |
-| Resource identifier | **Identifier**: the OneKS appliance template ID |
-| Rights | **Use** |
-| Zone | The zone that contains the appliance |
-
-Use the template ID from your installation, for example `88`.
-
-{{< image
-  path="/images/poc/ai_poc/kubernetes_as_a_service/acl-template-group.png"
-  alt="Select A group and the k8s-tenant group as the ACL subject" align="center" width="90%" mb="20px"
->}}
-
-{{< image
-  path="/images/poc/ai_poc/kubernetes_as_a_service/acl-template-resource.png"
-  alt="Select Virtual Machine Template as the ACL resource type" align="center" width="90%" mb="20px"
->}}
-
-{{< image
-  path="/images/poc/ai_poc/kubernetes_as_a_service/acl-template-identifier.png"
-  alt="Select Identifier scope and enter the OneKS appliance template ID 88" align="center" width="90%" mb="20px"
->}}
-
-Review the summary and click **Finish**.
-
-{{< image
-  path="/images/poc/ai_poc/kubernetes_as_a_service/acl-template-summary.png"
-  alt="Grant the Kubernetes tenant USE access to the OneKS appliance template" align="center" width="90%" mb="20px"
->}}
-
-Create a second rule for the OneKS appliance image. Keep **A group** set to `k8s-tenant`, select **Image**, set **Resource identifier** to **Identifier**, enter the image ID, and grant **Use** in the same zone.
-
-For an operator-owned image, use its specific ID. Selecting the tenant under resource scope **Group** grants access to tenant-owned images and does not share this appliance image.
-
-The image example selects **Identifier** and enters image ID `27`. Use the image ID recorded from **Storage -> Images**.
-
-{{< image
-  path="/images/poc/ai_poc/kubernetes_as_a_service/acl-image-identifier.png"
-  alt="Select Identifier scope and enter the operator-owned OneKS appliance image ID" align="center" width="90%" mb="20px"
->}}
-
-Confirm that the summary grants the tenant group **Use** on that image in the selected zone, then click **Finish**.
-
-{{< image
-  path="/images/poc/ai_poc/kubernetes_as_a_service/acl-image-summary.png"
-  alt="Grant the Kubernetes tenant group USE on image ID 27 in zone 0" align="center" width="90%" mb="20px"
->}}
-
-Give the tenant administrator the account credentials, public and private network names, and available GPU worker flavour. Tenant creation and infrastructure allocation are covered in [Multitenancy]({{% relref "solutions/engineering_blueprints/ai_poc/access_permissions/" %}}).
+Give the tenant administrator their account details, the assigned network names, the OpenNebula Cluster, and the GPU worker flavour and capacity.
 
 ## Tenant Administrator
 
-Sign into Sunstone as **k8s-tenant-admin**. The account opens with **OneKS view**.
-
-{{< image
-  path="/images/poc/ai_poc/kubernetes_as_a_service/tenant-view.png"
-  alt="Tenant administrator in the OneKS service view" align="center" width="90%" mb="20px"
->}}
+Sign in with the tenant administrator account in the **Cloud view** prepared for the PoC. Use **Kubernetes -> K8s Clusters**.
 
 ### Step 1: Create the Kubernetes Cluster
 
-Open **Kubernetes -> K8S Clusters** and click **Create Kubernetes Cluster**.
-
-1. In **General**, enter a name, for example `gpu-cluster`.
-2. Select the public network supplied by the NCP operator, for example `k8s-public`.
-3. Select the private network, for example `k8s-private`.
-4. Select the Kubernetes version. For this example, use `v1.35.0`.
-5. Select **Single-Node Control Plane** for this PoC.
-6. Review **User inputs** with the example values below.
-7. Click **Finish**.
-
-| **User input** | **Example value** |
-| --- | --- |
-| Count | `1` |
-| CPU | `2` |
-| Virtual CPU | `2` |
-| Memory | `8192` MiB |
-| Disk Size | `16384` MiB |
-
-{{< image
-  path="/images/poc/ai_poc/kubernetes_as_a_service/cluster-general.png"
-  alt="Name the Kubernetes cluster in the OneKS creation wizard" align="center" width="90%" mb="20px"
->}}
-
-{{< image
-  path="/images/poc/ai_poc/kubernetes_as_a_service/cluster-public-network.png"
-  alt="Select the public network assigned to the Kubernetes tenant" align="center" width="90%" mb="20px"
->}}
-
-{{< image
-  path="/images/poc/ai_poc/kubernetes_as_a_service/cluster-private-network.png"
-  alt="Select the private network for communication between cluster nodes" align="center" width="90%" mb="20px"
->}}
-
-{{< image
-  path="/images/poc/ai_poc/kubernetes_as_a_service/cluster-flavour.png"
-  alt="Select the Single-Node Control Plane flavour" align="center" width="90%" mb="20px"
->}}
-
-{{< image
-  path="/images/poc/ai_poc/kubernetes_as_a_service/cluster-resources.png"
-  alt="Review the control-plane VM count and resource inputs" align="center" width="90%" mb="20px"
->}}
-
-Follow provisioning in **Logs**. Wait until the Cluster is **Running** before adding a worker. At this stage, OneKS has created the Cluster router and control plane.
-
-{{< image
-  path="/images/poc/ai_poc/kubernetes_as_a_service/cluster-running.png"
-  alt="Kubernetes cluster Running after control-plane provisioning" align="center" width="90%" mb="20px"
->}}
+Use the assigned public and private networks and the Kubernetes version and control-plane resources supplied for your PoC. Wait for the Cluster to reach `RUNNING`. [Create a New K8s Cluster]({{% relref "platform_services/oneks/getting_started/quick_start.md#create-a-new-k8s-cluster" %}})
 
 ### Step 2: Add a GPU Worker
 
-Select the Cluster and open **Node Groups**. Click **Create Node Group**.
+Create a GPU node group using the supplied flavour from the **OneLLM Workers** family. The PoC team configures this flavour with PCI passthrough for the assigned GPU. If you also need a CPU-only node group, use the supplied **General Purpose** flavour. [Add Worker Capacity]({{% relref "platform_services/oneks/getting_started/quick_start.md#add-worker-capacity" %}})
 
-{{< image
-  path="/images/poc/ai_poc/kubernetes_as_a_service/node-groups.png"
-  alt="Create a node group in the Kubernetes cluster" align="center" width="90%" mb="20px"
->}}
-
-1. Enter a name, for example `gpu-pool`.
-2. Select **OneLLM Workers** as the GPU-enabled family.
-3. Select **Large OneLLM Worker Nodes** as the flavour.
-4. Set **Count** to `1` and review the remaining example inputs below.
-5. Click **Finish** and follow progress in **Logs**.
-
-| **User input** | **Example value** |
-| --- | --- |
-| Count | `1` |
-| CPU | `16` |
-| Virtual CPU | `16` |
-| Memory | `32768` MiB |
-| Disk Size | `131072` MiB |
-
-{{< image
-  path="/images/poc/ai_poc/kubernetes_as_a_service/worker-family.png"
-  alt="Select the GPU-enabled worker family supplied for the PoC" align="center" width="90%" mb="20px"
->}}
-
-{{< image
-  path="/images/poc/ai_poc/kubernetes_as_a_service/worker-flavour.png"
-  alt="Select the Large OneLLM Worker Nodes flavour" align="center" width="90%" mb="20px"
->}}
-
-{{< image
-  path="/images/poc/ai_poc/kubernetes_as_a_service/worker-resources.png"
-  alt="Create one GPU worker with the assigned CPU, memory and disk resources" align="center" width="90%" mb="20px"
->}}
-
-When the node group's VM is **Running**, open it and select **PCI**. The Cluster can still show **Scaling** while OneKS completes worker provisioning. Confirm that the assigned GPU appears in the device list. An NVIDIA L40S has vendor `10de`, device `26b9` and class `0302`.
-
-{{< image
-  path="/images/poc/ai_poc/kubernetes_as_a_service/worker-pci.png"
-  alt="GPU device attached to the Kubernetes worker VM" align="center" width="90%" mb="20px"
->}}
-
-Wait until the Cluster and node group return to **Running** before continuing.
+Wait for the node group and Cluster to return to `RUNNING`. Verify that Kubernetes can use the assigned GPU in Step 4. If the check fails, ask the NCP operator to confirm the GPU assignment under **PCI** in the worker VM details.
 
 ### Step 3: Install NVIDIA GPU Operator
 
-Open **Applications** in the Cluster details and click **Install Application**.
+Install the catalog application in the Kubernetes Cluster and wait for it to become **Ready**. The checks below use `gpu-operator` as the target namespace. [NVIDIA GPU Operator catalog entry]({{% relref "platform_services/oneks/catalog/nvidia_gpu_operator.md" %}})
 
-{{< image
-  path="/images/poc/ai_poc/kubernetes_as_a_service/applications.png"
-  alt="Open the cluster Applications tab to install GPU Operator" align="center" width="90%" mb="20px"
->}}
+### Step 4: Verify the Cluster and GPU
 
-Select **NVIDIA GPU Operator** and click **Next**.
-
-{{< image
-  path="/images/poc/ai_poc/kubernetes_as_a_service/gpu-operator-select.png"
-  alt="Select NVIDIA GPU Operator from the OneKS application catalog" align="center" width="90%" mb="20px"
->}}
-
-Set **Release name** and **Target namespace** to `gpu-operator`. Enable **Create namespace if it does not exist**, then click **Finish**.
-
-{{< image
-  path="/images/poc/ai_poc/kubernetes_as_a_service/gpu-operator-config.png"
-  alt="Configure the GPU Operator release name and target namespace" align="center" width="90%" mb="20px"
->}}
-
-Wait until the application is **Ready** and the Cluster is **Running**.
-
-{{< image
-  path="/images/poc/ai_poc/kubernetes_as_a_service/gpu-operator-ready.png"
-  alt="NVIDIA GPU Operator application Ready in the Kubernetes cluster" align="center" width="90%" mb="20px"
->}}
-
-### Step 4: Retrieve the Administrative Kubeconfig
-
-Return to the Cluster details and open **Kubeconfig**. Copy the configuration and save it on your laptop as `oneks-admin.conf`.
-
-{{< image
-  path="/images/poc/ai_poc/kubernetes_as_a_service/admin-kubeconfig.png"
-  alt="OneKS Kubeconfig tab and copy action for the tenant administrator" align="center" width="90%" mb="20px"
->}}
-
-In the directory that contains the file, run:
+Retrieve the administrative kubeconfig, save it as `oneks-admin.conf`, and use it to inspect node readiness and GPU capacity. [Retrieve the Kubeconfig]({{% relref "platform_services/oneks/getting_started/quick_start.md#retrieve-the-kubeconfig" %}})
 
 ```shell
-chmod 600 oneks-admin.conf
 export KUBECONFIG="$PWD/oneks-admin.conf"
 kubectl get nodes
-```
-
-Wait until the control plane and worker both show **Ready**. OneKS can report the VM as Running while Kubernetes is still initializing the node.
-
-Check the GPU software and resources with the administrative kubeconfig:
-
-```shell
 kubectl -n gpu-operator get pods
 kubectl get nodes \
   -o 'custom-columns=NAME:.metadata.name,GPU:.status.allocatable.nvidia\.com/gpu'
 ```
 
-Wait for the running GPU Operator workloads to become Ready. Validation Pods can finish with **Completed** status. The GPU worker must report a positive value for `nvidia.com/gpu` before the user submits the test.
-
-Keep this administrative kubeconfig for Cluster management. Step 5 describes end-user access.
+Record the **Ready** control plane and GPU worker, the GPU Operator workload status, and a positive allocatable `nvidia.com/gpu` value on the worker. Validation Pods can finish with **Completed** status.
 
 ### Step 5: Provide End-User Access
 
-Use [Multi-tenant Access to OneKS Managed Kubernetes Clusters]({{% relref "platform_services/oneks/management/multi_tenant/" %}}) to prepare the user's Kubernetes identity, namespace, permissions and kubeconfig.
+Prepare the user's Kubernetes identity, namespace, and kubeconfig. Use `oneks-admin.conf` for administrative steps and save the user's separate kubeconfig as `oneks-user.conf`. [Multi-tenant Access to OneKS Managed Kubernetes Clusters]({{% relref "platform_services/oneks/management/multi_tenant.md" %}})
 
-In that procedure, use `oneks-admin.conf` wherever it shows `admin.conf`. Use your assigned namespace, for example `gpu-workloads`, instead of `tenant-acme`. Create independent user credentials and save the user's kubeconfig as `oneks-user.conf` for this guide.
-
-For the VectorAdd procedure, the user needs permission to create, get, list, watch, patch, update and delete Jobs; get, list and watch Pods and Events; and read Pod logs in the assigned namespace. These permissions belong in Kubernetes RBAC. A Sunstone view does not grant Kubernetes API access.
-
-Give the end user:
-
-* Their kubeconfig, with access to the Kubernetes API through the VPN.
-* Their assigned namespace.
-* Confirmation that GPU capacity is available for a workload requesting `nvidia.com/gpu: 1`.
+For the VectorAdd test, the user's Kubernetes role needs permission to create, get, list, watch, patch, update and delete Jobs, to get, list and watch Pods and Events, and to read Pod logs in the assigned namespace. Give the user the tenant kubeconfig and namespace, and verify that the Kubernetes API is reachable over the PoC VPN and one GPU resource is available.
 
 ## End User
 

@@ -20,7 +20,7 @@ You connect with an OpenVPN profile file plus a personal username and password; 
 * A configuration profile file ending in `.ovpn` (contains your personal certificate)  
 * Your **username**  
 * Your **password**, sent through a separate channel from the file
-* The IP address of the server hosting the OpenNebula Front-end control plane
+* The Sunstone URL and the PoC networks reachable through the VPN
 * The OpenNebula **ncp-operator** username and password for Sunstone
 
 After connecting to the VPN, use **ncp-operator** to sign into Sunstone. Follow [Creating and Configuring Tenants]({{% relref "solutions/engineering_blueprints/ai_poc/access_permissions/" %}}) to create the tenant groups and their administrator accounts.
@@ -28,13 +28,12 @@ After connecting to the VPN, use **ncp-operator** to sign into Sunstone. Follow 
 ### What You Need
 
 * An OpenVPN-compatible client (instructions per OS below)  
-* A network that allows outbound **UDP port 2000**. Some corporate or guest networks block it; see Troubleshooting.
+* A network that permits the VPN connection specified in your profile. Ask your PoC contact for the VPN protocol and port if your IT team needs them.
 * Access to a Unix-like terminal (WSL on Windows) that can run commands like `curl`, `jq` or `ping`.
 
 ### What the VPN Gives You
 
-* Access to the PoC environment network **10.16.6.0/24** only: the servers, VMs and Kubernetes endpoints we share with you.  
-* Your internet traffic keeps going through your own connection (split tunnel). Only traffic to 10.16.6.0/24 goes through the VPN.
+The VPN provides access to the networks supplied for your PoC. With split tunneling, only traffic to those networks uses the VPN. Other internet traffic uses your regular connection.
 
 ## Windows
 
@@ -102,20 +101,15 @@ Enter your username and password when prompted. Keep the terminal open while you
 
 ## Verify the Connection
 
-A working connection shows a route to `10.16.6.0/24` through the VPN, your normal internet still works, and the PoC endpoint we gave you answers.
+Open the Sunstone URL provided by your PoC contact and confirm that the login screen appears. Check that you can still access the internet through your normal connection.
 
-1. **Route to the PoC network goes through the VPN**
+If Sunstone does not open, use the routing table to check that the networks supplied for your PoC are reachable through the VPN interface.
 
-   | **OS** | **Command** | **Expected** |
-   | :---- | :---- | :---- |
-   | Windows (PowerShell) | `route print -4 \| findstr 10.16.6` | a `10.16.6.0` line |
-   | macOS | `netstat -rn -f inet \| grep 10.16.6` | `10.16.6` via a `utun` interface |
-   | Linux | `ip route \| grep 10.16.6` | `10.16.6.0/24 ... dev tun0` |
-
-2. **Internet still works**: Open any website, or run ping 1.1.1.1.  
-3. **PoC endpoint answers:** Ping the IP we shared with you, or open the service in your browser (for example the OpenNebula web UI or the Kubernetes API with kubectl).
-
-The information provided by your OpenNebula PoC contact includes the IP address of the OpenNebula Front-end control plane. After completing the above verification steps, direct your web browser to `http://<FRONT_END_IP>:2616`, you should see the Sunstone web interface login screen:
+| **OS** | **Command** |
+| --- | --- |
+| Windows (PowerShell) | `route print -4` |
+| macOS | `netstat -rn -f inet` |
+| Linux | `ip route` |
 
 {{< image
   pathDark="/images/quickstart/dark/sunstone_login_page.png"
@@ -133,8 +127,8 @@ Most issues come from the local network or from another VPN running at the same 
 | :---- | :---- | :---- |
 | Connected, but no internet on Linux | NetworkManager sends all traffic through the VPN | Tick *Use this connection only for resources on its network* (IPv4 and IPv6), or run nmcli connection modify \<name\> ipv4.never-default yes ipv6.never-default yes, then reconnect |
 | "Authentication failed" | Wrong username or password, or another person's profile | Check upper/lower case. Each profile only works with its own username |
-| Connection times out, never connects | Your network blocks outbound UDP port 2000 | Try another network (for example a phone hotspot) or ask your IT team to allow it |
-| Connected, but PoC IPs don't answer | Another VPN (often a corporate one) takes all traffic, or your local network also uses 10.16.6.x | Disconnect the other VPN and try again. If your network uses 10.16.6.x, contact us |
+| Connection times out, never connects | Your network blocks the VPN connection | Ask your IT team to allow the protocol and port supplied by your PoC contact, or try another network |
+| Connected, but PoC IPs don't answer | Another VPN provides a competing route, or your local network overlaps a PoC network | Compare your routes with the networks supplied for your PoC. Contact your PoC contact if they overlap |
 | Other OpenVPN profile disconnects | OpenVPN Connect runs one profile at a time | Expected. Switch profiles as needed |
 
 If none of this helps, contact your OpenNebula PoC contact, sending us your OS, the client you use with a screenshot or the last lines of the client log.
