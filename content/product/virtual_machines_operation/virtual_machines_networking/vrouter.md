@@ -14,7 +14,7 @@ Virtual Routers provide routing across Virtual Networks. The administrators can 
 
 OpenNebula provides an appliance which implements various Virtual Network Functions (VNFs), including the Virtual Router. The Virtual Router image is prepared to run in an HA mode and process the context information from OpenNebula. In this way, its base capabilities can be easily extended. Continue to the [VNF appliance documentation](https://github.com/OpenNebula/one-apps/wiki/vr_intro) for more details about the advanced usage and other implemented functions.
 
-- Download the appliance from the OpenNebula Marketplace. For example, to put the Virtual Router image in the default datastore and create a Virtual Router template named `Service Virtual Router`, use:
+- Download the appliance from the OpenNebula Marketplace. For example, to put the Virtual Router image in the default datastore and create a Virtual Router template named `vr`, use:
 
   ```shell
   onemarketapp export 'Service Virtual Router' vr --datastore default --vmname vr
@@ -49,7 +49,7 @@ For each Virtual Network, define the relevant options:
 
 * **Floating IP**: Only used in High Availability. This option is controlled with `FLOATING_IP` and `FLOATING_ONLY` parameters.
 * **Force IPv4**: You can force the IP assigned to the network interface. When the VR is not configured in High Availability, this will be the IP requested for the Virtual Machine appliance.
-* **Management Interface**: If checked, this network interface will be a Virtual Router management interface. Traffic will not be forwarded to it.
+* **Management Interface**. Select this option to exclude the interface from VRRP. If you enable IPv6 forwarding, use network filtering to isolate management traffic.
 
 Once ready, click the **Create** button to finish. OpenNebula automatically creates the Virtual Router and the corresponding Virtual Machines.
 
@@ -112,7 +112,7 @@ After a NIC is attached or detached, the Virtual Machine appliances are automati
 
 ### Managing Virtual Router VMs
 
-The Virtual Machines that are associated to a Virtual Router have all actions allowed except nic-attach/detach. They can be terminated and new Virtual Machines can be added to an existing Virtual Router.
+Manage network interfaces through the Virtual Router. You cannot attach, detach, or update NICs directly on its VMs. You also cannot attach or detach disks on these VMs.
 
 All the Virtual Machines associated with a Virtual Router are terminated automatically when the Virtual Router is deleted. Each VM can however be terminated individually at any time.
 
@@ -133,23 +133,43 @@ onevrouter instantiate -h
 In this scenario, the following Virtual Router options become relevant:
 
 * **Keepalived ID**: Optional. Sets keepalived configuration parameter `virtual_router_id`. If not set, OpenNebula will pick one for you.
-* **Keepalived password**: Optional. Sets keepalived configuration parameter `authentication/auth_pass`.
+* **Keepalived password**. Optional. Sets `authentication/auth_pass` for IPv4 VRRP instances only.
 
 And for each Virtual Network Interface:
 
 * **Floating IP**. Select this to enable the floating IP. This adds the attribute `FLOATING_IP = yes` in the NIC.
 * **Force IPv4**. Optional. With the floating IP option selected, this field requests a fixed IP for that floating IP, not the individual VM IPs.
 
-The floating IP assignment is managed in a similar way to normal VM IPs. If you open the information of the Virtual Network, it will contain a lease assigned to the Virtual Router (not a VM). Besides the floating IP, you can choose to assign each VM their own individual IP in the network or not (set `FLOATING_ONLY = yes` in the NIC). In this case VRRP will run on one of the other VM NICs.
+When you set `FLOATING_IP="YES"` on a NIC, OpenNebula assigns the floating address to the Virtual Router. The Virtual Network lists the router as the owner of the lease. The `FLOATING_ONLY` setting determines whether each VM also gets an individual address on that NIC.
 
-Other Virtual Machines in the network will use the floating IP to contact the Virtual Router VMs. At any given time, only one VM is using that floating IP address. If the active VM crashes, the other VMs will coordinate to assign the floating IP to a new Virtual Router VM.
+* With `FLOATING_ONLY="NO"`, each VM gets its own address in addition to the floating address.
+* With `FLOATING_ONLY="YES"`, the NIC uses only the floating address. Provide another interface with an individual address for VRRP. Keepalived excludes management interfaces from VRRP.
+
+Only the active VM uses the floating address. If it fails, the Virtual Router Redundancy Protocol (VRRP) elects a new active VM, which takes over the address.
+
+The VM context exposes the floating address as `ETHx_VROUTER_IP` for IPv4 or `ETHx_VROUTER_IP6` for IPv6.
+
+For floating IPv6 addresses, use a Service Virtual Router appliance that supports IPv6 VRRP. For a [static IPv6 address range]({{% relref "vnet_template#vn-template-ar6-nslaac" %}}) (`IP6_STATIC`), the floating address uses the prefix length of its own range.
 
 ## Customization
 
-You can provide two optional parameters in the context to configure the keepalived service started in the Virtual Router VM:
+You can set two optional Keepalived parameters in the Virtual Router template.
 
-* `VROUTER_KEEPALIVED_PASSWORD`: Password used for the service to protect the service from packages of rogue machines. By default the service is configured without a password.
-* `VROUTER_KEEPALIVED_ID`: Number identifier of the service (1-255). This is useful when you have several Virtual Routers or other keepalived services in the same network. By default it is generated from the Virtual Router ID (`$vrouter_id & 255`) but you can specify it manually if needed.
-* `FLOATING_IP` and `FLOATING_ONLY` controls the IP assignment  on the NIC interface. When the `FLOATING_IP` is set to `yes` an IP (`VROUTER_IP`) is assigned and shared across all VMs of the VR. When `FLOATING_ONLY` is set to `yes` no additional IP is allocated for that NIC.
+* `KEEPALIVED_PASSWORD` sets the password for IPv4 VRRP instances. OpenNebula passes it to the appliance as `VROUTER_KEEPALIVED_PASSWORD`. By default, no password is set.
+* `KEEPALIVED_ID` sets the VRRP identifier (1–255). OpenNebula passes it to the appliance as `VROUTER_KEEPALIVED_ID`. The default is `(Virtual Router ID % 255) + 1`. Choose distinct identifiers for Virtual Routers on the same network.
 
 These parameters can also be provided in the Virtual Router creation wizard of Sunstone.
+
+### Configure IPv6 Forwarding
+
+IPv6 forwarding is disabled by default. To enable it, set `ONEAPP_VNF_ROUTER6_ENABLED = "YES"` in the `CONTEXT` section of the Service Virtual Router VM template. A standalone VM starts forwarding after contextualization. In HA mode, only the active VM forwards IPv6 traffic.
+
+The appliance enables IPv6 forwarding globally. Marking an interface as a management interface does not by itself isolate it from forwarded IPv6 traffic.
+
+### Configure Static Routes
+
+Set [`ROUTES`]({{% relref "vnet_template#vnet-template-context" %}}) on the Virtual Router NIC. Separate multiple routes with commas. Each destination and its gateway must use the same address family.
+
+For example, `ROUTES = "2001:db8:20::/64 via fe80::1"` sends traffic for `2001:db8:20::/64` through the gateway `fe80::1` on that NIC.
+
+On a NIC with `FLOATING_IP="YES"` and `FLOATING_ONLY="YES"`, Keepalived installs the routes on the active VM. When another VM takes over the floating address, it also takes over the routes.

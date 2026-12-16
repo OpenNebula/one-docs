@@ -80,3 +80,19 @@ The following issues have been solved in 7.4.3:
 * Fix Sunstone automatically changing the selected memory unit when users edit or clear the memory value in VM or VM Template forms [#8362](https://github.com/OpenNebula/one/issues/8362).
 * Fix an issue where a malformed disk UUID could cause the oVirt API to detach the wrong disk from a VM [#8382](https://github.com/OpenNebula/one/issues/8382).
 * Fix the oVirt API retrying permanent NIC attachment failures and hiding the underlying error [#8380](https://github.com/OpenNebula/one/issues/8380).
+* Fix Virtual Router VMs using static floating IPv6 addresses as their own addresses and failing to release individual network leases [#2330](https://github.com/OpenNebula/one/issues/2330).
+
+#### Virtual Routers with Floating IPv6 Addresses
+
+This procedure applies only to Virtual Routers using floating IPv6 addresses. OpenNebula 7.4.3 leaves existing VM network configurations unchanged, so working deployments can defer this procedure until you need to add or replace VM instances.
+
+Rebooting existing VMs does not apply the fix. When adding or replacing instances, follow the steps below to avoid mixing existing and newly instantiated VMs on the same Virtual Router.
+
+To apply the fix, schedule a maintenance window. Network connectivity through the router will be interrupted while all its VMs are offline.
+
+1. Update the Service Virtual Router appliance and its VM template to a version that supports IPv6 VRRP.
+2. Terminate the existing Virtual Router VMs. Keep the Virtual Router itself.
+3. [Instantiate new VMs]({{% relref "vrouter.md#managing-virtual-routers" %}}) on the existing Virtual Router using the updated template.
+4. Verify the floating IPv6 addresses, prefix lengths, and routing table on the active VM.
+
+If the floating and individual IPv6 addresses use different prefix lengths and the active VM uses the wrong prefix for the floating address, you may need to recreate the Virtual Router itself.

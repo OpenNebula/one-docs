@@ -157,3 +157,7 @@ Take into account the following:
 Starting with OpenNebula 7.4.3, the packages for SUSE Linux Enterprise Server 15 run on Ruby 3.4 (`ruby3.4` package from the Basesystem module, available since SP7) instead of the distribution default Ruby 2.5. The new Ruby is installed automatically as a package dependency and all OpenNebula services, commands, and drivers use it, so no action is required.
 
 The system default `/usr/bin/ruby` remains Ruby 2.5. Custom Ruby scripts, hooks, or drivers that load the OpenNebula Ruby libraries must be run with `/usr/bin/ruby.ruby3.4`.
+
+## Virtual Routers With Floating IPv6 Addresses
+
+OpenNebula 7.4.3 does not automatically migrate existing Virtual Router VMs. To apply the floating IPv6 address fix, follow the [Virtual Router upgrade instructions]({{% relref "software/release_information/release_notes/resolved_issues_743.md#virtual-routers-with-floating-ipv6-addresses" %}}).
