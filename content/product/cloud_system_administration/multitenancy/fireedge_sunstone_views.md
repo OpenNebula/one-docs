@@ -323,6 +323,39 @@ dialogs:
     backup: true
 ```
 
+<a id="sunstone-view-vm-snapshot-actions"></a>
+
+### VM Snapshot Actions
+
+The VM Snapshot tab provides separate controls for system snapshots and individual disk snapshots. To configure these controls for a view, edit `/etc/one/fireedge/sunstone/views/<view>/vm-tab.yaml` and set the relevant entries under `info-tabs.snapshot.actions` to `true` or `false`:
+
+```yaml
+info-tabs:
+  snapshot:
+    enabled: true
+    actions:
+      snapshot-create: true
+      snapshot-revert: true
+      snapshot-delete: true
+      disk-snapshot-create: true
+      disk-snapshot-revert: true
+      disk-snapshot-delete: true
+      disk-snapshot-rename: true
+      disk-saveas: true
+```
+
+The `snapshot-create`, `snapshot-revert`, and `snapshot-delete` entries control VM snapshot actions. The following entries control disk snapshot actions in the Snapshot tab:
+
+| Entry | Action |
+| --- | --- |
+| `disk-snapshot-create` | Create a snapshot of a selected disk. |
+| `disk-snapshot-revert` | Restore a disk to a snapshot. |
+| `disk-snapshot-delete` | Delete a disk snapshot. |
+| `disk-snapshot-rename` | Rename a disk snapshot. |
+| `disk-saveas` | Save a disk snapshot as an Image. |
+
+These settings control the actions available in the view. Their availability also depends on the VM state, user permissions, and the virtualization and storage drivers. See [Virtual Machine Disk Snapshots]({{% relref "product/virtual_machines_operation/virtual_machines/vm_resources.md#vm-guide-2-disk-snapshots" %}}) for the applicable conditions.
+
 ### Create new view
 
 To create a new view:

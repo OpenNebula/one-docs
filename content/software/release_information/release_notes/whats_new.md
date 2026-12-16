@@ -48,6 +48,7 @@ OpenNebula 7.6 also introduces new Sunstone workflows, expanded NVIDIA GPU VM pr
 - Add [**Copy link**]({{% relref "fireedge_sunstone#sharing-resource-links" %}}) to Sunstone resource drawers. Users can share a direct link that preserves the target resource and zone through sign-in [#8144](https://github.com/OpenNebula/one/issues/8144).
 - Add [VM profiles]({{% relref "product/virtual_machines_operation/guest_operating_systems/os_profile.md#operating-system-profiles" %}}) for NVIDIA GB200 and H100 GPUs, with configurations for one, two, or four GPUs [#7556](https://github.com/OpenNebula/one/issues/7556).
 - Load Sunstone navigation from separate YAML files in `/etc/one/fireedge/sunstone/tabs/` instead of a single `tab-manifest.yaml` [#7597](https://github.com/OpenNebula/one/issues/7597).
+- Manage [VM and disk snapshots]({{% relref "product/virtual_machines_operation/virtual_machines/vm_resources.md#vm-guide-2-disk-snapshots" %}}) from separate panels in the VM Snapshot tab. Users can choose a VM or single-disk snapshot, inspect snapshot details and disk snapshot relationships, and manage disk snapshots from the same tab. For KVM disk snapshots, the creation dialog also provides filesystem quiescing options [#7272](https://github.com/OpenNebula/one/issues/7272).
 
 ## API and CLI
 
