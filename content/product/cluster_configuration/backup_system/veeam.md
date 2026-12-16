@@ -342,6 +342,12 @@ For backups to work, the HOSTNAME attribute inside each OpenNebula Host must be 
 
 {{< /alert >}}
 
+## Restore Staging Space
+
+{{< alert title="Note" type="info" >}}
+Veeam restores require temporary space on the OpenNebula Front-end. When the destination Image Datastore is not available locally, including LVM datastores using `BRIDGE_LIST`, set `ONEBEX_TMP_DIR` in `/var/lib/one/remotes/etc/datastore/datastore.conf` on every Front-end to choose the staging directory (default: `/var/tmp`). The directory must exist, be writable by `oneadmin`, and have enough space for concurrent restored images and their conversion. When the destination is available locally, temporary files are created beside the destination image. See [Temporary Restore Files]({{% relref "product/integration_references/infrastructure_drivers_development/interactive_backup.md#temporary-restore-files" %}}) for details.
+{{< /alert >}}
+
 ## Restore Cleanup
 
 Successful restores and restores cancelled from Veeam complete the cleanup lifecycle automatically.

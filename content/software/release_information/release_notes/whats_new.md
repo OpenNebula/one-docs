@@ -36,6 +36,8 @@ This page will contain the list of new features in OpenNebula 7.6.0.
 
 ## Integrations
 
+- Add a [configurable temporary directory for interactive restores]({{% relref "product/integration_references/infrastructure_drivers_development/interactive_backup.md#temporary-restore-files" %}}) through `ONEBEX_TMP_DIR` in `datastore.conf` [#8345](https://github.com/OpenNebula/one/issues/8345).
+
 - Added [BlueCat IPAM integration]({{% relref "solutions/integration_blueprints/bluecat_ipam" %}}) using BlueCat Address Manager REST API v2. The integration enables OpenNebula to allocate, reserve, and release IP addresses through BlueCat, supporting both dynamic and explicit IP allocation [#7668](https://github.com/OpenNebula/one/issues/7668).
 
 ## OneSwap
