@@ -297,7 +297,6 @@ In the `RUNNING` state, changes to `CONTEXT` and `BACKUP_CONFIG` take effect imm
 
 <a id="vm-guide2-snapshotting"></a>
 
-
 ## Virtual Machine System Snapshots
 
 {{< alert title="Warning" type="warning" >}}
@@ -354,7 +353,6 @@ VM 4: snapshot reverted
 {{< alert title="Warning" type="warning" >}}
 For KVM snapshots, all VM disks must use the [`qcow2` driver]({{% relref "product/operation_references/configuration_references/img_template.md#img-template" %}}).{{< /alert >}}
 
-
 <a id="vm-guide-2-disk-snapshots"></a>
 
 ## Virtual Machine Disk Snapshots
@@ -384,17 +382,6 @@ Power off the VM before restoring a disk snapshot. Restoring discards changes ma
 {{% tab header="**Interfaces**:" disabled=true /%}}
 
 {{% tab header="Sunstone" %}}
-
-**Creating a disk snapshot**
-
-1. Go to **Instances → VMs**, select the VM, and open the **Snapshot** tab.
-2. Select **Create snapshot**, then choose **Single disk**.
-3. Select the **Disk** and, optionally, enter a **Name**.
-4. Select **Create snapshot**.
-
-You can also select a disk in the **Single disk** section and select **Create for this disk**. The dialog opens with that disk selected.
-
-**Viewing and managing disk snapshots**
 
 Expand **Single disk** and select a disk from **Disk** to list its snapshots. Each disk has its own snapshot history.
 
@@ -436,6 +423,24 @@ To manage disk snapshots, use these commands:
 
 A disk snapshot captures a single disk without saving VM memory. You can create one in `RUNNING` when the storage driver supports live snapshots, or in `POWEROFF` or `SUSPENDED`. Reverting a disk snapshot requires `POWEROFF`.
 
+{{< tabpane text=true right=false >}}
+{{% tab header="**Interfaces**:" disabled=true /%}}
+
+{{% tab header="Sunstone" %}}
+
+1. Go to **Instances → VMs**, select the VM, and open the **Snapshot** tab.
+2. Select **Create snapshot**, then choose **Single disk**.
+3. Select the **Disk** and, optionally, enter a **Name**.
+4. Select **Create snapshot**.
+
+You can also select a disk in the **Single disk** section and select **Create for this disk**. The dialog opens with that disk selected.
+
+To choose a filesystem freeze mode, use the CLI instructions.
+
+{{% /tab %}}
+
+{{% tab header="CLI" %}}
+
 OpenNebula provides four `FS_FREEZE` modes to control how the guest filesystem is handled before taking a disk snapshot. For running KVM VMs, choose the mode with `--fs-freeze`.
 
 Choose the mode that best fits your workload and guest OS capabilities:
@@ -457,6 +462,9 @@ onevm disk-snapshot-create 4 0 "before-upgrade" --fs-freeze AGENT_TRY
 For `AGENT` and `AGENT_TRY`, [enable the QEMU Guest Agent channel]({{% relref "product/operation_references/hypervisor_configuration/kvm_driver.md#enabling-qemu-guest-agent" %}}) with `FEATURES = [ GUEST_AGENT = "YES" ]`, and install and start the agent inside the guest. `AGENT_TRY` checks that the agent advertises both freeze and thaw commands before choosing the method.{{< /alert >}}
 
 For powered-off VMs, OpenNebula ignores the selected mode and uses `NONE`. For suspended VMs, use `NONE`.
+
+{{% /tab %}}
+{{< /tabpane >}}
 
 #### KVM Disk Snapshot Support
 
