@@ -297,12 +297,35 @@ In the `RUNNING` state, changes to `CONTEXT` and `BACKUP_CONFIG` take effect imm
 
 <a id="vm-guide2-snapshotting"></a>
 
+
 ## Virtual Machine System Snapshots
 
 {{< alert title="Warning" type="warning" >}}
 Snapshotting might not be available for every supported hypervisor. Before using it, check the limitations of your virtualization driver.
 
 A system snapshot contains the current disk and memory state. You can create, delete, and restore snapshots for running VMs.{{< /alert >}}
+
+{{< tabpane text=true right=false >}}
+{{% tab header="**Interfaces**:" disabled=true /%}}
+
+{{% tab header="Sunstone" %}}
+
+1. Go to **Instances → VMs**, select the VM, and open the **Snapshot** tab.
+2. Select **Create snapshot**, then choose **VM — disks and memory**.
+3. Optionally enter a name and select **Create snapshot**.
+
+Expand **VM — disks and memory** to list the system snapshots. Select a snapshot to see its details and use **Restore** or **Delete**.
+{{< image
+  path="/images/virtual_machines/management/light/vm-system-snapshots.jpg"
+  alt="Sunstone Snapshot tab showing VM system snapshots"
+  align="center"
+  width="90%"
+  mb="20px"
+>}}
+
+{{% /tab %}}
+
+{{% tab header="CLI" %}}
 
 ```shell
 onevm snapshot-create 4 "just in case"
@@ -325,8 +348,12 @@ onevm snapshot-revert 4 0 --verbose
 VM 4: snapshot reverted
 ```
 
+{{% /tab %}}
+{{< /tabpane >}}
+
 {{< alert title="Warning" type="warning" >}}
 For KVM snapshots, all VM disks must use the [`qcow2` driver]({{% relref "product/operation_references/configuration_references/img_template.md#img-template" %}}).{{< /alert >}}
+
 
 <a id="vm-guide-2-disk-snapshots"></a>
 
@@ -349,11 +376,61 @@ Use disk snapshots to create checkpoints of a disk's state. Depending on the sto
 - Tree: Every snapshot has a parent, except for the first snapshot, whose parent is `-1`. The active snapshot, which you last created or restored, becomes the parent of the next snapshot. Deletion rules depend on the storage backend and its `ALLOW_ORPHANS` mode.
 - Flat: Snapshots have no parent/child relationship and can be freely removed.
 
+{{< alert title="Warning" type="warning" >}}
+Power off the VM before restoring a disk snapshot. Restoring discards changes made to that disk after the snapshot was created.
+{{< /alert >}}
+
+{{< tabpane text=true right=false >}}
+{{% tab header="**Interfaces**:" disabled=true /%}}
+
+{{% tab header="Sunstone" %}}
+
+**Creating a disk snapshot**
+
+1. Go to **Instances → VMs**, select the VM, and open the **Snapshot** tab.
+2. Select **Create snapshot**, then choose **Single disk**.
+3. Select the **Disk** and, optionally, enter a **Name**.
+4. Select **Create snapshot**.
+
+You can also select a disk in the **Single disk** section and select **Create for this disk**. The dialog opens with that disk selected.
+
+**Viewing and managing disk snapshots**
+
+Expand **Single disk** and select a disk from **Disk** to list its snapshots. Each disk has its own snapshot history.
+
+{{< image
+  path="/images/virtual_machines/management/light/vm-disk-snapshots.jpg"
+  alt="Sunstone Single disk section showing disk selection and an active snapshot"
+  align="center"
+  width="90%"
+  mb="20px"
+>}}
+
+Select a snapshot name to open its details. The **Active** label marks the snapshot the disk currently follows. For snapshots with parent/child relationships, use **Relationships** to inspect the history. Selecting a snapshot in the tree opens its details; it does not restore the disk.
+
+Use **Options** at the end of the snapshot's row for these actions:
+
+| Action | Steps |
+|--------|-------|
+| **Restore** | Power off the VM, then select **Restore** to return the disk to the saved state. |
+| **Rename snapshot** | Edit **Name**, then select **Continue**. |
+| **Delete snapshot** | Select **Delete snapshot** to delete it, subject to the storage backend's snapshot restrictions. |
+| **Save as Image** | Enter a **New Image name**, then select **Continue**. |
+
+You can also use **Restore** and **Delete** from the snapshot's details.
+
+{{% /tab %}}
+
+{{% tab header="CLI" %}}
+
 To manage disk snapshots, use these commands:
 
 - `disk-snapshot-create <VM_ID> <DISK_ID> <name>`: Create a snapshot of the specified disk.
 - `disk-snapshot-revert <VM_ID> <DISK_ID> <SNAPSHOT_ID>`: Restore the disk to the specified snapshot. Snapshots are immutable, so restoring the same snapshot always returns the disk to the state captured when you created it.
 - `disk-snapshot-delete <VM_ID> <DISK_ID> <SNAPSHOT_ID>`: Delete a snapshot subject to the storage backend's constraints. With `ALLOW_ORPHANS=MIXED`, the snapshot must have no children and must not be active. With `ALLOW_ORPHANS=NO`, you can also delete active leaf snapshots and some snapshots with a single child, but cannot delete snapshot `0` of a persistent disk.
+
+{{% /tab %}}
+{{< /tabpane >}}
 
 ### Creating Disk Snapshots
 
