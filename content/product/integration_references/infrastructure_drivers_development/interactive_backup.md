@@ -244,6 +244,18 @@ onebex://<IMAGE_DS_ID>:<PORT_ID>
 By default, the restore writer listens on all interfaces (`0.0.0.0`). Set the `ONE_BEX_WRITER_ADDR` environment variable in the Front-end to constrain it to listen on a specific address. Since the writer accepts raw image data without authentication or encryption, restrict the restore transfer ports at the firewall to the integration components that send restore data.
 {{< /alert >}}
 
+### Temporary Restore Files
+
+The OneBEX downloader stages restored images on the OpenNebula Front-end. When the destination Image Datastore is available locally, temporary files are created beside the destination image. Otherwise, the downloader uses `ONEBEX_TMP_DIR`, which defaults to `/var/tmp`, before streaming the image to the destination datastore. This includes restores to LVM datastores using `BRIDGE_LIST`: delegating storage operations to a bridge Host still requires temporary space on the Front-end.
+
+To select a filesystem with enough capacity, set the directory in `/var/lib/one/remotes/etc/datastore/datastore.conf` on every Front-end:
+
+```shell
+ONEBEX_TMP_DIR="/path/to/restore-staging"
+```
+
+The directory must already exist and be writable by `oneadmin`. Provide enough free space for the restored image and, for raw images, an additional QCOW2 copy during conversion. Allow for all images being restored concurrently. This is a global Front-end setting and applies when the destination datastore is not available locally.
+
 ### Parallel Restore Writes
 
 Interactive restores support concurrent writes to the same image. Backup integrations can upload different disk ranges in parallel, improving restore throughput. The writer streams incoming data in small chunks, so it does not need to hold an entire upload in memory.
