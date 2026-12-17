@@ -98,6 +98,8 @@ If oVirtAPI runs on a separate server, update the [OpenNebula Enterprise Edition
 
 When upgrading oVirtAPI from 7.4.1 or earlier, follow the [oVirtAPI service migration instructions]({{% relref "product/cluster_configuration/backup_system/veeam.md#upgrading-ovirtapi" %}}) after the OpenNebula services are running.
 
+When upgrading a Veeam deployment from 7.4, also follow [Upgrade the TLS Setup from OpenNebula 7.4]({{% relref "product/cluster_configuration/backup_system/veeam.md#upgrade-the-tls-setup-from-opennebula-74" %}}) after updating the configuration files and before the first backup.
+
 ### Step 7. Update Configuration Files
 
 In High Availability (HA) setups, you must replace the default value `auto` of the `MONITOR_ADDRESS` parameter in `/etc/one/monitord.conf` with the virtual IP address used in the `RAFT_LEADER_HOOK` and `RAFT_FOLLOWER_HOOK` settings in `/etc/one/oned.conf`.

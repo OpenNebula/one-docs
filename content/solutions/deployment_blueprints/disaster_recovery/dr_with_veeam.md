@@ -8,7 +8,7 @@ weight: 4
 
 This document will go over a recommended two-site disaster recovery design for OpenNebula protected by [Veeam Backup & Replication](https://www.veeam.com/products/veeam-data-platform/backup-recovery.html), with procedures for failover and failback. This design assumes an active production site (Site A) and a recovery site (Site B), each running its own OpenNebula installation. Single-site high availability is out of scope for this document.
 
-This requires the OpenNebula Enterprise Edition (EE) since this uses the Veeam backup drivers. Please check the [Platform Notes]({{% relref "software/release_information/release_notes/platform_notes/#monitoring-and-backups" %}}) for the supported Veeam Backup & Replication version.
+Please check the [Platform Notes]({{% relref "software/release_information/release_notes/platform_notes/#monitoring-and-backups" %}}) for the supported Veeam Backup & Replication version.
 
 This document is written for qcow2/shared file-based NFS datastores so incremental backups are possible, however other datastores may only support full backups.
 
