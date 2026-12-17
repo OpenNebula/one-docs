@@ -34,7 +34,7 @@ Click **+ Create Kubernetes Cluster** to start the K8s Cluster creation wizard.
 The wizard guides you through the required configuration steps:
 
 * **General**: K8s Cluster name and optional description.
-* **Select Cluster**: Select the OpenNebula Cluster that will be used to allocate Hosts.  
+* **Select Cluster** (members of the `oneadmin` group only). Choose the OpenNebula Cluster whose Hosts OneKS can use.
 * **Select a Public Virtual Network**: Public network used for external connectivity and bootstrap paths.  
 * **Select a Private Virtual Network**: Private network used for internal K8s Cluster communication.  
 * **Kubernetes Version**: Kubernetes version to deploy.  
@@ -47,7 +47,7 @@ In the **General** step, provide the basic K8s Cluster information. Enter a K8s 
           pathDark="/images/oneks/dark/oneks_create_cluster_step1_dark.png"
 alt="OneKS create K8s Cluster general" align="center" width="90%" mb="20px" >}}
 
-In **Select Cluster**, select the OpenNebula Cluster that will be used to allocate the Hosts, Datastores and Virtual Networks for the K8s Cluster:
+If you belong to the `oneadmin` group, use **Select Cluster** to choose the OpenNebula Cluster that provides the Hosts, Datastores, and Virtual Networks for the K8s Cluster.
 
 {{< image path="/images/oneks/light/oneks_create_cluster_step2_light.png" 
           pathDark="/images/oneks/dark/oneks_create_cluster_step2_dark.png"
