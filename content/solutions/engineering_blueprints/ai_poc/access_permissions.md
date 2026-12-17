@@ -223,6 +223,15 @@ Check the saved network against the [OneKS LoadBalancer network requirements]({{
   alt="Example k8s-public network with 20 IPv4 leases at ID 0 and 10 Ethernet leases at ID 1" align="center" width="90%" mb="20px"
 >}}
 
+The **Info** tab shows permissions for the public network. In this example, **Admin** is enabled for the owner of `k8s-public`.
+
+{{< image
+  path="/images/poc/ai_poc/multitenancy/kubernetes-public-network-permissions.png"
+  alt="Public network k8s-public showing Admin permission enabled for its owner, ncp-operator" align="center" width="90%" mb="20px"
+>}}
+
+The Kubernetes Cloud Provider account also needs **ADMIN** permission on the LoadBalancer reservation network.
+
 #### Prepare the Private Network
 
 Open **Networks -> Virtual Networks -> Create Virtual Network**. In **General**, enter the supplied private network name and select the same OpenNebula Cluster as the public network. Click **Next**.
