@@ -1,5 +1,5 @@
 ---
-title: "Using Hooks"
+title: "Hooks"
 date: "2025-02-17"
 description:
 categories:
@@ -18,8 +18,8 @@ The Hook subsystem enables the execution of custom scripts tied to a change in s
 
 The hook subsystem has two main components:
 
-- **Hook Manager Driver**: it receives information about every event triggered by the OpenNebula service and publishes it to an event queue. Custom components can also use this queue to subscribe to OpenNebula events, [more information here]({{% relref "#hook-manager-events" %}}).
-- **Hook Execution Manager** (HEM): it registers itself to the events that trigger the hooks defined in the system. When an event is received it takes care of executing the corresponding hook command.
+- **Hook Manager Driver**: Receives information about every event triggered by the OpenNebula service and publishes it to an event queue. Custom components can also use this queue to subscribe to OpenNebula events, [more information here]({{% relref "#hook-manager-events" %}}).
+- **Hook Execution Manager (HEM)**: Registers itself to the events that trigger the hooks defined in the system. When an event is received it takes care of executing the corresponding hook command.
 
 {{< image path="/images/hooks-subsystem-architecture.svg" alt="Hook Subsystem" align="center" width="70%" mb="20px" border="false" >}}
 
@@ -31,17 +31,17 @@ Both components are started together with the OpenNebula service. Note that, pro
 
 Hook Manager configuration is set in the `HM_MAD` section in `/etc/one/oned.conf`. The configuration attributes are described below:
 
-| Parameter   | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-|-------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Executable  | Path of the hook driver executable, can be an absolute path or relative to $ONE_LOCATION/lib/mads (or /usr/lib/one/mads/ if OpenNebula was installed in /)                                                                                                                                                                                                                                                                                                                                                                                      |
+| **Parameter**   | **Description** |
+|-----------------|-----------------|
+| Executable  | Path of the hook driver executable, can be an absolute path or relative to $ONE_LOCATION/lib/mads (or /usr/lib/one/mads/ if OpenNebula was installed in /)  |
 | Arguments   | Arguments for the driver executable, the following values are supported:<br/><br/>- `--publisher-port`, `-p`: The port where the Hook Manager will publish the events reported by oned.<br/>- `--logger-port`,    `-l`: The port where the Hook Manager will receive information about hook executions.<br/>- `--hwm`,            `-h`: The HWM value for the publisher socket, more information can be found [here](http://zguide.zeromq.org/page:all#High-Water-Marks).<br/>- `--bind`,           `-b`: Address to bind the publisher socket. |
 
 ### Hook Execution Manager
 
 Hook Execution Manager configuration is set in `/etc/one/onehem-server.conf`:
 
-| Parameter             | Description                                                                                                                                     |
-|-----------------------|-------------------------------------------------------------------------------------------------------------------------------------------------|
+| **Parameter**    | **Description** |
+|------------------|-----------------|
 | debug_level           | Set the log debug level shown in `/var/log/one/onehem.log`                                                                                      |
 | hook_base_path        | Base location to look for hook scripts when commands use a relative path (default value `/var/lib/one/remotes/hooks`)                           |
 | remote_hook_base_path | Base location to look for hook scripts when commands use a relative path and `REMOTE="yes"` is specified (default value `'/var/lib/one-remotes/hooks'`) |
@@ -53,7 +53,7 @@ Hook Execution Manager configuration is set in `/etc/one/onehem-server.conf`:
 
 You can check the execution results of a hook using the hook log. The hook log stores a record for each execution including the standard output and error of the command, as well as the arguments used. This information is used to retry the execution of a given record.
 
-The number of execution log records stored in the database for each hook can be configured in oned.conf. For example, to keep only the last 10 execution records of each hook use `LOG_RETENTION = 10`. This value can be tuned taking into account the number of hooks and how many times hooks are executed:
+The number of execution log records stored in the database for each hook can be configured in `oned.conf`. For example, to keep only the last 10 execution records of each hook use `LOG_RETENTION = 10`. This value can be tuned taking into account the number of hooks and how many times hooks are executed:
 
 ```default
 HOOK_LOG_CONF = [
@@ -62,9 +62,14 @@ HOOK_LOG_CONF = [
 
 ## Hook Types
 
-There are two types of hooks: **API hooks** (triggered on API calls) and **State hooks** (triggered on state change). The main attributes for both types are described in the table below:
+There are two types of hooks: 
 
-| Option          | Mandatory | Description                                                                              |
+* **API hooks** (triggered on API calls)
+* **State hooks** (triggered on state change)
+
+The main attributes for both types are described in the table below:
+
+| **Option**      | **Mandatory** | **Description**                                                                      |
 |-----------------|----------|-------------------------------------------------------------------------------------------|
 | NAME            | YES      | The name of the hook.                                                                     |
 | COMMAND         | YES      | The command that will be executed when hook is triggered. Typically a path to a script.   |
@@ -79,8 +84,8 @@ There are two types of hooks: **API hooks** (triggered on API calls) and **State
 
 The API hooks are triggered after the execution of an API call. The specific attributes for API hooks are listed below:
 
-| Option   | Mandatory   | Description                                                                                                     |
-|----------|-------------|-----------------------------------------------------------------------------------------------------------------|
+| **Option**   | **Mandatory**   | **Description** |
+|----------|-------------|-------------------------|
 | CALL     | YES         | The API call which triggers the hook. For more info about API calls please check [XML-RPC API section.]({{% relref "api#api" %}}) |
 
 For API hooks, the `$API` keyword can be used in the `ARGUMENTS` attribute to get the information about the API call. If `$API` is used, a base64-encoded XML document containing the API call arguments and result will be passed to the hook command. The schema of the XML is [defined here](https://github.com/OpenNebula/one/blob/master/share/doc/xsd/api_info.xsd).
@@ -103,10 +108,10 @@ ARGUMENTS_STDIN = yes
 
 ### State Hooks
 
-State hooks run when a Host, Virtual Machine, Image, or Virtual Network enters the configured state. Use the following attributes to define a state hook.
+State hooks run when a Host, Virtual Machine, Image, or Virtual Network enters the configured state. Use the following attributes to define a state hook:
 
-| Option    | Mandatory   | Description                                                                                                                                                             |
-|-----------|-------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| **Option**    | **Mandatory**   | **Description** |
+|-----------|-------------|-------------------------|
 | RESOURCE  | YES         | Resource type. Use `HOST` for a Host, `VM` for a Virtual Machine, `IMAGE` for an Image, or `NET` for a Virtual Network.                                                   |
 | REMOTE    | NO          | Set to `yes` to run a Host hook on the Host that triggers it or a Virtual Machine hook on the Host running the Virtual Machine. Applies to `HOST` and `VM` hooks.          |
 | STATE     | YES         | The state that triggers the hook.                                                                                                                                       |
@@ -116,7 +121,7 @@ State hooks run when a Host, Virtual Machine, Image, or Virtual Network enters t
 {{< alert title="Warning" type="warning" >}}
 Note that `ON` is mandatory for VM hooks, use `ON=CUSTOM` with `STATE` and `LCM_STATE` to define hooks on specific state transitions.{{< /alert >}} 
 
-For State hooks, `$TEMPLATE` can be used in the `ARGUMENTS` attribute to get the template (in XML format, base64 encoded) of the resource which triggered the hook. The XSD schema files for the XML document of each object are available [here](https://github.com/OpenNebula/one/tree/master/share/doc/xsd)
+For State hooks, `$TEMPLATE` can be used in the `ARGUMENTS` attribute to get the template (in XML format, base64 encoded) of the resource which triggered the hook. The XSD schema files for the XML document of each object are available [here](https://github.com/OpenNebula/one/tree/master/share/doc/xsd).
 
 The following examples define two State hooks for VMs, Hosts, and images:
 
@@ -486,7 +491,7 @@ $LOAD_PATH << RUBY_LIB_LOCATION
 
 ### API Hook example
 
-This script prints to stdout the result of one.user.create API call and the username of new user.
+This script prints to stdout the result of `one.user.create` API call and the username of new user.
 
 ```ruby
 # Hook template
@@ -634,9 +639,9 @@ ON = CUSTOM
 
 Now you can create the hooks using these two files:
 
-```default
-$ onehook create autostart-host.tmpl
-$ onehook create autostart-vm.tmpl
+```shell
+onehook create autostart-host.tmpl
+onehook create autostart-vm.tmpl
 ```
 
 {{< alert title="Note" type="info" >}}
@@ -652,8 +657,8 @@ The Hook Manager publishes the OpenNebula events over a [ZeroMQ publisher socket
 
 The Hook Manager sends two different types of messages:
 
-> - **EVENT** messages: represent an OpenNebula event, which could potentially trigger a hook if the Hook Execution Manager is subscribed to it.
-> - **RETRY** messages: represent a retry action of a given hook execution. These event messages are specific to the Hook Execution Manager.
+- **EVENT** messages: Represent an OpenNebula event, which could potentially trigger a hook if the Hook Execution Manager is subscribed to it.
+- **RETRY** messages: Represent a retry action of a given hook execution. These event messages are specific to the Hook Execution Manager.
 
 Both messages have a **key** that can be used by the subscriber to receive messages related to a specific event class; and a **content** that contains the information related to the event **encoded in base64**.
 
@@ -661,8 +666,8 @@ Both messages have a **key** that can be used by the subscriber to receive messa
 
 There are two different types of EVENT messages, representing API and state events. The key format for both types are listed below:
 
-| EVENT            | Key format                                                                                                                                                         |
-|------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| **EVENT**      | **Key format** |
+|----------------|----------------|
 | API              | `EVENT API <API_CALL> <SUCCESS>` (e.g. `EVENT API one.vm.allocate 1` or `Key: EVENT API one.hook.info 0`)                                                          |
 | STATE (HOST)     | `EVENT STATE HOST/<STATE>/` (e.g. `EVENT STATE HOST/INIT/`)<br/><br/>`EVENT HOST <HOST_ID>/<STATE>/` (e.g. `EVENT HOST 0/INIT/`)                                   |
 | STATE (VM)       | `EVENT STATE VM/<STATE>/<LCM_STATE>` (e.g. `EVENT STATE VM/PENDING/LCM_INIT`)<br/><br/>`EVENT VM <VM_ID>/<STATE>/<LCM_STATE>` (e.g. `EVENT VM 0/PENDING/LCM_INIT`) |
