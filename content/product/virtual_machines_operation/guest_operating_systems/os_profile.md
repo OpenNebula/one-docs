@@ -340,6 +340,7 @@ NICs are configured under `Network→NIC` and PCI devices under `Network→PCI`{
 | **→CPU_MODEL**        |         | **CPU Model Configuration**              |                                                                                     |
 | →→ MODEL              | string  | Specific CPU model                       | “host-passthrough”,<br/>“core2duo”, etc.                                            |
 | →→ FEATURES           | array   | CPU model features                       | List of features                                                                    |
+| →→ FEATURES_DISABLED  | array   | CPU features hidden from the guest       | List of features                                                                    |
 | **→RAW**              |         | **Raw Configuration Data**               |                                                                                     |
 | →→ TYPE               | string  | Type of raw data                         | “kvm”, “qemu”                                                                       |
 | →→ DATA               | string  | Raw configuration data                   | Any string                                                                          |
