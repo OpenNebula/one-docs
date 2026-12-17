@@ -315,6 +315,7 @@ A system snapshot contains the current disk and memory state. You can create, de
 
 Expand **VM — disks and memory** to list the system snapshots. Select a snapshot to see its details and use **Restore** or **Delete**.
 {{< image
+  pathDark="/images/virtual_machines/management/dark/vm-system-snapshots.jpg"
   path="/images/virtual_machines/management/light/vm-system-snapshots.jpg"
   alt="Sunstone Snapshot tab showing VM system snapshots"
   align="center"
@@ -386,6 +387,7 @@ Power off the VM before restoring a disk snapshot. Restoring discards changes ma
 Expand **Single disk** and select a disk from **Disk** to list its snapshots. Each disk has its own snapshot history.
 
 {{< image
+  pathDark="/images/virtual_machines/management/dark/vm-disk-snapshots.jpg"
   path="/images/virtual_machines/management/light/vm-disk-snapshots.jpg"
   alt="Sunstone Single disk section showing disk selection and an active snapshot"
   align="center"
