@@ -255,6 +255,8 @@ If Secure Boot is enabled, the attribute `OS/MACHINE` must be set to `q35`.{{< /
 
 All the OS & CPU options can be accessed in Sunstone from the VM Template Update/Create dialog, in the second step (Advanced options) under the "OS & CPU" tab.
 
+In the **CPU Model** section, use **CPU Features** to require CPU features and **CPU Features Disabled** to hide selected features from the guest. Both fields support multiple selections from the same CPU features reported by the Hosts.
+
 {{< image
   pathDark="/images/virtual_machines/templates/dark/os-cpu-tab.png"
   path="/images/virtual_machines/templates/light/os-cpu-tab.png"
