@@ -91,6 +91,7 @@ screencast updates.
 {{< screencast id="wE9HBpPHpzU" title="From Bare Metal to LLMs: Build your NVIDIA AI Factory with OpenNebula" thumbnail="nvidia_ai_factory.jpg">}}
 {{< screencast id="Sn6F2lvMpl8" title="From AI Data to GPU Inference in Minutes | OpenNebula x NetApp" thumbnail="ai_data_gpu_inference.jpg">}}
 {{< screencast id="tl2ymex-YzM" title="Elastic Slurm: Scale NVIDIA AI and HPC Clusters on Demand" thumbnail="elastic_slurm_nvidia_ai_hpc.jpg">}}
+{{< screencast id="rwz1R-A9pKY" title="Deploying Open OnDemand: Your Web Portal for Slurm Clusters" thumbnail="open_ondemand.png">}}
 {{< screencast id="TGyRcV3XATc" title="Elastic GPU Capacity with NVIDIA Run:ai and OpenNebula" thumbnail="elastic_gpu_nvidia_runai.jpg">}}
 {{< screencast id="le3Spyzvm8I" title="Multi-tenant AI Factory on NVIDIA GB200 NVL4 with InfiniBand" thumbnail="multi_tenant_ai_factory.png">}}
 {{< screencast id="uq4x4aECl4M" title="Elastic Capacity Management for Slurm & Kubernetes Clusters Sharing AI Factory Infrastructure" thumbnail="elastic_capacity_slurm.png">}}
