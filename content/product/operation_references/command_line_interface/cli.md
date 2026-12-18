@@ -19,6 +19,7 @@ OpenNebula provides a set of commands to interact with the system:
 
 * [oneacct](https://docs.opennebula.io/doc/{{< version >}}/cli/oneacct.1.html): gets accounting data from OpenNebula.
 * [oneacl](https://docs.opennebula.io/doc/{{< version >}}/cli/oneacl.1.html): manages OpenNebula ACLs.
+* [onecert](https://docs.opennebula.io/doc/{{< version >}}/cli/onecert.1.html) manages service certificates signed by the Zone CA.
 * [onecfg](https://docs.opennebula.io/doc/{{< version >}}/cli/onecfg.1.html): manages OpenNebula configuration files upgrade.
 * [onecluster](https://docs.opennebula.io/doc/{{< version >}}/cli/onecluster.1.html): manages OpenNebula clusters.
 * [onedatastore](https://docs.opennebula.io/doc/{{< version >}}/cli/onedatastore.1.html): manages OpenNebula datastores.

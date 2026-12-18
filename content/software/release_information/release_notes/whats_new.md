@@ -14,6 +14,7 @@ This page will contain the list of new features in OpenNebula 7.6.0.
 
 ## OpenNebula Core
 
+- Manage [service certificates]({{% relref "product/operation_references/opennebula_services_configuration/service_certificates.md" %}}) with `onecert` and the `one.pki.*` API. Each Zone has its own certificate authority, so Veeam can trust oVirtAPI and all OneBEX Hosts with a single CA certificate. OpenNebula checks local certificates daily and refreshes OneBEX certificates before interactive backups. OneBEX serves TLS on the Hosts itself, so the NGINX proxy is no longer needed [#8217](https://github.com/OpenNebula/one/issues/8217).
 - Add selectable [disk snapshot freeze modes]({{% relref "product/virtual_machines_operation/virtual_machines/vm_resources.md#creating-disk-snapshots" %}}) through the API and CLI: `NONE`, `AGENT`, `SUSPEND`, and `AGENT_TRY`. Running KVM VMs can use guest-agent filesystem freezing or pause the VM during snapshot creation without saving memory. Backups also support [`AGENT_TRY`]({{% relref "product/virtual_machines_operation/virtual_machine_backups/operations.md#backup-modes" %}}), which uses guest-agent freeze/thaw support when available and falls back to pausing the VM [#7272](https://github.com/OpenNebula/one/issues/7272).
 
 - [Port Mirroring]({{% relref "port_mirroring" %}}) on Open vSwitch networks supports SPAN, RSPAN, GRE, and ERSPAN destinations, source NIC selection, VLAN filtering, and live updates through dedicated API and CLI operations.

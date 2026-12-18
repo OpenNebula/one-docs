@@ -376,6 +376,15 @@ onehost sync is not performed by the core, it is done by the ruby command onehos
 | list                    | one.zonepool.info    | ZONE:USE        |
 | set                     | –                    | ZONE:USE        |
 
+### onecert
+
+| **onecert command** | **XML-RPC method** | **Required access** |
+|---|---|---|
+| `ca`, `check` | `one.pki.ca` | Any authenticated user |
+| `init` | `one.pki.init` | `oneadmin` group. Only the `oneadmin` user can set `force` to `true`. |
+| `issue`, `renew` | `one.pki.ca`, `one.pki.sign` | `oneadmin` group for signing |
+| `list` | `one.pki.ca`, `one.pki.list` | `oneadmin` group for the issuance log |
+
 ### onesecgroup
 
 | onesecgroup command   | XML-RPC Method        | Auth. Request                                               |
@@ -4650,6 +4659,48 @@ RULE=[ID="100-199",SCOPE="VLAN_ID",VNTEMPLATE="10"]
 | OUT    | String      | The information string / The error string.  |
 | OUT    | Int         | Error code.                                 |
 | OUT    | Int         | ID of the object that caused the error.     |
+
+## Zone Certificate Authority
+
+These methods operate on the current Zone. The first argument is always the session string. Each method returns the standard success flag, a string containing the result or error message, and the error code. No method returns the CA private key. The corresponding gRPC service is `one.pki.PkiService` with methods `Init`, `Ca`, `Sign`, and `List`.
+
+### one.pki.init
+
+Create a CA and return its public certificate in PEM format. Requires membership in the `oneadmin` group. Normally `oned` creates the CA automatically.
+
+| **Input** | **Type** | **Description** |
+|---|---|---|
+| `session` | String | Session string. |
+| `key_type` | String | `rsa` or an empty string for RSA 4096, or `ec` or `ecdsa` for ECDSA P-256. Case-insensitive. |
+| `force` | Boolean | If `false`, fail when a CA exists. Only the `oneadmin` user can pass `true` to [replace the Zone CA]({{% relref "product/operation_references/opennebula_services_configuration/service_certificates.md#replace-the-zone-ca" %}}). |
+
+### one.pki.ca
+
+`one.pki.ca(session)` returns the public CA certificate in PEM format. Any authenticated user can call it, including on a follower or when the Zone is disabled. It fails if no CA exists.
+
+### one.pki.sign
+
+Sign a certificate signing request (CSR) and return a PEM-encoded TLS server certificate. Requires membership in the `oneadmin` group.
+
+| **Input** | **Type** | **Description** |
+|---|---|---|
+| `session` | String | Session string. |
+| `csr` | String | Signed PEM-encoded CSR with an RSA key of at least 2048 bits or an EC key. |
+| `service` | String | Nonempty service name for the issuance log. |
+| `target` | String | Host name for the issuance log. Pass an empty string if unspecified. |
+
+The CA preserves the subject and subject alternative names (SANs) from the CSR. It rejects invalid signatures and requested extensions other than `subjectAltName`. The certificate is valid for 90 days and includes `CA:FALSE`, `digitalSignature`, `keyEncipherment`, and `serverAuth`. The `service` and `target` arguments do not add SANs.
+
+### one.pki.list
+
+`one.pki.list(session)` returns a `PKI` XML document. Requires membership in the `oneadmin` group.
+
+| **XML path** | **Fields** |
+|---|---|
+| `PKI/CA` | `SUBJECT`, `KEY_TYPE`, `CREATED`, `NOT_AFTER`, `NEXT_SERIAL` |
+| `PKI/ISSUED/CERTIFICATE` | `SERIAL`, `SERVICE`, `TARGET`, `SANS`, `NOT_BEFORE`, `NOT_AFTER` |
+
+Times are Unix timestamps in seconds. Entries are ordered by serial number. Signing a certificate removes entries that expired more than 30 days ago. Replacing the CA clears the log and preserves the serial number sequence.
 
 ## Actions for ACL Rules Management
 
