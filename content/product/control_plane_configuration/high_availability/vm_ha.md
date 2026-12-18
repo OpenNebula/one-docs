@@ -58,6 +58,12 @@ More information on hooks [here]({{% relref "../../../product/integration_refere
 Network errors can cause a Host to be reported as unavailable while its VMs are still running. Recovering those VMs on another Host could start a second instance of each VM. You may use any fencing mechanism appropriate for your infrastructure by invoking it from `fence_host.sh` to ensure the original VMs can no longer run before recovery proceeds.
 {{< /alert >}}
 
+For KVM Hosts using shared DM Multipath storage, OpenNebula provides
+optional storage-aware Host monitoring to detect storage connectivity
+failures even when the Host remains reachable through the management
+network. See [Storage-aware Host Monitoring]({{% relref "../../cluster_configuration/lvm/generic_guide#storage-aware-host-monitoring" %}})
+for configuration details.
+
 ## Manual VM Recovery and Split-Brain Prevention
 
 When a Host enters the `ERROR` state due to a monitoring failure, its VMs may transition to the `UNKNOWN` state. However, this does not necessarily mean that the Host has failed or that the VMs have stopped running on the original hypervisor.
