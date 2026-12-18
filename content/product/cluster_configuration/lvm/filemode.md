@@ -48,6 +48,11 @@ The Front-end needs to be configured as it’s described in the corresponding se
 
 To interface with the SAN, create the two required OpenNebula datastores: Image and System. Both of them use the `fs_lvm_ssh` transfer driver (TM_MAD).
 
+If the Front-end cannot access the SAN directly, set `BRIDGE_LIST` on both the System and Image
+datastores, using Hosts that can access the SAN. OpenNebula normally manages volumes on the VM's
+Host. For operations on volumes of an `UNDEPLOYED` VM, such as saving a disk as an image,
+OpenNebula uses the Image Datastore's `BRIDGE_LIST`.
+
 ### Create System Datastore
 
 To create a new SAN/LVM System Datastore, you need to set the following (template) parameters:
@@ -58,7 +63,7 @@ To create a new SAN/LVM System Datastore, you need to set the following (templat
 | `TYPE`        | `SYSTEM_DS`                                                  |
 | `TM_MAD`      | `fs_lvm_ssh`                                                 |
 | `DISK_TYPE`   | `BLOCK` (used for volatile disks)                            |
-| `BRIDGE_LIST` | Front-end will use hosts in the list to proxy SAN operations |
+| `BRIDGE_LIST` | Bridge Hosts for monitoring the System Datastore VG.         |
 
 For example:
 
@@ -95,6 +100,7 @@ To create a new LVM Image Datastore, you need to set following (template) parame
 | `DS_MAD`          | `fs`                                                                                                        |
 | `TM_MAD`          | `fs_lvm_ssh`                                                                                                |
 | `DISK_TYPE`       | `BLOCK`                                                                                                     |
+| `BRIDGE_LIST`     | Bridge Hosts for image and `UNDEPLOYED` VM disk operations.                                                 |
 | `LVM_THIN_ENABLE` | (default: `NO`) `YES` to enable [LVM Thin]({{% relref "#lvm-thin" %}}) functionality (RECOMMENDED).         |
 
 The following example illustrates the creation of an LVM Image Datastore:
