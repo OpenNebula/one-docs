@@ -198,6 +198,7 @@ In the same configuration file, configure the OneBEX port and the port range res
 * `onebex_port_ssl`: Alternative port used for SSL. Optional, but recommended for secure Image Transfers. If used, it is mandatory to follow section 4.1 to enable this feature in the hosts. The recommended port is 13015.
 * `port_min` and `port_max`: Range of available ports reserved for interactive restores.
 * `ports_path`: File where the oVirtAPI Server tracks ports used for interactive restores.
+* `max_writers`: Number of parallel write tasks used to restore the image. This value should match `ONE_BEX_WRITER_MAX_THREADS` on the Front-end. See [Parallel Restore Writes]({{% relref "product/integration_references/infrastructure_drivers_development/interactive_backup#parallel-restore-writes" %}}).
 
 To override backup and restore defaults, see [Tune oVirtAPI Timeouts and Retries (Optional)](#tune-ovirtapi-timeouts-and-retries-optional).
 
@@ -336,6 +337,12 @@ Next you need to deploy at least one KVM Worker. To do so, follow the [Adding Wo
 
 For backups to work, the HOSTNAME attribute inside each OpenNebula Host must be a FQDN, not a shortname, and the DNS used by the workers and frontend must be able to resolve that FQDN.
 
+{{< /alert >}}
+
+## Restore Staging Space
+
+{{< alert title="Note" type="info" >}}
+Veeam restores require temporary space on the OpenNebula Front-end. When the destination Image Datastore is not available locally, including LVM datastores using `BRIDGE_LIST`, set `ONEBEX_TMP_DIR` in `/var/lib/one/remotes/etc/datastore/datastore.conf` on every Front-end to choose the staging directory (default: `/var/tmp`). The directory must exist, be writable by `oneadmin`, and have enough space for concurrent restored images and their conversion. When the destination is available locally, temporary files are created beside the destination image. See [Temporary Restore Files]({{% relref "product/integration_references/infrastructure_drivers_development/interactive_backup.md#temporary-restore-files" %}}) for details.
 {{< /alert >}}
 
 ## Restore Cleanup

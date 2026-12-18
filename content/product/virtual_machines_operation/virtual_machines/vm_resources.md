@@ -349,20 +349,54 @@ To manage disk snapshots, use these commands:
 - `disk-snapshot-revert <VM_ID> <DISK_ID> <SNAPSHOT_ID>`: Restore the disk to the specified snapshot. Snapshots are immutable, so restoring the same snapshot always returns the disk to the state captured when you created it.
 - `disk-snapshot-delete <VM_ID> <DISK_ID> <SNAPSHOT_ID>`: Delete a snapshot subject to the storage backend's constraints. With `ALLOW_ORPHANS=MIXED`, the snapshot must have no children and must not be active. With `ALLOW_ORPHANS=NO`, you can also delete active leaf snapshots and some snapshots with a single child, but cannot delete snapshot `0` of a persistent disk.
 
-You can run `disk-snapshot-create` when the VM is in the `RUNNING` state if the drivers support it, or in `POWEROFF` or `SUSPENDED`. To run `disk-snapshot-revert`, the VM must be in `POWEROFF`. These KVM storage combinations support live snapshots:
+### Creating Disk Snapshots
 
-- KVM (`VM_MAD=kvm`) with `qcow2` Datastores (`TM_MAD=qcow2`): OpenNebula asks the hypervisor to run `virsh snapshot-create`.
-- KVM (`VM_MAD=kvm`) with Ceph Datastores (`TM_MAD=ceph`): OpenNebula creates Ceph snapshots in the current volume.
+A disk snapshot captures a single disk without saving VM memory. You can create one in `RUNNING` when the storage driver supports live snapshots, or in `POWEROFF` or `SUSPENDED`. Reverting a disk snapshot requires `POWEROFF`.
 
-With either combination, you can [enable QEMU Guest Agent]({{% relref "product/operation_references/hypervisor_configuration/kvm_driver.md#enabling-qemu-guest-agent" %}}) to freeze the filesystem while creating the snapshot.
+OpenNebula provides four `FS_FREEZE` modes to control how the guest filesystem is handled before taking a disk snapshot. For running KVM VMs, choose the mode with `--fs-freeze`.
+
+Choose the mode that best fits your workload and guest OS capabilities:
+
+| `FS_FREEZE` | Behavior | Requirements and consistency |
+|------------|----------|------------------------------|
+| `NONE` (default) | Do not attempt any filesystem freeze. This is the fastest option. | Requires no guest-side support, but snapshots may only be crash-consistent (the same as powering off the VM abruptly). Use when guest-agent support is unavailable or when minimal disruption is required. |
+| `AGENT` | Use the guest agent to handle the filesystem inside the guest prior to snapshot creation. On Linux this uses QEMU Guest Agent to freeze filesystems. On Windows the guest agent triggers the Volume Shadow Copy Service (VSS) to create application and filesystem-consistent snapshots. | Requires a running guest agent with freeze/thaw support. VSS needs to be properly configured on Windows. `AGENT` is the recommended option when you need stronger consistency and the guest supports it. |
+| `SUSPEND` | Suspend (pause) the VM at the hypervisor level during snapshot creation. | Does not rely on guest tools, but pauses all guest activity and may impact running services. Pausing does not flush guest filesystem or application buffers. |
+| `AGENT_TRY` | Use the guest agent when freeze/thaw support is available. Otherwise pause and resume the VM as with `SUSPEND`. | Useful for mixed guests with and without agent support. The fallback pauses all guest activity and provides the same consistency as `SUSPEND`. |
+
+For example, to snapshot disk `0` of VM `4` using the guest agent with pause fallback:
+
+```shell
+onevm disk-snapshot-create 4 0 "before-upgrade" --fs-freeze AGENT_TRY
+```
+
+{{< alert title="QEMU Guest Agent" type="info" >}}
+For `AGENT` and `AGENT_TRY`, [enable the QEMU Guest Agent channel]({{% relref "product/operation_references/hypervisor_configuration/kvm_driver.md#enabling-qemu-guest-agent" %}}) with `FEATURES = [ GUEST_AGENT = "YES" ]`, and install and start the agent inside the guest. `AGENT_TRY` checks that the agent advertises both freeze and thaw commands before choosing the method.{{< /alert >}}
+
+For powered-off VMs, OpenNebula ignores the selected mode and uses `NONE`. For suspended VMs, use `NONE`.
+
+#### KVM Disk Snapshot Support
+
+The following table shows when each storage driver supports disk snapshot creation:
+
+| Transfer driver (`TM_MAD`) | Powered off (`POWEROFF`) | Suspended (`SUSPENDED`) | Live (`RUNNING`) |
+|---------------------------|-------------------------|------------------------|------------------|
+| `local` | Yes | Yes | Yes |
+| `shared` | Yes | Yes | Yes |
+| `qcow2` | Yes | Yes | Yes |
+| `ssh` | Yes | Yes | Yes |
+| `ceph` | Yes | Yes | Yes |
+| `lvm` | Yes | Yes | Yes |
+| `fs_lvm_ssh` (LVM thin mode) | Yes | Yes | Yes |
+| `netapp` | Yes | Yes | Yes |
+| `purefa` | Yes | Yes | Yes |
+
+All drivers listed support the four live snapshot modes: `NONE`, `AGENT`, `SUSPEND`, and `AGENT_TRY`. Powered-off and suspended snapshots use `NONE`.
 
 {{< alert title="Warning" type="warning" >}}
 If the drivers do not support live `disk-snapshot-create`, suspend or power off the VM before creating the snapshot. Check the corresponding virtualization and storage driver guides for support and limitations. Reverting a disk snapshot always requires the VM to be powered off.{{< /alert >}}
 
 For the driver actions used for live and non-live snapshots, see the [Storage Driver guide]({{% relref "product/integration_references/infrastructure_drivers_development/sd.md#sd-tm" %}}).
-
-{{< alert title="Warning" type="warning" >}}
-Live snapshot support can depend on `DISK/CACHE` and the installed storage driver, libvirt, and QEMU versions. Use a cache mode supported by that combination; `CACHE=writethrough` alone does not establish snapshot compatibility.{{< /alert >}}
 
 ### Persistent Images and Disk Snapshots
 

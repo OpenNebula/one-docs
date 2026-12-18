@@ -261,6 +261,7 @@ Default values for the Ceph drivers can be set in `/var/lib/one/remotes/etc/data
 * `DD_BLOCK_SIZE`: Block size for dd operations (default: 64kB).
 * `SUPPORTED_FS`: Comma-separated list with every file system supported for creating formatted datablocks. Can be set in `/var/lib/one/remotes/etc/datastore/datastore.conf`.
 * `FS_OPTS_<FS>`: Options for creating the file system for formatted datablocks. Can be set in `/var/lib/one/remotes/etc/datastore/datastore.conf` for each file system type.
+* `ONEBEX_TMP_DIR`: Front-end directory for temporary interactive restore files when the destination datastore is not available locally (default: `/var/tmp`). Set in `/var/lib/one/remotes/etc/datastore/datastore.conf`. See [Temporary Restore Files]({{% relref "product/integration_references/infrastructure_drivers_development/interactive_backup.md#temporary-restore-files" %}}) for space and permission requirements.
 
 {{< alert title="Warning" type="warning" >}}
 Before adding a new file system to the `SUPPORTED_FS` list, make sure that the corresponding `mkfs.<fs_name>` command is available in all nodes including Front-end and hypervisor nodes. If an unsupported FS is used by the user the default one will be used.{{< /alert >}}

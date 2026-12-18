@@ -141,16 +141,12 @@ OpenNebula 7.4.2 marks deleted oVirtAPI checkpoints invalid and rejects incremen
 
 ## Ruby 3.3 on AlmaLinux 9 and RHEL 9
 
-Starting with OpenNebula 7.4.3, the packages for AlmaLinux 9 and RHEL 9 are built for Ruby 3.3 instead of the distribution default Ruby 3.0. Ruby 3.3 comes from the `ruby:3.3` module stream of the AppStream repository, which has to be enabled before the installation or upgrade of the Front-end and the hypervisor Nodes:
-
-```shell
-dnf -y module enable ruby:3.3
-```
+Starting with OpenNebula 7.4.3, the packages for AlmaLinux 9 and RHEL 9 are built for Ruby 3.3 instead of the distribution default Ruby 3.0. Ruby 3.3 comes from the `ruby:3.3` module stream of the AppStream repository. The OpenNebula repository enables the stream automatically during the installation or upgrade of the Front-end and the hypervisor Nodes, no manual step is needed.
 
 Take into account the following:
 
 * The module stream replaces the system Ruby, i.e., `/usr/bin/ruby` is Ruby 3.3 after the upgrade. Review any other Ruby software running on the Front-end and the hypervisor Nodes.
-* The upgrade fails on unresolved dependencies if the stream is not enabled, see the [upgrade guide]({{% relref "upgrading_single#upgrade-single" %}}).
+* If a different `ruby` module stream was enabled manually, switch it with `dnf module switch-to ruby:3.3` first, otherwise the installation or upgrade fails on unresolved dependencies.
 * Custom drivers, hooks and other integrations running on the Front-end need to be compatible with Ruby 3.3.
 * The hypervisor Nodes need Ruby 3.3 as well, the Node packages depend on the bundled Ruby gems built for it.
 
@@ -161,3 +157,7 @@ Take into account the following:
 Starting with OpenNebula 7.4.3, the packages for SUSE Linux Enterprise Server 15 run on Ruby 3.4 (`ruby3.4` package from the Basesystem module, available since SP7) instead of the distribution default Ruby 2.5. The new Ruby is installed automatically as a package dependency and all OpenNebula services, commands, and drivers use it, so no action is required.
 
 The system default `/usr/bin/ruby` remains Ruby 2.5. Custom Ruby scripts, hooks, or drivers that load the OpenNebula Ruby libraries must be run with `/usr/bin/ruby.ruby3.4`.
+
+## Virtual Routers With Floating IPv6 Addresses
+
+OpenNebula 7.4.3 does not automatically migrate existing Virtual Router VMs. To apply the floating IPv6 address fix, follow the [Virtual Router upgrade instructions]({{% relref "software/release_information/release_notes/resolved_issues_743.md#virtual-routers-with-floating-ipv6-addresses" %}}).
