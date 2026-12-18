@@ -191,6 +191,9 @@ The configuration file can be found at `/etc/one/ovirtapi-server.yml`. Change th
 * `public_ip`: (Required) Address oVirtAPI advertises to Veeam Workers in HTTPS restore upload URLs. Use an address of the OpenNebula Front-end or the separate oVirtAPI server that Workers can reach on TCP port 443. If restore uploads use a dedicated backup network, set `public_ip` to the oVirtAPI address on that network. The service requires this setting at startup. To route backup downloads over a dedicated network, see [Route Backup Downloads over a Dedicated Network](#42-route-backup-downloads-over-a-dedicated-network).
 * `endpoint_port`: Port used by the OpenNebula RPC endpoint (defaults to 2633).
 * `backup_freeze`: (Optional) Controls which filesystem freeze mode OpenNebula requests when performing backups initiated via the oVirtAPI/Veeam integration. Valid values are `NONE`, `AGENT`, and `SUSPEND`. For details on each mode see the Backup Modes section in the backup guide: [Backup Modes]({{% relref "product/virtual_machines_operation/virtual_machine_backups/operations/#backup-modes" %}}).
+* `active_transfers_path` (Optional) specifies the absolute path to the database file that tracks image transfers, under the `app` section. If omitted or set to `null`, oVirtAPI uses `active_transfers.pstore` inside `tmp_images_path` (by default, `/var/tmp/one_ovirt_wrapper/active_transfers.pstore`). The parent directory of a configured path must already exist and be writable by `oneadmin`. If the file exists, it must be a regular file.
+
+The contents of `tmp_images_path` are cleared when the service starts. To retain image transfer records across service restarts, configure `active_transfers_path` outside that directory.
 
 In the same configuration file, configure the OneBEX port and the port range reserved for interactive restores:
 
@@ -231,6 +234,8 @@ If Apache also serves other sites on this server, move them off ports 80 and 443
 {{< alert title="High availability" type="info" >}}
 
 If the ovirtapi module is going to be configured in High Availability mode, the ovirtapi package needs to be installed and configured in all frontends. Additionally, the `public_ip` must be the VIP address, which is also the one we will use when adding OpenNebula as a Virtualization Platform in Veeam.
+
+Mount the Veeam backup datastore on a shared volume at the same path on every Front-end. Set `app.active_transfers_path` to the same file under the datastore's `BASE_PATH` on every Front-end, for example `/var/lib/one/datastores/<datastore-id>/active_transfers.pstore`. Ensure `oneadmin` has read and write access to the shared database, and keep `app.tmp_images_path` local to each Front-end. This allows the new leader to access the image transfer records needed to finalize backups after a failover. Restart `opennebula-ovirtapi` on every Front-end after changing the configuration.
 
 {{< /alert >}}
 
