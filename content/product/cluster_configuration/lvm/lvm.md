@@ -61,7 +61,7 @@ To create a new SAN/LVM System Datastore, set the following template parameters:
 | `TYPE`        | `SYSTEM_DS`                                                  |
 | `TM_MAD`      | `lvm`                                                        |
 | `DISK_TYPE`   | `BLOCK` (used for volatile disks)                            |
-| `BRIDGE_LIST` | Front-end will use hosts in the list to proxy SAN operations |
+| `BRIDGE_LIST` | Bridge Hosts for monitoring the System Datastore filesystem. |
 
 For example:
 
