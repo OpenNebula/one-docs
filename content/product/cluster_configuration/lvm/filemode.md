@@ -22,6 +22,8 @@ Before performing the procedures outlined in this chapter you must configure acc
 
 First we need to configure hypervisors for LVM operations over the shared SAN storage.
 
+For Hosts using shared DM Multipath devices, see [Storage-aware Host Monitoring]({{% relref "generic_guide#storage-aware-host-monitoring" %}}) for optional storage failure detection and integration with VM HA.
+
 ### Hosts LVM Configuration
 
 Prerequisites:
@@ -220,6 +222,7 @@ The following attributes can be set in `/var/lib/one/remotes/etc/datastore/datas
 
 * `SUPPORTED_FS`: Comma-separated list with every filesystem supported for creating formatted datablocks.
 * `FS_OPTS_<FS>`: Options for creating the filesystem for formatted datablocks. Can be set for each filesystem type.
+* `ONEBEX_TMP_DIR`: Front-end directory for temporary interactive restore files when the destination datastore is not available locally (default: `/var/tmp`). Set in `/var/lib/one/remotes/etc/datastore/datastore.conf`. See [Temporary Restore Files]({{% relref "product/integration_references/infrastructure_drivers_development/interactive_backup.md#temporary-restore-files" %}}) for space and permission requirements.
 
 {{< alert title="Warning" type="warning" >}}
 Before adding a new filesystem to the `SUPPORTED_FS` list make sure that the corresponding `mkfs.<fs_name>` command is available in all Hosts including Front-end and hypervisors. If an unsupported FS is used by the user the default one will be used.

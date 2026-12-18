@@ -340,6 +340,7 @@ NICs are configured under `Network→NIC` and PCI devices under `Network→PCI`{
 | **→CPU_MODEL**        |         | **CPU Model Configuration**              |                                                                                     |
 | →→ MODEL              | string  | Specific CPU model                       | “host-passthrough”,<br/>“core2duo”, etc.                                            |
 | →→ FEATURES           | array   | CPU model features                       | List of features                                                                    |
+| →→ FEATURES_DISABLED  | array   | CPU features hidden from the guest       | List of features                                                                    |
 | **→RAW**              |         | **Raw Configuration Data**               |                                                                                     |
 | →→ TYPE               | string  | Type of raw data                         | “kvm”, “qemu”                                                                       |
 | →→ DATA               | string  | Raw configuration data                   | Any string                                                                          |
@@ -356,6 +357,7 @@ NICs are configured under `Network→NIC` and PCI devices under `Network→PCI`{
 | →→ DEVICE        | string | PCI device ID                | Hexadecimal string         |
 | →→ VENDOR        | string | PCI vendor ID                | Hexadecimal string         |
 | →→ SHORT_ADDRESS | string | PCI address of the device    | Hexadecimal string         |
+| →→ SWITCH        | string | [PCIe switch group label]({{% relref "product/cluster_configuration/pci_passthrough_sriov/generic_devices.md#preserving-pcie-switch-topology" %}}). Each device sharing a label requires `SHORT_ADDRESS`. | Any non-empty string       |
 
 ### Input/Output Configuration
 
@@ -452,6 +454,6 @@ NICs are configured under `Network→NIC` and PCI devices under `Network→PCI`{
 | →→ MODE             | string | Backup mode                      | “FULL”, “INCREMENT”        |
 | →→ INCREMENT_MODE   | string | Incremental backup method        | “CBT”, “SNAPSHOT”          |
 | →→ BACKUP_VOLATILE  | string | Include volatile disks in backup | “Yes”, “No”                |
-| →→ FS_FREEZE        | string | Filesystem freeze method         | “NONE”, “AGENT”, “SUSPEND” |
+| →→ FS_FREEZE        | string | Filesystem freeze method         | “NONE”, “AGENT”, “SUSPEND”, “AGENT_TRY” |
 | →→ KEEP_LAST        | number | Number of backups to keep        | Any positive integer       |
 | →→ DISK_IDS         | string | Disk IDs to back up              | Comma-separated disk IDs   |

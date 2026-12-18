@@ -14,12 +14,20 @@ This page will contain the list of new features in OpenNebula 7.6.0.
 
 ## OpenNebula Core
 
+- Add selectable [disk snapshot freeze modes]({{% relref "product/virtual_machines_operation/virtual_machines/vm_resources.md#creating-disk-snapshots" %}}) through the API and CLI: `NONE`, `AGENT`, `SUSPEND`, and `AGENT_TRY`. Running KVM VMs can use guest-agent filesystem freezing or pause the VM during snapshot creation without saving memory. Backups also support [`AGENT_TRY`]({{% relref "product/virtual_machines_operation/virtual_machine_backups/operations.md#backup-modes" %}}), which uses guest-agent freeze/thaw support when available and falls back to pausing the VM [#7272](https://github.com/OpenNebula/one/issues/7272).
+
 - [Port Mirroring]({{% relref "port_mirroring" %}}) on Open vSwitch networks supports SPAN, RSPAN, GRE, and ERSPAN destinations, source NIC selection, VLAN filtering, and live updates through dedicated API and CLI operations.
 - Restricted-attribute configuration can now [protect a complete vector attribute]({{% relref "oned#oned-conf-restricted-attributes-configuration" %}}), such as `DISK`, `NIC`, or `PCI`, without listing each attribute within the vector separately.
+- PCI passthrough devices can now [retain their physical PCIe switch grouping]({{% relref "product/cluster_configuration/pci_passthrough_sriov/generic_devices.md#preserving-pcie-switch-topology" %}}) inside Virtual Machines running on KVM by sharing a `SWITCH` label. [#8280](https://github.com/OpenNebula/one/issues/8280)
+- The updated [Service Virtual Router appliance]({{% relref "product/virtual_machines_operation/virtual_machines_networking/vrouter.md" %}}) supports IPv6 forwarding and floating IPv6 addresses. On NICs with `FLOATING_ONLY="YES"`, static IPv4 and IPv6 routes now follow the floating address during VRRP failover. See the [upgrade instructions for existing Virtual Routers]({{% relref "software/release_information/release_notes/compatibility.md#virtual-routers-with-floating-ipv6-addresses" %}}) [#2330](https://github.com/OpenNebula/one/issues/2330).
+- Add optional storage-aware Host monitoring for shared DM Multipath storage, enabling detection of storage connectivity failures even when the Host remains reachable through the management network and allowing VM HA recovery to be triggered [#8388](https://github.com/OpenNebula/one/issues/8388).
+- Add a Redfish-based Host fencing example for VM High Availability, providing an alternative to traditional IPMI utilities and hardware-specific fencing agents [#8394](https://github.com/OpenNebula/one/issues/8394).
 
 ## Sunstone
+- Add hook management to Sunstone, allowing administrators to create and manage API-call and state-change hooks for VMs, Hosts, Images, and Virtual Networks. They can configure triggers and execution settings and review execution history, including exit codes, standard output, and standard error, directly in Sunstone [#6863](https://github.com/OpenNebula/one/issues/6863).
 - Redesigned multi-step creation forms with a responsive layout, adaptive step navigation, and a dedicated creation header with progress and cancellation controls [#8038](https://github.com/OpenNebula/one/issues/8038).
 - Add [**Copy link**]({{% relref "fireedge_sunstone#sharing-resource-links" %}}) to Sunstone resource drawers. Users can share a direct link that preserves the target resource and zone through sign-in [#8144](https://github.com/OpenNebula/one/issues/8144).
+- Manage [VM and disk snapshots]({{% relref "product/virtual_machines_operation/virtual_machines/vm_resources.md#vm-guide-2-disk-snapshots" %}}) from separate panels in the VM Snapshot tab. Users can choose a VM or single-disk snapshot, inspect snapshot details and disk snapshot relationships, and manage disk snapshots from the same tab. For KVM disk snapshots, the creation dialog also provides filesystem quiescing options [#7272](https://github.com/OpenNebula/one/issues/7272).
 
 ## API and CLI
 - New parameter `--keep-ha` for CLI command `onezone serversync`, which keeps local [RAFT configuration]({{% relref "frontend_ha.md#server-sync-ha" %}}). Usefull for asymmetric HA deployments.
@@ -30,6 +38,8 @@ This page will contain the list of new features in OpenNebula 7.6.0.
 * Improved control of Provision lifecycle actions. OneForm now tracks Terraform and Ansible executions across service restarts, enables recovery of interrupted operations, and allows users to [cancel an active Provision operation]({{% relref "product/cluster_provisioning/cluster_operations/provision_operations.md#cancelling-an-active-operation" %}}).
 
 ## Integrations
+
+- Add a [configurable temporary directory for interactive restores]({{% relref "product/integration_references/infrastructure_drivers_development/interactive_backup.md#temporary-restore-files" %}}) through `ONEBEX_TMP_DIR` in `datastore.conf` [#8345](https://github.com/OpenNebula/one/issues/8345).
 
 - Added [BlueCat IPAM integration]({{% relref "solutions/integration_blueprints/bluecat_ipam" %}}) using BlueCat Address Manager REST API v2. The integration enables OpenNebula to allocate, reserve, and release IP addresses through BlueCat, supporting both dynamic and explicit IP allocation [#7668](https://github.com/OpenNebula/one/issues/7668).
 
@@ -83,3 +93,4 @@ List of new issues solved in OpenNebula 7.6.
 * Fix OneSwap Shift migrations failing at Image creation, after the conversion had already run, when the Image Datastore's `SAFE_DIRS` did not include `--shift-mount`. OneSwap now checks `SAFE_DIRS` and `RESTRICTED_DIRS` before starting the conversion, and imports into local `fs` datastores without the datastore driver's copy [#8241](https://github.com/OpenNebula/one/issues/8241).
 * Fix unclear OneSwap Shift import failures when the NFS export squashes root. OneSwap now gives the imported disks to `oneadmin` itself and, when the export maps root to an unprivileged user, reports the export policy change needed [#8242](https://github.com/OpenNebula/one/issues/8242).
 * Fix missing validation of `--shift-mount` in OneSwap Shift migrations. `--dry-run` now reports when it is not a mount point or not the export Shift writes to, and the documentation states that the datastore must be mounted beforehand [#8244](https://github.com/OpenNebula/one/issues/8244).
+* Fix Automatically determine Boot Disk ID [#8366](https://github.com/OpenNebula/one/issues/8366).

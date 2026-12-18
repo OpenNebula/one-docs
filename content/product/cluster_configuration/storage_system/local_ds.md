@@ -96,6 +96,7 @@ Be sure to use the same `TM_MAD` for both the System and Image datastores. When 
 - `DD_BLOCK_SIZE`: Block size for dd operations (default: 64kB). Configured in `/var/lib/one/remotes/etc/datastore/fs/fs.conf`.
 - `SUPPORTED_FS`: Comma-separated list of every filesystem supported for creating formatted datablocks. Configured in `/var/lib/one/remotes/etc/datastore/datastore.conf`.
 - `FS_OPTS_<FS>`: Options for creating the filesystem for formatted datablocks. Configured in `/var/lib/one/remotes/etc/datastore/datastore.conf` for each filesystem type.
+- `ONEBEX_TMP_DIR`: Front-end directory for temporary interactive restore files when the destination datastore is not available locally (default: `/var/tmp`). Set in `/var/lib/one/remotes/etc/datastore/datastore.conf`. See [Temporary Restore Files]({{% relref "product/integration_references/infrastructure_drivers_development/interactive_backup.md#temporary-restore-files" %}}) for space and permission requirements.
 - `SPARSE`: When the value is `NO`, the images and disks in the image and System Datastore, respectively, will not be sparsed (i.e. the files will use all assigned space on the Datastore filesystem).
 
 {{< alert title="Warning" type="warning" >}}

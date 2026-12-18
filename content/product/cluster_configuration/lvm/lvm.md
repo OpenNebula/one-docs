@@ -25,6 +25,8 @@ Before performing the operations outlined in this chapter, you must configure ac
 
 In this first step, you will configure hypervisors for LVM operations over the shared SAN storage.
 
+For Hosts using shared DM Multipath devices, see [Storage-aware Host Monitoring]({{% relref "generic_guide#storage-aware-host-monitoring" %}}) for optional storage failure detection and integration with VM HA.
+
 ### Hosts LVM Configuration
 
 Prerequisites: 
@@ -87,8 +89,7 @@ To create a new LVM Image Datastore, set following template parameters:
 | `DS_MAD`          | `lvm`                                                                                                       |
 | `TM_MAD`          | `lvm`                                                                                                       |
 | `DISK_TYPE`       | `BLOCK`                                                                                                     |
-| `BRIDGE_LIST`     | Bridge Hosts for image operations and VG monitoring.                                                        |
-| `LVM_THIN_ENABLE` | (default: `NO`) `YES` to enable [LVM Thin]({{% relref "#lvm-thin" %}}) functionality (RECOMMENDED).         |
+| `BRIDGE_LIST`     | Front-end will use hosts in the list to proxy SAN operations                                                |
 
 The example below illustrates the creation of an LVM Image Datastore:
 
@@ -99,7 +100,6 @@ DS_MAD = lvm
 TM_MAD = lvm
 DISK_TYPE = "BLOCK"
 TYPE = IMAGE_DS
-LVM_THIN_ENABLE = yes
 SAFE_DIRS="/var/tmp /tmp"
 
 > onedatastore create ds_image.conf
@@ -132,6 +132,7 @@ The following attributes can be set in `/var/lib/one/remotes/etc/datastore/datas
 
 * `SUPPORTED_FS`: Comma-separated list with every filesystem supported for creating formatted datablocks.
 * `FS_OPTS_<FS>`: Options for creating the filesystem for formatted datablocks. Can be set for each filesystem type.
+* `ONEBEX_TMP_DIR`: Front-end directory for temporary interactive restore files when the destination datastore is not available locally (default: `/var/tmp`). Set in `/var/lib/one/remotes/etc/datastore/datastore.conf`. See [Temporary Restore Files]({{% relref "product/integration_references/infrastructure_drivers_development/interactive_backup.md#temporary-restore-files" %}}) for space and permission requirements.
 
 {{< alert title="Warning" type="warning" >}}
 Before adding a new filesystem to the `SUPPORTED_FS` list, verify that the corresponding `mkfs.<fs_name>` command is available in all Hosts including the front-end and hypervisors. The system will revert to the default filesystem if an unsupported one is detected.

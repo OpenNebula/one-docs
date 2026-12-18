@@ -1,0 +1,2627 @@
+{
+    "openapi": "3.0.0",
+    "info": {
+        "title": "OneLLM API",
+        "version": "v1",
+        "description": "The OpenNebula OneLLM API manages OneLLM Models and Model Deployments on OneKS Clusters. It uses the same backend (and therefore the same base URL) as OneKS, using the endpoints under the `/models/` and `/model-deployments/` prefixes.\n"
+    },
+    "servers": [
+        {
+            "url": "http://oneks.example.server:{port}/api/v1",
+            "description": "Default OneKS API server",
+            "variables": {
+                "port": {
+                    "default": "10780",
+                    "description": "Port where the OneKS API is listening",
+                    "enum": [
+                        "10780"
+                    ]
+                }
+            }
+        }
+    ],
+    "tags": [
+        {
+            "name": "models",
+            "description": "Register and manage OneLLM Models and inspect model sources."
+        },
+        {
+            "name": "model-deployments",
+            "description": "Deploy and manage Models on OneKS clusters."
+        },
+        {
+            "name": "monitoring",
+            "description": "Receive Model Deployment lifecycle events."
+        }
+    ],
+    "paths": {
+        "/models/sources": {
+            "get": {
+                "tags": [
+                    "models"
+                ],
+                "summary": "List Model sources",
+                "description": "Returns supported Model source types.",
+                "responses": {
+                    "200": {
+                        "description": "Source identifiers",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "string",
+                                        "enum": [
+                                            "huggingface"
+                                        ]
+                                    }
+                                },
+                                "example": [
+                                    "huggingface"
+                                ]
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/403"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/500"
+                    }
+                }
+            }
+        },
+        "/models/sources/{source}/inputs": {
+            "get": {
+                "tags": [
+                    "models"
+                ],
+                "summary": "Get Model source inputs",
+                "description": "Returns input definitions for the selected Model source.",
+                "parameters": [
+                    {
+                        "name": "source",
+                        "in": "path",
+                        "required": true,
+                        "description": "Supported Model source.",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "huggingface"
+                            ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Source input definitions",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/UserInput"
+                                    }
+                                },
+                                "example": [
+                                    {
+                                        "name": "reference",
+                                        "description": "Hugging Face model repository identifier in owner/model format.",
+                                        "type": "string",
+                                        "mandatory": true
+                                    },
+                                    {
+                                        "name": "revision",
+                                        "description": "Repository branch, tag, or commit hash to use.",
+                                        "type": "string",
+                                        "default": "main",
+                                        "mandatory": true
+                                    },
+                                    {
+                                        "name": "token",
+                                        "description": "Hugging Face access token required for private or gated models.",
+                                        "type": "string",
+                                        "sensitive": true
+                                    }
+                                ]
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/403"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/500"
+                    }
+                }
+            }
+        },
+        "/models": {
+            "get": {
+                "tags": [
+                    "models"
+                ],
+                "summary": "List registered Models",
+                "description": "Returns registered Models visible to the caller.",
+                "parameters": [
+                    {
+                        "name": "include_sensitive",
+                        "in": "query",
+                        "required": false,
+                        "description": "Return source credentials only when explicitly requested by the owning user or a oneadmin group member. Group ownership alone does not grant access to secrets.",
+                        "schema": {
+                            "type": "boolean",
+                            "default": false
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Model document array",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/Model"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/403"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/500"
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "models"
+                ],
+                "summary": "Register a Model",
+                "description": "Registers a Model.",
+                "parameters": [
+                    {
+                        "name": "include_sensitive",
+                        "in": "query",
+                        "required": false,
+                        "description": "Return source credentials only when explicitly requested by the owning user or a oneadmin group member. Group ownership alone does not grant access to secrets.",
+                        "schema": {
+                            "type": "boolean",
+                            "default": false
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "name": {
+                                        "type": "string",
+                                        "description": "RFC 1123 name: lowercase letters, digits and hyphens; start and end with a letter or digit.",
+                                        "minLength": 1,
+                                        "maxLength": 63,
+                                        "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$"
+                                    },
+                                    "description": {
+                                        "type": "string",
+                                        "nullable": true
+                                    },
+                                    "publisher": {
+                                        "type": "string",
+                                        "nullable": true
+                                    },
+                                    "source": {
+                                        "type": "object",
+                                        "properties": {
+                                            "type": {
+                                                "type": "string",
+                                                "description": "Model source identifier.",
+                                                "enum": [
+                                                    "huggingface"
+                                                ]
+                                            },
+                                            "reference": {
+                                                "type": "string",
+                                                "description": "Hugging Face repository identifier in owner/model format.",
+                                                "minLength": 1,
+                                                "example": "Qwen/Qwen3-8B"
+                                            },
+                                            "revision": {
+                                                "type": "string",
+                                                "description": "Branch, tag or commit hash. Required in API input; interactive forms offer main as the default.",
+                                                "minLength": 1,
+                                                "example": "main"
+                                            },
+                                            "credentials": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "token": {
+                                                        "type": "string",
+                                                        "description": "Hugging Face token with access to the repository.",
+                                                        "minLength": 1,
+                                                        "format": "password"
+                                                    }
+                                                },
+                                                "required": [
+                                                    "token"
+                                                ]
+                                            }
+                                        },
+                                        "required": [
+                                            "type",
+                                            "reference",
+                                            "revision"
+                                        ],
+                                        "additionalProperties": false
+                                    }
+                                },
+                                "required": [
+                                    "name",
+                                    "source"
+                                ],
+                                "additionalProperties": false
+                            },
+                            "example": {
+                                "name": "qwen3-8b",
+                                "source": {
+                                    "type": "huggingface",
+                                    "reference": "Qwen/Qwen3-8B",
+                                    "revision": "main"
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Registered Model document",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Model"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/404"
+                    },
+                    "405": {
+                        "$ref": "#/components/responses/405"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/500"
+                    }
+                }
+            }
+        },
+        "/models/{id}": {
+            "get": {
+                "tags": [
+                    "models"
+                ],
+                "summary": "Get a registered Model",
+                "description": "Returns a registered Model.",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "description": "Registered Model ID.",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "include_sensitive",
+                        "in": "query",
+                        "required": false,
+                        "description": "Return source credentials only when explicitly requested by the owning user or a oneadmin group member. Group ownership alone does not grant access to secrets.",
+                        "schema": {
+                            "type": "boolean",
+                            "default": false
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Model document",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Model"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/404"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/500"
+                    }
+                }
+            },
+            "patch": {
+                "tags": [
+                    "models"
+                ],
+                "summary": "Update Model metadata",
+                "description": "Updates Model metadata.",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "description": "Registered Model ID.",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "include_sensitive",
+                        "in": "query",
+                        "required": false,
+                        "description": "Return source credentials only when explicitly requested by the owning user or a oneadmin group member. Group ownership alone does not grant access to secrets.",
+                        "schema": {
+                            "type": "boolean",
+                            "default": false
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "name": {
+                                        "type": "string",
+                                        "description": "RFC 1123 name: lowercase letters, digits and hyphens; start and end with a letter or digit.",
+                                        "minLength": 1,
+                                        "maxLength": 63,
+                                        "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$"
+                                    },
+                                    "description": {
+                                        "type": "string",
+                                        "nullable": true
+                                    },
+                                    "publisher": {
+                                        "type": "string",
+                                        "nullable": true
+                                    }
+                                },
+                                "minProperties": 1,
+                                "additionalProperties": false,
+                                "description": "Metadata-only update. Source identity, revision and credentials cannot be changed."
+                            },
+                            "example": {
+                                "description": "Approved inference model"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Updated Model document",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Model"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/404"
+                    },
+                    "405": {
+                        "$ref": "#/components/responses/405"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/500"
+                    }
+                }
+            },
+            "delete": {
+                "tags": [
+                    "models"
+                ],
+                "summary": "Delete a Model registration",
+                "description": "Deletes a Model registration.",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "description": "Registered Model ID.",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "$ref": "#/components/responses/204"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/404"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/500"
+                    }
+                }
+            }
+        },
+        "/model-deployments/preview": {
+            "post": {
+                "tags": [
+                    "model-deployments"
+                ],
+                "summary": "Preview a Model Deployment manifest",
+                "description": "Generates a manifest preview for a Model Deployment.",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "name": {
+                                        "type": "string",
+                                        "description": "RFC 1123 name: lowercase letters, digits and hyphens; start and end with a letter or digit.",
+                                        "minLength": 1,
+                                        "maxLength": 63,
+                                        "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$"
+                                    },
+                                    "description": {
+                                        "type": "string",
+                                        "nullable": true
+                                    },
+                                    "model_id": {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "description": "Registered Model ID."
+                                    },
+                                    "cluster_id": {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "description": "Eligible OneKS Kubernetes Cluster ID."
+                                    },
+                                    "orchestrator": {
+                                        "type": "object",
+                                        "properties": {
+                                            "type": {
+                                                "type": "string",
+                                                "enum": [
+                                                    "kserve"
+                                                ]
+                                            }
+                                        },
+                                        "required": [
+                                            "type"
+                                        ],
+                                        "additionalProperties": false,
+                                        "description": "KServe serving-resource orchestration on the shared OneLLM Ready platform. No additional standard inputs."
+                                    },
+                                    "engine": {
+                                        "type": "object",
+                                        "properties": {
+                                            "type": {
+                                                "type": "string",
+                                                "enum": [
+                                                    "vllm"
+                                                ]
+                                            }
+                                        },
+                                        "required": [
+                                            "type"
+                                        ],
+                                        "additionalProperties": false,
+                                        "description": "vLLM runtime. GPU=0 selects the CPU image; a positive GPU count selects the GPU image. No additional standard inputs."
+                                    },
+                                    "roles": {
+                                        "type": "object",
+                                        "properties": {
+                                            "main": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "replicas": {
+                                                        "type": "integer",
+                                                        "enum": [
+                                                            1
+                                                        ],
+                                                        "description": "The standard configuration supports one main replica."
+                                                    },
+                                                    "resources": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "cpu": {
+                                                                "type": "number",
+                                                                "minimum": 0,
+                                                                "exclusiveMinimum": true,
+                                                                "description": "Positive finite CPU core request; fractional values are accepted.",
+                                                                "example": 4
+                                                            },
+                                                            "memory": {
+                                                                "type": "string",
+                                                                "description": "Positive Kubernetes memory quantity.",
+                                                                "pattern": "^(?:[1-9]\\d*(?:\\.\\d+)?|0\\.\\d*[1-9]\\d*)(?:[KMGTPE]i|[numkKMGTPE]|[eE][+-]?\\d+)?$",
+                                                                "example": "16Gi"
+                                                            },
+                                                            "gpu": {
+                                                                "type": "integer",
+                                                                "minimum": 0,
+                                                                "description": "NVIDIA GPU count. Use 0 for CPU inference.",
+                                                                "example": 0
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "cpu",
+                                                            "memory",
+                                                            "gpu"
+                                                        ],
+                                                        "additionalProperties": false
+                                                    }
+                                                },
+                                                "required": [
+                                                    "replicas",
+                                                    "resources"
+                                                ],
+                                                "additionalProperties": false
+                                            }
+                                        },
+                                        "required": [
+                                            "main"
+                                        ],
+                                        "additionalProperties": false
+                                    }
+                                },
+                                "required": [
+                                    "name",
+                                    "model_id",
+                                    "cluster_id",
+                                    "orchestrator",
+                                    "engine",
+                                    "roles"
+                                ],
+                                "additionalProperties": false,
+                                "description": "Structured creation settings. Preview accepts this object without a manifest."
+                            },
+                            "example": {
+                                "name": "example-inference",
+                                "model_id": 12,
+                                "cluster_id": 7,
+                                "orchestrator": {
+                                    "type": "kserve"
+                                },
+                                "engine": {
+                                    "type": "vllm"
+                                },
+                                "roles": {
+                                    "main": {
+                                        "replicas": 1,
+                                        "resources": {
+                                            "cpu": 4,
+                                            "memory": "16Gi",
+                                            "gpu": 0
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Generated manifest",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "manifest": {
+                                            "type": "string",
+                                            "description": "Generated Kubernetes YAML. Contains $ONEKS_DEPLOYMENT_ID until a deployment is allocated."
+                                        }
+                                    },
+                                    "required": [
+                                        "manifest"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/404"
+                    },
+                    "405": {
+                        "$ref": "#/components/responses/405"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/500"
+                    }
+                }
+            }
+        },
+        "/model-deployments/engines": {
+            "get": {
+                "tags": [
+                    "model-deployments"
+                ],
+                "summary": "List inference engines",
+                "description": "Returns supported inference engine types.",
+                "responses": {
+                    "200": {
+                        "description": "Engine identifiers",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "string",
+                                        "enum": [
+                                            "vllm"
+                                        ]
+                                    }
+                                },
+                                "example": [
+                                    "vllm"
+                                ]
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/403"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/500"
+                    }
+                }
+            }
+        },
+        "/model-deployments/engines/{type}/inputs": {
+            "get": {
+                "tags": [
+                    "model-deployments"
+                ],
+                "summary": "Get engine inputs",
+                "description": "Returns input definitions for the selected inference engine.",
+                "parameters": [
+                    {
+                        "name": "type",
+                        "in": "path",
+                        "required": true,
+                        "description": "Supported engine identifier.",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "vllm"
+                            ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Engine input definitions",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/UserInput"
+                                    }
+                                },
+                                "example": []
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/403"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/500"
+                    }
+                }
+            }
+        },
+        "/model-deployments/orchestrators": {
+            "get": {
+                "tags": [
+                    "model-deployments"
+                ],
+                "summary": "List deployment orchestrators",
+                "description": "Returns supported orchestrator types.",
+                "responses": {
+                    "200": {
+                        "description": "Orchestrator identifiers",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "string",
+                                        "enum": [
+                                            "kserve"
+                                        ]
+                                    }
+                                },
+                                "example": [
+                                    "kserve"
+                                ]
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/403"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/500"
+                    }
+                }
+            }
+        },
+        "/model-deployments/orchestrators/{type}/inputs": {
+            "get": {
+                "tags": [
+                    "model-deployments"
+                ],
+                "summary": "Get orchestrator inputs",
+                "description": "Returns input definitions for the selected orchestrator.",
+                "parameters": [
+                    {
+                        "name": "type",
+                        "in": "path",
+                        "required": true,
+                        "description": "Supported orchestrator identifier.",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "kserve"
+                            ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Orchestrator input definitions",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/UserInput"
+                                    }
+                                },
+                                "example": []
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/403"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/500"
+                    }
+                }
+            }
+        },
+        "/model-deployments": {
+            "get": {
+                "tags": [
+                    "model-deployments"
+                ],
+                "summary": "List Model Deployments",
+                "description": "Returns Model Deployments visible to the caller.",
+                "responses": {
+                    "200": {
+                        "description": "Model Deployment document array",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/ModelDeployment"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/403"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/500"
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "model-deployments"
+                ],
+                "summary": "Create a Model Deployment",
+                "description": "Creates a Model Deployment and starts asynchronous provisioning.",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "name": {
+                                        "type": "string",
+                                        "description": "RFC 1123 name: lowercase letters, digits and hyphens; start and end with a letter or digit.",
+                                        "minLength": 1,
+                                        "maxLength": 63,
+                                        "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$"
+                                    },
+                                    "description": {
+                                        "type": "string",
+                                        "nullable": true
+                                    },
+                                    "model_id": {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "description": "Registered Model ID."
+                                    },
+                                    "cluster_id": {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "description": "Eligible OneKS Kubernetes Cluster ID."
+                                    },
+                                    "orchestrator": {
+                                        "type": "object",
+                                        "properties": {
+                                            "type": {
+                                                "type": "string",
+                                                "enum": [
+                                                    "kserve"
+                                                ]
+                                            }
+                                        },
+                                        "required": [
+                                            "type"
+                                        ],
+                                        "additionalProperties": false,
+                                        "description": "KServe serving-resource orchestration on the shared OneLLM Ready platform. No additional standard inputs."
+                                    },
+                                    "engine": {
+                                        "type": "object",
+                                        "properties": {
+                                            "type": {
+                                                "type": "string",
+                                                "enum": [
+                                                    "vllm"
+                                                ]
+                                            }
+                                        },
+                                        "required": [
+                                            "type"
+                                        ],
+                                        "additionalProperties": false,
+                                        "description": "vLLM runtime. GPU=0 selects the CPU image; a positive GPU count selects the GPU image. No additional standard inputs."
+                                    },
+                                    "roles": {
+                                        "type": "object",
+                                        "properties": {
+                                            "main": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "replicas": {
+                                                        "type": "integer",
+                                                        "enum": [
+                                                            1
+                                                        ],
+                                                        "description": "The standard configuration supports one main replica."
+                                                    },
+                                                    "resources": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "cpu": {
+                                                                "type": "number",
+                                                                "minimum": 0,
+                                                                "exclusiveMinimum": true,
+                                                                "description": "Positive finite CPU core request; fractional values are accepted.",
+                                                                "example": 4
+                                                            },
+                                                            "memory": {
+                                                                "type": "string",
+                                                                "description": "Positive Kubernetes memory quantity.",
+                                                                "pattern": "^(?:[1-9]\\d*(?:\\.\\d+)?|0\\.\\d*[1-9]\\d*)(?:[KMGTPE]i|[numkKMGTPE]|[eE][+-]?\\d+)?$",
+                                                                "example": "16Gi"
+                                                            },
+                                                            "gpu": {
+                                                                "type": "integer",
+                                                                "minimum": 0,
+                                                                "description": "NVIDIA GPU count. Use 0 for CPU inference.",
+                                                                "example": 0
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "cpu",
+                                                            "memory",
+                                                            "gpu"
+                                                        ],
+                                                        "additionalProperties": false
+                                                    }
+                                                },
+                                                "required": [
+                                                    "replicas",
+                                                    "resources"
+                                                ],
+                                                "additionalProperties": false
+                                            }
+                                        },
+                                        "required": [
+                                            "main"
+                                        ],
+                                        "additionalProperties": false
+                                    },
+                                    "manifest": {
+                                        "type": "string",
+                                        "description": "Optional complete Kubernetes YAML manifest. When supplied, it replaces automatic manifest generation. Preserve managed names, namespaces, model/cache identities and monitoring metadata; $ONEKS_DEPLOYMENT_ID is replaced after allocation.",
+                                        "minLength": 1
+                                    }
+                                },
+                                "required": [
+                                    "name",
+                                    "model_id",
+                                    "cluster_id",
+                                    "orchestrator",
+                                    "engine",
+                                    "roles"
+                                ],
+                                "additionalProperties": false
+                            },
+                            "example": {
+                                "name": "example-inference",
+                                "model_id": 12,
+                                "cluster_id": 7,
+                                "orchestrator": {
+                                    "type": "kserve"
+                                },
+                                "engine": {
+                                    "type": "vllm"
+                                },
+                                "roles": {
+                                    "main": {
+                                        "replicas": 1,
+                                        "resources": {
+                                            "cpu": 4,
+                                            "memory": "16Gi",
+                                            "gpu": 0
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Deployment document; provisioning started",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ModelDeployment"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/404"
+                    },
+                    "405": {
+                        "$ref": "#/components/responses/405"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/500"
+                    }
+                }
+            }
+        },
+        "/model-deployments/{id}": {
+            "get": {
+                "tags": [
+                    "model-deployments"
+                ],
+                "summary": "Get a Model Deployment",
+                "description": "Returns a Model Deployment.",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "description": "Model Deployment ID.",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Model Deployment document",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ModelDeployment"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/404"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/500"
+                    }
+                }
+            },
+            "patch": {
+                "tags": [
+                    "model-deployments"
+                ],
+                "summary": "Update Model Deployment metadata",
+                "description": "Updates Model Deployment metadata.",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "description": "Model Deployment ID.",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "name": {
+                                        "type": "string",
+                                        "description": "RFC 1123 name: lowercase letters, digits and hyphens; start and end with a letter or digit.",
+                                        "minLength": 1,
+                                        "maxLength": 63,
+                                        "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$"
+                                    },
+                                    "description": {
+                                        "type": "string",
+                                        "nullable": true
+                                    }
+                                },
+                                "minProperties": 1,
+                                "additionalProperties": false,
+                                "description": "Metadata-only update. The Model, Cluster, orchestrator, engine, capacity and saved manifest are immutable through this operation."
+                            },
+                            "example": {
+                                "description": "Updated deployment description"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Updated Model Deployment document",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ModelDeployment"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/404"
+                    },
+                    "405": {
+                        "$ref": "#/components/responses/405"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/500"
+                    }
+                }
+            },
+            "delete": {
+                "tags": [
+                    "model-deployments"
+                ],
+                "summary": "Delete a Model Deployment",
+                "description": "Starts asynchronous deletion of a Model Deployment.",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "description": "Model Deployment ID.",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "202": {
+                        "$ref": "#/components/responses/202"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/404"
+                    },
+                    "405": {
+                        "$ref": "#/components/responses/405"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/500"
+                    }
+                }
+            }
+        },
+        "/models/{id}/chmod": {
+            "post": {
+                "tags": [
+                    "models"
+                ],
+                "summary": "Change Model permissions",
+                "description": "Changes the permissions of a Model.",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "description": "Registered Model ID.",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "octet": {
+                                        "type": "string",
+                                        "description": "New permissions in octal format (for example, `640`)."
+                                    }
+                                },
+                                "required": [
+                                    "octet"
+                                ]
+                            },
+                            "example": {
+                                "octet": "640"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "204": {
+                        "$ref": "#/components/responses/204"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/404"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/500"
+                    }
+                }
+            }
+        },
+        "/models/{id}/chown": {
+            "post": {
+                "tags": [
+                    "models"
+                ],
+                "summary": "Change Model owner",
+                "description": "Changes the owner of a Model.",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "description": "Registered Model ID.",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "owner_id": {
+                                        "type": "integer",
+                                        "description": "New owner user ID."
+                                    },
+                                    "group_id": {
+                                        "type": "integer",
+                                        "description": "Optional new group ID. If omitted, the current group is preserved."
+                                    }
+                                },
+                                "required": [
+                                    "owner_id"
+                                ]
+                            },
+                            "example": {
+                                "owner_id": 42,
+                                "group_id": 100
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "204": {
+                        "$ref": "#/components/responses/204"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/404"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/500"
+                    }
+                }
+            }
+        },
+        "/models/{id}/chgrp": {
+            "post": {
+                "tags": [
+                    "models"
+                ],
+                "summary": "Change Model group",
+                "description": "Changes the group of a Model.",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "description": "Registered Model ID.",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "group_id": {
+                                        "type": "integer",
+                                        "description": "New group ID."
+                                    }
+                                },
+                                "required": [
+                                    "group_id"
+                                ]
+                            },
+                            "example": {
+                                "group_id": 100
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "204": {
+                        "$ref": "#/components/responses/204"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/404"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/500"
+                    }
+                }
+            }
+        },
+        "/model-deployments/{id}/chmod": {
+            "post": {
+                "tags": [
+                    "model-deployments"
+                ],
+                "summary": "Change Model Deployment permissions",
+                "description": "Changes the permissions of a Model Deployment.",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "description": "Model Deployment ID.",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "octet": {
+                                        "type": "string",
+                                        "description": "New permissions in octal format (for example, `640`)."
+                                    }
+                                },
+                                "required": [
+                                    "octet"
+                                ]
+                            },
+                            "example": {
+                                "octet": "640"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "204": {
+                        "$ref": "#/components/responses/204"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/404"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/500"
+                    }
+                }
+            }
+        },
+        "/model-deployments/{id}/chown": {
+            "post": {
+                "tags": [
+                    "model-deployments"
+                ],
+                "summary": "Change Model Deployment owner",
+                "description": "Changes the owner of a Model Deployment.",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "description": "Model Deployment ID.",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "owner_id": {
+                                        "type": "integer",
+                                        "description": "New owner user ID."
+                                    },
+                                    "group_id": {
+                                        "type": "integer",
+                                        "description": "Optional new group ID. If omitted, the current group is preserved."
+                                    }
+                                },
+                                "required": [
+                                    "owner_id"
+                                ]
+                            },
+                            "example": {
+                                "owner_id": 42,
+                                "group_id": 100
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "204": {
+                        "$ref": "#/components/responses/204"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/404"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/500"
+                    }
+                }
+            }
+        },
+        "/model-deployments/{id}/chgrp": {
+            "post": {
+                "tags": [
+                    "model-deployments"
+                ],
+                "summary": "Change Model Deployment group",
+                "description": "Changes the group of a Model Deployment.",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "description": "Model Deployment ID.",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "group_id": {
+                                        "type": "integer",
+                                        "description": "New group ID."
+                                    }
+                                },
+                                "required": [
+                                    "group_id"
+                                ]
+                            },
+                            "example": {
+                                "group_id": 100
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "204": {
+                        "$ref": "#/components/responses/204"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/404"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/500"
+                    }
+                }
+            }
+        },
+        "/model-deployments/{id}/logs": {
+            "get": {
+                "tags": [
+                    "model-deployments"
+                ],
+                "summary": "Get Model Deployment lifecycle logs",
+                "description": "Returns Model Deployment lifecycle logs.",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "description": "Model Deployment ID.",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "required": false,
+                        "description": "One-based page number.",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "default": 1
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "required": false,
+                        "description": "Log entries per page.",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "default": 100
+                        }
+                    },
+                    {
+                        "name": "all",
+                        "in": "query",
+                        "required": false,
+                        "description": "Return the complete log history instead of one page.",
+                        "schema": {
+                            "type": "boolean"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Model Deployment lifecycle log snapshot",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "mode": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "all"
+                                                    ]
+                                                },
+                                                "page": {
+                                                    "type": "integer"
+                                                },
+                                                "per_page": {
+                                                    "type": "integer"
+                                                },
+                                                "total_pages": {
+                                                    "type": "integer"
+                                                },
+                                                "total_lines": {
+                                                    "type": "integer"
+                                                }
+                                            },
+                                            "required": [
+                                                "total_lines"
+                                            ]
+                                        },
+                                        "lines": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "level": {
+                                                        "type": "string"
+                                                    },
+                                                    "text": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "required": [
+                                                    "level",
+                                                    "text"
+                                                ]
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "meta",
+                                        "lines"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/404"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/500"
+                    }
+                }
+            }
+        },
+        "/model-deployments/{id}/recover": {
+            "post": {
+                "tags": [
+                    "model-deployments"
+                ],
+                "summary": "Recover a Model Deployment",
+                "description": "Applies a recovery action to a Model Deployment.",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "description": "Model Deployment ID.",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "action": {
+                                        "type": "string",
+                                        "default": "retry",
+                                        "enum": [
+                                            "retry",
+                                            "success",
+                                            "failure",
+                                            "delete-db"
+                                        ],
+                                        "description": "Recovery action. delete-db removes only the deployment record and leaves Kubernetes resources."
+                                    }
+                                },
+                                "additionalProperties": false
+                            },
+                            "example": {
+                                "action": "retry"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "202": {
+                        "$ref": "#/components/responses/202"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/404"
+                    },
+                    "405": {
+                        "$ref": "#/components/responses/405"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/500"
+                    }
+                }
+            }
+        },
+        "/model-deployments/{id}/events": {
+            "post": {
+                "tags": [
+                    "monitoring"
+                ],
+                "summary": "Dispatch a Model Deployment lifecycle event",
+                "description": "Receives encrypted lifecycle events for a Model Deployment.",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "description": "Model Deployment ID.",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "description": "AES-256-GCM encrypted monitor payload encoded as Base64.",
+                                "properties": {
+                                    "payload": {
+                                        "type": "string",
+                                        "format": "byte",
+                                        "description": "Base64-encoded nonce, ciphertext and authentication tag."
+                                    }
+                                },
+                                "required": [
+                                    "payload"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "204": {
+                        "$ref": "#/components/responses/204"
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/404"
+                    },
+                    "405": {
+                        "$ref": "#/components/responses/405"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/409"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/500"
+                    }
+                }
+            }
+        }
+    },
+    "components": {
+        "schemas": {
+            "Model": {
+                "type": "object",
+                "description": "OpenNebula JSON document representing a registered OneLLM model",
+                "properties": {
+                    "DOCUMENT": {
+                        "type": "object",
+                        "properties": {
+                            "ID": {
+                                "type": "string",
+                                "description": "ID of the resource in OpenNebula"
+                            },
+                            "UID": {
+                                "type": "string",
+                                "description": "User ID"
+                            },
+                            "GID": {
+                                "type": "string",
+                                "description": "Group ID"
+                            },
+                            "UNAME": {
+                                "type": "string",
+                                "description": "Username"
+                            },
+                            "GNAME": {
+                                "type": "string",
+                                "description": "Group name"
+                            },
+                            "NAME": {
+                                "type": "string",
+                                "description": "Name of the object"
+                            },
+                            "TYPE": {
+                                "type": "string",
+                                "description": "OpenNebula document type.",
+                                "enum": [
+                                    "122"
+                                ]
+                            },
+                            "PERMISSIONS": {
+                                "type": "object",
+                                "description": "Permission bits for the object (U: Use, M: Manage, A: Admin)",
+                                "properties": {
+                                    "OWNER_U": {
+                                        "type": "string",
+                                        "enum": [
+                                            "0",
+                                            "1"
+                                        ]
+                                    },
+                                    "OWNER_M": {
+                                        "type": "string",
+                                        "enum": [
+                                            "0",
+                                            "1"
+                                        ]
+                                    },
+                                    "OWNER_A": {
+                                        "type": "string",
+                                        "enum": [
+                                            "0",
+                                            "1"
+                                        ]
+                                    },
+                                    "GROUP_U": {
+                                        "type": "string",
+                                        "enum": [
+                                            "0",
+                                            "1"
+                                        ]
+                                    },
+                                    "GROUP_M": {
+                                        "type": "string",
+                                        "enum": [
+                                            "0",
+                                            "1"
+                                        ]
+                                    },
+                                    "GROUP_A": {
+                                        "type": "string",
+                                        "enum": [
+                                            "0",
+                                            "1"
+                                        ]
+                                    },
+                                    "OTHER_U": {
+                                        "type": "string",
+                                        "enum": [
+                                            "0",
+                                            "1"
+                                        ]
+                                    },
+                                    "OTHER_M": {
+                                        "type": "string",
+                                        "enum": [
+                                            "0",
+                                            "1"
+                                        ]
+                                    },
+                                    "OTHER_A": {
+                                        "type": "string",
+                                        "enum": [
+                                            "0",
+                                            "1"
+                                        ]
+                                    }
+                                }
+                            },
+                            "TEMPLATE": {
+                                "type": "object",
+                                "properties": {
+                                    "MODEL_BODY": {
+                                        "type": "object",
+                                        "properties": {
+                                            "name": {
+                                                "type": "string",
+                                                "description": "RFC 1123 name: lowercase letters, digits and hyphens; start and end with a letter or digit.",
+                                                "minLength": 1,
+                                                "maxLength": 63,
+                                                "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$"
+                                            },
+                                            "description": {
+                                                "type": "string",
+                                                "nullable": true
+                                            },
+                                            "publisher": {
+                                                "type": "string",
+                                                "nullable": true
+                                            },
+                                            "source": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "type": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "huggingface"
+                                                        ]
+                                                    },
+                                                    "reference": {
+                                                        "type": "string",
+                                                        "description": "Registered repository identifier."
+                                                    },
+                                                    "revision": {
+                                                        "type": "string",
+                                                        "description": "Commit SHA resolved during registration."
+                                                    },
+                                                    "size": {
+                                                        "type": "integer",
+                                                        "format": "int64",
+                                                        "minimum": 1,
+                                                        "description": "Repository size in bytes resolved from source file metadata."
+                                                    },
+                                                    "credentials": {
+                                                        "description": "Omitted if no credentials were registered. Otherwise __redacted__ by default. The credentials object is returned only with include_sensitive=true for the owning user or oneadmin.",
+                                                        "oneOf": [
+                                                            {
+                                                                "type": "string",
+                                                                "enum": [
+                                                                    "__redacted__"
+                                                                ]
+                                                            },
+                                                            {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "token": {
+                                                                        "type": "string",
+                                                                        "description": "Hugging Face token with access to the repository.",
+                                                                        "minLength": 1,
+                                                                        "format": "password"
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "token"
+                                                                ]
+                                                            }
+                                                        ]
+                                                    }
+                                                },
+                                                "required": [
+                                                    "type",
+                                                    "reference",
+                                                    "revision"
+                                                ]
+                                            },
+                                            "registration_time": {
+                                                "type": "integer",
+                                                "format": "int64",
+                                                "minimum": 0,
+                                                "description": "Registration time as Unix seconds."
+                                            }
+                                        },
+                                        "required": [
+                                            "name",
+                                            "source",
+                                            "registration_time"
+                                        ]
+                                    }
+                                },
+                                "required": [
+                                    "MODEL_BODY"
+                                ]
+                            }
+                        },
+                        "required": [
+                            "TEMPLATE"
+                        ]
+                    }
+                },
+                "required": [
+                    "DOCUMENT"
+                ]
+            },
+            "ModelDeployment": {
+                "type": "object",
+                "description": "OpenNebula JSON document representing a OneLLM model deployment",
+                "properties": {
+                    "DOCUMENT": {
+                        "type": "object",
+                        "properties": {
+                            "ID": {
+                                "type": "string",
+                                "description": "ID of the resource in OpenNebula"
+                            },
+                            "UID": {
+                                "type": "string",
+                                "description": "User ID"
+                            },
+                            "GID": {
+                                "type": "string",
+                                "description": "Group ID"
+                            },
+                            "UNAME": {
+                                "type": "string",
+                                "description": "Username"
+                            },
+                            "GNAME": {
+                                "type": "string",
+                                "description": "Group name"
+                            },
+                            "NAME": {
+                                "type": "string",
+                                "description": "Name of the object"
+                            },
+                            "TYPE": {
+                                "type": "string",
+                                "description": "OpenNebula document type.",
+                                "enum": [
+                                    "123"
+                                ]
+                            },
+                            "PERMISSIONS": {
+                                "type": "object",
+                                "description": "Permission bits for the object (U: Use, M: Manage, A: Admin)",
+                                "properties": {
+                                    "OWNER_U": {
+                                        "type": "string",
+                                        "enum": [
+                                            "0",
+                                            "1"
+                                        ]
+                                    },
+                                    "OWNER_M": {
+                                        "type": "string",
+                                        "enum": [
+                                            "0",
+                                            "1"
+                                        ]
+                                    },
+                                    "OWNER_A": {
+                                        "type": "string",
+                                        "enum": [
+                                            "0",
+                                            "1"
+                                        ]
+                                    },
+                                    "GROUP_U": {
+                                        "type": "string",
+                                        "enum": [
+                                            "0",
+                                            "1"
+                                        ]
+                                    },
+                                    "GROUP_M": {
+                                        "type": "string",
+                                        "enum": [
+                                            "0",
+                                            "1"
+                                        ]
+                                    },
+                                    "GROUP_A": {
+                                        "type": "string",
+                                        "enum": [
+                                            "0",
+                                            "1"
+                                        ]
+                                    },
+                                    "OTHER_U": {
+                                        "type": "string",
+                                        "enum": [
+                                            "0",
+                                            "1"
+                                        ]
+                                    },
+                                    "OTHER_M": {
+                                        "type": "string",
+                                        "enum": [
+                                            "0",
+                                            "1"
+                                        ]
+                                    },
+                                    "OTHER_A": {
+                                        "type": "string",
+                                        "enum": [
+                                            "0",
+                                            "1"
+                                        ]
+                                    }
+                                }
+                            },
+                            "TEMPLATE": {
+                                "type": "object",
+                                "properties": {
+                                    "MODEL_DEPLOYMENT_BODY": {
+                                        "type": "object",
+                                        "properties": {
+                                            "name": {
+                                                "type": "string",
+                                                "description": "RFC 1123 name: lowercase letters, digits and hyphens; start and end with a letter or digit.",
+                                                "minLength": 1,
+                                                "maxLength": 63,
+                                                "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$"
+                                            },
+                                            "description": {
+                                                "type": "string",
+                                                "nullable": true
+                                            },
+                                            "model_id": {
+                                                "type": "integer",
+                                                "minimum": 0,
+                                                "description": "Registered Model ID."
+                                            },
+                                            "cluster_id": {
+                                                "type": "integer",
+                                                "minimum": 0,
+                                                "description": "Eligible OneKS Kubernetes Cluster ID."
+                                            },
+                                            "orchestrator": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "type": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "kserve"
+                                                        ]
+                                                    }
+                                                },
+                                                "required": [
+                                                    "type"
+                                                ],
+                                                "additionalProperties": false,
+                                                "description": "KServe serving-resource orchestration on the shared OneLLM Ready platform. No additional standard inputs."
+                                            },
+                                            "engine": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "type": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "vllm"
+                                                        ]
+                                                    }
+                                                },
+                                                "required": [
+                                                    "type"
+                                                ],
+                                                "additionalProperties": false,
+                                                "description": "vLLM runtime. GPU=0 selects the CPU image; a positive GPU count selects the GPU image. No additional standard inputs."
+                                            },
+                                            "roles": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "main": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "replicas": {
+                                                                "type": "integer",
+                                                                "enum": [
+                                                                    1
+                                                                ],
+                                                                "description": "The standard configuration supports one main replica."
+                                                            },
+                                                            "resources": {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "cpu": {
+                                                                        "type": "number",
+                                                                        "minimum": 0,
+                                                                        "exclusiveMinimum": true,
+                                                                        "description": "Positive finite CPU core request; fractional values are accepted.",
+                                                                        "example": 4
+                                                                    },
+                                                                    "memory": {
+                                                                        "type": "string",
+                                                                        "description": "Positive Kubernetes memory quantity.",
+                                                                        "pattern": "^(?:[1-9]\\d*(?:\\.\\d+)?|0\\.\\d*[1-9]\\d*)(?:[KMGTPE]i|[numkKMGTPE]|[eE][+-]?\\d+)?$",
+                                                                        "example": "16Gi"
+                                                                    },
+                                                                    "gpu": {
+                                                                        "type": "integer",
+                                                                        "minimum": 0,
+                                                                        "description": "NVIDIA GPU count. Use 0 for CPU inference.",
+                                                                        "example": 0
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "cpu",
+                                                                    "memory",
+                                                                    "gpu"
+                                                                ],
+                                                                "additionalProperties": false
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "replicas",
+                                                            "resources"
+                                                        ],
+                                                        "additionalProperties": false
+                                                    }
+                                                },
+                                                "required": [
+                                                    "main"
+                                                ],
+                                                "additionalProperties": false
+                                            },
+                                            "state": {
+                                                "type": "string",
+                                                "enum": [
+                                                    "PENDING",
+                                                    "DEPLOYING",
+                                                    "RUNNING",
+                                                    "DEPLOYING_FAILURE",
+                                                    "DELETING",
+                                                    "DELETING_FAILURE",
+                                                    "DONE"
+                                                ]
+                                            },
+                                            "url": {
+                                                "type": "string",
+                                                "description": "Inference URL supplied by the monitor when ready; not a OneKS management endpoint.",
+                                                "nullable": true
+                                            },
+                                            "manifest": {
+                                                "type": "string",
+                                                "description": "Saved Kubernetes YAML, not a live export of Kubernetes objects."
+                                            },
+                                            "registration_time": {
+                                                "type": "integer",
+                                                "format": "int64",
+                                                "minimum": 0
+                                            },
+                                            "error": {
+                                                "allOf": [
+                                                    {
+                                                        "type": "object",
+                                                        "description": "Recoverable failure context persisted with a Cluster or Kubernetes group.",
+                                                        "properties": {
+                                                            "message": {
+                                                                "type": "string"
+                                                            },
+                                                            "timestamp": {
+                                                                "type": "integer",
+                                                                "format": "int64",
+                                                                "description": "Unix timestamp when the failure was recorded."
+                                                            },
+                                                            "opts": {
+                                                                "type": "object",
+                                                                "description": "Sanitized arguments used by lifecycle recovery.",
+                                                                "additionalProperties": true
+                                                            },
+                                                            "step": {
+                                                                "type": "string",
+                                                                "description": "Lifecycle step that failed, when available."
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "message",
+                                                            "timestamp",
+                                                            "opts"
+                                                        ],
+                                                        "additionalProperties": true
+                                                    }
+                                                ],
+                                                "nullable": true
+                                            }
+                                        },
+                                        "required": [
+                                            "name",
+                                            "model_id",
+                                            "cluster_id",
+                                            "orchestrator",
+                                            "engine",
+                                            "roles",
+                                            "state",
+                                            "manifest",
+                                            "registration_time"
+                                        ]
+                                    }
+                                },
+                                "required": [
+                                    "MODEL_DEPLOYMENT_BODY"
+                                ]
+                            }
+                        },
+                        "required": [
+                            "TEMPLATE"
+                        ]
+                    }
+                },
+                "required": [
+                    "DOCUMENT"
+                ]
+            },
+            "UserInput": {
+                "type": "object",
+                "description": "User input definition exposed by a OneKS family or flavour.",
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "description": "Input identifier"
+                    },
+                    "description": {
+                        "type": "string",
+                        "description": "Human-readable explanation of the input"
+                    },
+                    "type": {
+                        "type": "string",
+                        "description": "Declared input type",
+                        "enum": [
+                            "string",
+                            "number",
+                            "bool",
+                            "list",
+                            "map(*any)",
+                            "map(string)"
+                        ]
+                    },
+                    "mandatory": {
+                        "type": "boolean",
+                        "description": "Whether the input must be provided by the caller"
+                    },
+                    "default": {
+                        "description": "Default value injected by the selected flavour when applicable"
+                    },
+                    "match": {
+                        "type": "object",
+                        "description": "Validation rules for the input",
+                        "properties": {
+                            "type": {
+                                "type": "string",
+                                "enum": [
+                                    "string",
+                                    "number",
+                                    "list",
+                                    "map"
+                                ]
+                            },
+                            "values": {
+                                "description": "Enumerated values or numeric limits",
+                                "oneOf": [
+                                    {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    {
+                                        "type": "object",
+                                        "additionalProperties": true
+                                    }
+                                ]
+                            }
+                        }
+                    },
+                    "sensitive": {
+                        "type": "boolean",
+                        "description": "Whether the input contains a secret and should be masked."
+                    }
+                }
+            },
+            "Error": {
+                "type": "object",
+                "description": "Error response returned by the OneKS server.",
+                "properties": {
+                    "err_code": {
+                        "type": "integer",
+                        "description": "HTTP error code."
+                    },
+                    "message": {
+                        "type": "string",
+                        "description": "Human-readable error message."
+                    },
+                    "context": {
+                        "type": "object",
+                        "description": "Optional structured validation or debugging context.",
+                        "additionalProperties": true
+                    }
+                },
+                "required": [
+                    "err_code",
+                    "message"
+                ]
+            }
+        },
+        "responses": {
+            "204": {
+                "description": "The operation completed successfully. The response has no body."
+            },
+            "400": {
+                "description": "The request body or parameters are invalid.",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/Error"
+                        }
+                    }
+                }
+            },
+            "401": {
+                "description": "The credentials are not authorized to access the resource.",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/Error"
+                        }
+                    }
+                }
+            },
+            "403": {
+                "description": "Authentication failed.",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/Error"
+                        }
+                    }
+                }
+            },
+            "404": {
+                "description": "The requested resource was not found.",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/Error"
+                        }
+                    }
+                }
+            },
+            "405": {
+                "description": "The requested action is not allowed in the current resource state.",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/Error"
+                        }
+                    }
+                }
+            },
+            "500": {
+                "description": "The server encountered an unexpected condition.",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/Error"
+                        }
+                    }
+                }
+            },
+            "409": {
+                "description": "The request conflicts with the capabilities enabled for the resource.",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/Error"
+                        }
+                    }
+                }
+            },
+            "202": {
+                "description": "The asynchronous operation was accepted. The response has no body."
+            }
+        },
+        "securitySchemes": {
+            "basicAuth": {
+                "type": "http",
+                "scheme": "basic",
+                "description": "OpenNebula username and password."
+            }
+        }
+    },
+    "security": [
+        {
+            "basicAuth": []
+        }
+    ]
+}

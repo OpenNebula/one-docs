@@ -31,16 +31,12 @@ The KVM monitoring probes no longer run `virsh` to query the guest agent; the co
 The JSON must be enclosed in single quotes. Other `virsh qemu-agent-command` options or shell constructs are not supported. If you have defined custom commands, review them after the upgrade.
 ## Ruby 3.3 on AlmaLinux 9 and RHEL 9
 
-The OpenNebula packages for AlmaLinux 9 and RHEL 9 are now built for Ruby 3.3 instead of the distribution default Ruby 3.0. Ruby 3.3 comes from the `ruby:3.3` module stream of the AppStream repository, which has to be enabled before the installation or upgrade of the Front-end and the hypervisor Nodes:
-
-```shell
-dnf -y module enable ruby:3.3
-```
+The OpenNebula packages for AlmaLinux 9 and RHEL 9 are now built for Ruby 3.3 instead of the distribution default Ruby 3.0. Ruby 3.3 comes from the `ruby:3.3` module stream of the AppStream repository. The OpenNebula repository enables the stream automatically during the installation or upgrade of the Front-end and the hypervisor Nodes, no manual step is needed.
 
 Take into account the following:
 
 * The module stream replaces the system Ruby, i.e., `/usr/bin/ruby` is Ruby 3.3 after the upgrade. Review any other Ruby software running on the Front-end and the hypervisor Nodes.
-* The upgrade fails on unresolved dependencies if the stream is not enabled, see the [upgrade guide]({{% relref "upgrading_single#upgrade-single" %}}).
+* If a different `ruby` module stream was enabled manually, switch it with `dnf module switch-to ruby:3.3` first, otherwise the installation or upgrade fails on unresolved dependencies.
 * Custom drivers, hooks and other integrations running on the Front-end need to be compatible with Ruby 3.3.
 * The hypervisor Nodes need Ruby 3.3 as well, the Node packages depend on the bundled Ruby gems built for it.
 
@@ -51,3 +47,19 @@ Take into account the following:
 OpenNebula packages for SUSE Linux Enterprise Server 15 now run on Ruby 3.4 (`ruby3.4` package from the Basesystem module, available since SP7) instead of the distribution default Ruby 2.5. The new Ruby is installed automatically as a package dependency and all OpenNebula services, commands, and drivers use it, so no action is required.
 
 The system default `/usr/bin/ruby` remains Ruby 2.5. Custom Ruby scripts, hooks, or drivers that load the OpenNebula Ruby libraries must be run with `/usr/bin/ruby.ruby3.4`.
+
+## Virtual Routers With Floating IPv6 Addresses
+
+OpenNebula 7.6 stores a Virtual Router’s static floating IPv6 address in `VROUTER_IP6`, leaving `IP6` for the VM’s own address. The upgrade migrates the floating address automatically, but running VMs need a new context disk to receive it as `ETHx_VROUTER_IP6`.
+
+Use a Service Virtual Router appliance that supports IPv6 VRRP. For HA Virtual Routers, follow the procedure below on the standby VM first. Wait for it to rejoin the VRRP group before proceeding with the active VM.
+
+After the upgrade, run `onevm show -x <VM_ID>` to check the VM’s NICs. If a NIC with `FLOATING_ONLY="NO"` still lists the floating address in `IP6`, [replace the VM]({{% relref "vrouter.md#managing-virtual-routers" %}}) using the existing Virtual Router.
+
+Otherwise, refresh the VM’s context disk in three steps.
+
+1. Run `onevm poweroff <VM_ID>`.
+2. Wait for the VM to reach the `POWEROFF` state.
+3. Run `onevm resume <VM_ID>`. OpenNebula rebuilds the context disk when the VM resumes.
+
+Verify that the active VM has the floating IPv6 address and the expected routes.

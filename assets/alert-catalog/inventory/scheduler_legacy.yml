@@ -1,0 +1,11 @@
+groups:
+  - name: legacy_scheduler
+    rules:
+      - alert: OpenNebulaSchedulerDown
+        expr: opennebula_scheduler_state == 0
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          description: "OpenNebula Scheduler is down on {{ $labels.one_server_fqdn }}"
+          user_action: "Check the Scheduler process and OpenNebula logs on the affected Front-end. Use this rule with OpenNebula 6.10."

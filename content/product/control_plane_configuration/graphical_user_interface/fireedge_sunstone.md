@@ -90,6 +90,7 @@ The available Sunstone sections and their tabs are described in the following su
 - **Users Tab**: Admins can access all the users defined in the OpenNebula instance and perform managing operations such as updating, enabling/disabling, setting quotas, and more. Also, admins can create new Users from this tab.
 - **Groups Tab**: Admins can access all the groups defined in the OpenNebula instance and perform managing operations such as updating, setting quotas, and more. Also, admins can create new Groups from this tab.
 - **ACL Tab**: Admins can access all the ACL rules defined in the OpenNebula instance and perform create and delete operations.
+- **Hooks Tab**: Administrators can create and manage hooks and inspect their execution history. See [Managing Hooks]({{% relref "product/integration_references/system_interfaces/hook_driver.md#managing-hooks" %}}).
 
 <a id="fireedge-sunstone-settings-tab"></a>
 

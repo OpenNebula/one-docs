@@ -63,7 +63,13 @@ Example configuration:
     :service_port: 10780
 ```
 
-The entries expose OneGate on port `5030`, OpenNebula XML-RPC on port `2633`, and the OneKS API on port `10780`. Replace `192.168.150.1` with the Front-end IP address used to connect to the Hosts and save the file. When the monitor is enabled, configure `:server` / `:bind` in `oneks-server.conf` with this Front-end address, or with `0.0.0.0`, so OneKS accepts the forwarded connections. On the Front-end command line, as the `oneadmin` system user, sync the `OpenNebulaNetwork.conf` file with the hypervisor Hosts by running `onehost sync -f`.
+The entries expose OneGate on port `5030`, OpenNebula XML-RPC on port `2633`, and the OneKS API on port `10780`. Replace `192.168.150.1` with the Front-end IP address used to connect to the Hosts and save the file. When the monitor is enabled, configure `:server` / `:bind` in `oneks-server.conf` with this Front-end address, or with `0.0.0.0`, so OneKS accepts the forwarded connections. 
+
+On the Front-end command line, as the `oneadmin` system user, sync the `OpenNebulaNetwork.conf` file with the hypervisor Hosts by running:
+
+```shell
+onehost sync -f
+```
 
 Before provisioning K8s Clusters, set `ONEGATE_ENDPOINT` in `/etc/one/oned.conf` to the TProxy address:
 
@@ -174,6 +180,52 @@ Verify that the user has permission to create and manage OneKS K8s Clusters and 
 OneKS stores its K8s Cluster and node-group definitions as OpenNebula documents. The user must therefore also have the required permissions to manage OpenNebula document resources. Without document permissions, OneKS may be able to reach the infrastructure resources but fail when creating, updating, or deleting the OneKS records that represent the K8s Cluster lifecycle.
 
 Use OpenNebula ACL rules to grant the required permissions for the target users or groups. For more information, see the [Managing ACL Rules]({{% relref "product/cloud_system_administration/multitenancy/chmod#manage-acl" %}}) documentation.
+
+## Configuring the Worker Nodes for GPUs
+
+If you intend to run GPU workloads on your Kubernetes Cluster, before provisioning your Cluster with OneKS, update the default node group template with the details of the GPU.
+
+To find the necessary details, run the following `lspci` command on the Host with the GPU:
+
+```shell
+lspci -nn | grep -i nvidia
+```
+
+The output will appear similar to the following:
+
+```default
+c1:00.0 3D controller [0302]: NVIDIA Corporation AD102GL [L40S] [10de:26b9] (rev a1)
+```
+
+The key details in this example are:
+
+* **Class**: 0302
+* **Device**: 26b9
+* **Vendor**: 10de
+
+On the OpenNebula Front-end, open the node group template with a text editor:
+
+```default
+/var/lib/one/oneks/nodegroups/general/templates/node.erb
+```
+
+Add the following lines to the template with details matching your device:
+
+```default
+CPU_MODEL = [
+    MODEL = "host-passthrough"
+]
+PCI=[
+  CLASS="0302",
+  DEVICE="26b9",
+  VENDOR="10de" ]
+```
+
+Restart the OneKS service to register the template changes:
+
+```shell
+sudo systemctl restart opennebula-ks.service
+```
 
 ## kubectl Client
 

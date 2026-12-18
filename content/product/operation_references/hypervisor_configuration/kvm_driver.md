@@ -62,7 +62,7 @@ The following attributes can be overridden at Cluster and Host level, but not wi
 
 - `OVMF_UEFIS`: to specify allowed file paths for Open Virtual Machine Firmware
 - `Q35_ROOT_PORTS`: to modify the number of PCI devices that can be attached in q35 VMs (defaults to 16)
-- `Q35_NUMA_PCIE`: to generate a NUMA-aware PCIe topology for pinned VMs
+- `Q35_NUMA_PCIE` generates a NUMA-aware PCIe topology for pinned VMs. If you change this setting in `vmm_exec_kvm.conf`, restart `oned` to apply it. When OpenNebula next generates the deployment file for an existing VM, PCI devices may appear at different addresses in the guest.
 - `CGROUPS_VERSION`: Use ‘2’ to use Cgroup V2, all other values or undefined: use Cgroup V1
 - `EMULATOR_CPUS`: specifies which of the host physical CPUs runs the main QEMU emulator threadValue used for KVM option <cputune><emulatorpin cpuset=…>
 
@@ -255,6 +255,8 @@ If Secure Boot is enabled, the attribute `OS/MACHINE` must be set to `q35`.{{< /
 
 All the OS & CPU options can be accessed in Sunstone from the VM Template Update/Create dialog, in the second step (Advanced options) under the "OS & CPU" tab.
 
+In the **CPU Model** section, use **CPU Features** to require CPU features and **CPU Features Disabled** to hide selected features from the guest. Both fields support multiple selections from the same CPU features reported by the Hosts.
+
 {{< image
   pathDark="/images/virtual_machines/templates/dark/os-cpu-tab.png"
   path="/images/virtual_machines/templates/light/os-cpu-tab.png"
@@ -373,7 +375,7 @@ For Disks and NICs, if the guest OS is a Linux flavor, the guest needs to be exp
 
 ### Enabling QEMU Guest Agent
 
-QEMU Guest Agent allows the communication of some actions with the guest OS. This agent uses a virtio serial connection to send and receive commands. One of the interesting actions is that it allows you to freeze the filesystem before doing a snapshot. This way the snapshot won’t contain half-written data. Filesystem freeze will only be used with `CEPH` and `qcow2` storage drivers.
+QEMU Guest Agent allows the communication of some actions with the guest OS. This agent uses a virtio serial connection to send and receive commands. One of the interesting actions is that it allows you to freeze the filesystem before doing a snapshot. This way the snapshot won’t contain half-written data. Select guest-agent freezing explicitly with `AGENT` or `AGENT_TRY` when creating a disk snapshot or configuring backups. See [Creating Disk Snapshots]({{% relref "product/virtual_machines_operation/virtual_machines/vm_resources.md#creating-disk-snapshots" %}}) for the available modes and supported storage drivers.
 
 The agent package needed in the Guest OS is available in most distributions. It’s called `qemu-guest-agent` in most of them. If you need more information you can follow these links:
 

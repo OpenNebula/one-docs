@@ -165,6 +165,18 @@ The Files & Kernels Datastore is a special datastore type to store plain files t
 {{< alert title="Important" type="info" >}}
 If you  are using `BRIDGE_LIST` you need to install any tool needed to access the underlying storage (e.g., Ceph `BRIDGE_LIST` servers need Ceph client tools), as well as generic tools like `qemu-img`.{{< /alert >}} 
 
+### Global Datastore Driver Configuration
+
+The `/var/lib/one/remotes/etc/datastore/datastore.conf` file on the Front-end defines global settings for datastore drivers. It uses shell syntax (`NAME="value"`). Set these variables in the configuration file rather than in individual datastore templates.
+
+| **Variable** | **Description** | **Default** |
+|----------|-------------|---------|
+| `SUPPORTED_FS` | Comma-separated list of file systems that drivers can use to create formatted `DATABLOCK` images. The corresponding `mkfs` utility must be installed wherever the driver formats the image. | `ext2,ext3,ext4,xfs` |
+| `FS_OPTS_<FS>` | Extra options passed to `mkfs` for a specific file system. For example, `FS_OPTS_ext4="-b 4096"` sets the block size for new ext4 file systems. | Unset; `mkfs` uses its defaults. |
+| `BACKUP_BASE_PATH` | Base directory on the hypervisor for temporary backup files. When set, the working directory is `<BACKUP_BASE_PATH>/<VM_ID>/backup/`. Use the same absolute path on all Hosts; each Host can use a different local device or file system at that path. This setting applies to Restic, Rsync, and Veeam interactive backups. | Unset; the working directory is `/var/lib/one/datastores/<SYSTEM_DS_ID>/<VM_ID>/backup/`. |
+
+With Restic and Rsync, the working directory can hold temporary disk images before upload. For Veeam backups of LVM disks, it holds export metadata while OneBEX streams the disk data directly from the logical volume or its snapshot. The final backup is stored in the destination repository.
+
 ## Disable a System Datastore
 
 System Datastores can be disabled to prevent the scheduler from deploying new VM in them. Datastores in the `disabled` state are monitored as usual and the existing VM will continue to run.
