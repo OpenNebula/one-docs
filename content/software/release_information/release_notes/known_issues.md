@@ -165,9 +165,6 @@ As a workaround, edit the file and substitute the legacy action names as follows
 -      disk_saveas:
 -        enabled: true
 +      disk-snapshot-create: true
-+      disk-snapshot-rename: true
-+      disk-snapshot-revert: true
-+      disk-snapshot-delete: true
 +      disk-resize: true
 +      disk-saveas: true
    network:
@@ -182,6 +179,14 @@ As a workaround, edit the file and substitute the legacy action names as follows
 +      nic-update: true
 +      sg-attach: true
 +      sg-detach: true
+   snapshot:
+     enabled: true
+     actions:
++      disk-snapshot-create: true
++      disk-snapshot-rename: true
++      disk-snapshot-revert: true
++      disk-snapshot-delete: true
++      disk-saveas: true
    sched_actions:
      actions:
 -      sched_action_create: true
