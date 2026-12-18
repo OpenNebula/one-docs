@@ -1,5 +1,5 @@
 ---
-title: "Using Hooks"
+title: "Hooks"
 date: "2025-02-17"
 description:
 categories:
@@ -18,8 +18,8 @@ The Hook subsystem enables the execution of custom scripts tied to a change in s
 
 The hook subsystem has two main components:
 
-- **Hook Manager Driver**: it receives information about every event triggered by the OpenNebula service and publishes it to an event queue. Custom components can also use this queue to subscribe to OpenNebula events, [more information here]({{% relref "#hook-manager-events" %}}).
-- **Hook Execution Manager** (HEM): it registers itself to the events that trigger the hooks defined in the system. When an event is received it takes care of executing the corresponding hook command.
+- **Hook Manager Driver**: Receives information about every event triggered by the OpenNebula service and publishes it to an event queue. Custom components can also use this queue to subscribe to OpenNebula events, [more information here]({{% relref "#hook-manager-events" %}}).
+- **Hook Execution Manager (HEM)**: Registers itself to the events that trigger the hooks defined in the system. When an event is received it takes care of executing the corresponding hook command.
 
 {{< image path="/images/hooks-subsystem-architecture.svg" alt="Hook Subsystem" align="center" width="70%" mb="20px" border="false" >}}
 
@@ -31,17 +31,17 @@ Both components are started together with the OpenNebula service. Note that, pro
 
 Hook Manager configuration is set in the `HM_MAD` section in `/etc/one/oned.conf`. The configuration attributes are described below:
 
-| Parameter   | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-|-------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Executable  | Path of the hook driver executable, can be an absolute path or relative to $ONE_LOCATION/lib/mads (or /usr/lib/one/mads/ if OpenNebula was installed in /)                                                                                                                                                                                                                                                                                                                                                                                      |
+| **Parameter**   | **Description** |
+|-----------------|-----------------|
+| Executable  | Path of the hook driver executable, can be an absolute path or relative to $ONE_LOCATION/lib/mads (or /usr/lib/one/mads/ if OpenNebula was installed in /)  |
 | Arguments   | Arguments for the driver executable, the following values are supported:<br/><br/>- `--publisher-port`, `-p`: The port where the Hook Manager will publish the events reported by oned.<br/>- `--logger-port`,    `-l`: The port where the Hook Manager will receive information about hook executions.<br/>- `--hwm`,            `-h`: The HWM value for the publisher socket, more information can be found [here](http://zguide.zeromq.org/page:all#High-Water-Marks).<br/>- `--bind`,           `-b`: Address to bind the publisher socket. |
 
 ### Hook Execution Manager
 
 Hook Execution Manager configuration is set in `/etc/one/onehem-server.conf`:
 
-| Parameter             | Description                                                                                                                                     |
-|-----------------------|-------------------------------------------------------------------------------------------------------------------------------------------------|
+| **Parameter**    | **Description** |
+|------------------|-----------------|
 | debug_level           | Set the log debug level shown in `/var/log/one/onehem.log`                                                                                      |
 | hook_base_path        | Base location to look for hook scripts when commands use a relative path (default value `/var/lib/one/remotes/hooks`)                           |
 | remote_hook_base_path | Base location to look for hook scripts when commands use a relative path and `REMOTE="yes"` is specified (default value `'/var/lib/one-remotes/hooks'`) |
@@ -53,7 +53,7 @@ Hook Execution Manager configuration is set in `/etc/one/onehem-server.conf`:
 
 You can check the execution results of a hook using the hook log. The hook log stores a record for each execution including the standard output and error of the command, as well as the arguments used. This information is used to retry the execution of a given record.
 
-The number of execution log records stored in the database for each hook can be configured in oned.conf. For example, to keep only the last 10 execution records of each hook use `LOG_RETENTION = 10`. This value can be tuned taking into account the number of hooks and how many times hooks are executed:
+The number of execution log records stored in the database for each hook can be configured in `oned.conf`. For example, to keep only the last 10 execution records of each hook use `LOG_RETENTION = 10`. This value can be tuned taking into account the number of hooks and how many times hooks are executed:
 
 ```default
 HOOK_LOG_CONF = [
@@ -62,9 +62,14 @@ HOOK_LOG_CONF = [
 
 ## Hook Types
 
-There are two types of hooks: **API hooks** (triggered on API calls) and **State hooks** (triggered on state change). The main attributes for both types are described in the table below:
+There are two types of hooks: 
 
-| Option          | Mandatory | Description                                                                              |
+* **API hooks** (triggered on API calls)
+* **State hooks** (triggered on state change)
+
+The main attributes for both types are described in the table below:
+
+| **Option**      | **Mandatory** | **Description**                                                                      |
 |-----------------|----------|-------------------------------------------------------------------------------------------|
 | NAME            | YES      | The name of the hook.                                                                     |
 | COMMAND         | YES      | The command that will be executed when hook is triggered. Typically a path to a script.   |
@@ -79,8 +84,8 @@ There are two types of hooks: **API hooks** (triggered on API calls) and **State
 
 The API hooks are triggered after the execution of an API call. The specific attributes for API hooks are listed below:
 
-| Option   | Mandatory   | Description                                                                                                     |
-|----------|-------------|-----------------------------------------------------------------------------------------------------------------|
+| **Option**   | **Mandatory**   | **Description** |
+|----------|-------------|-------------------------|
 | CALL     | YES         | The API call which triggers the hook. For more info about API calls please check [XML-RPC API section.]({{% relref "api#api" %}}) |
 
 For API hooks, the `$API` keyword can be used in the `ARGUMENTS` attribute to get the information about the API call. If `$API` is used, a base64-encoded XML document containing the API call arguments and result will be passed to the hook command. The schema of the XML is [defined here](https://github.com/OpenNebula/one/blob/master/share/doc/xsd/api_info.xsd).
@@ -103,12 +108,12 @@ ARGUMENTS_STDIN = yes
 
 ### State Hooks
 
-The State hooks are only available for **Hosts** and **Virtual Machines** and they are triggered on specific state transitions. The specific attributes to define State hooks are:
+State hooks run when a Host, Virtual Machine, Image, or Virtual Network enters the configured state. Use the following attributes to define a state hook:
 
-| Option    | Mandatory   | Description                                                                                                                                                             |
-|-----------|-------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| RESOURCE  | YES         | Type of the resource, supported values are `IMAGE`, `HOST` and `VM`.                                                                                                    |
-| REMOTE    | NO          | If `yes` the hook will be executed in the Host that triggered the hook (for Host hooks) or in the Host where the VM is running (for VM hooks). Not used for Image hooks |
+| **Option**    | **Mandatory**   | **Description** |
+|-----------|-------------|-------------------------|
+| RESOURCE  | YES         | Resource type. Use `HOST` for a Host, `VM` for a Virtual Machine, `IMAGE` for an Image, or `NET` for a Virtual Network.                                                   |
+| REMOTE    | NO          | Set to `yes` to run a Host hook on the Host that triggers it or a Virtual Machine hook on the Host running the Virtual Machine. Applies to `HOST` and `VM` hooks.          |
 | STATE     | YES         | The state that triggers the hook.                                                                                                                                       |
 | LCM_STATE | YES         | The LCM state that triggers the hook (Only for VM hooks)                                                                                                                |
 | ON        | YES         | For `RESOURCE=VM`, shortcut to define common `STATE`/`LCM_STATE` pairs. Supported values are: PROLOG, RUNNING, SHUTDOWN, STOP, DONE, UNKNOWN, CUSTOM                    |
@@ -116,7 +121,7 @@ The State hooks are only available for **Hosts** and **Virtual Machines** and th
 {{< alert title="Warning" type="warning" >}}
 Note that `ON` is mandatory for VM hooks, use `ON=CUSTOM` with `STATE` and `LCM_STATE` to define hooks on specific state transitions.{{< /alert >}} 
 
-For State hooks, `$TEMPLATE` can be used in the `ARGUMENTS` attribute to get the template (in XML format, base64 encoded) of the resource which triggered the hook. The XSD schema files for the XML document of each object are available [here](https://github.com/OpenNebula/one/tree/master/share/doc/xsd)
+For State hooks, `$TEMPLATE` can be used in the `ARGUMENTS` attribute to get the template (in XML format, base64 encoded) of the resource which triggered the hook. The XSD schema files for the XML document of each object are available [here](https://github.com/OpenNebula/one/tree/master/share/doc/xsd).
 
 The following examples define two State hooks for VMs, Hosts, and images:
 
@@ -148,177 +153,314 @@ RESOURCE = IMAGE
 {{< alert title="Note" type="info" >}}
 Check each resource guide for info about [Image states]({{% relref "../../../product/virtual_machines_operation/virtual_machines/images#images-states" %}}), [VM states]({{% relref "../../../product/operation_references/configuration_references/vm_states#vm-states" %}}) and [Host states]({{% relref "../../../product/operation_references/configuration_references/host_states#host-states" %}}){{< /alert >}} 
 
+<a id="managing-hooks-in-sunstone"></a>
+
 ## Managing Hooks
 
-Hooks can be managed via the CLI through the `onehook` command and the API. This section describes the common operations to control the life-cycle of a hook using the CLI.
+Use Sunstone or the `onehook` command to manage hooks and inspect their execution history.
 
-### Creating Hooks
+### List Hooks
 
-In order to create a new hook you need to create a hook template:
+{{< tabpane text=true right=false >}}
+{{% tab header="**Interfaces**:" disabled=true /%}}
 
-```default
-$ cat > hook.tmpl << EOF
-     NAME      = hook-vm
-     TYPE      = state
-     COMMAND   = vm-pending.rb
-     ARGUMENTS = "\$TEMPLATE pending"
-     ON        = CUSTOM
-     RESOURCE  = VM
-     STATE     = PENDING
-     LCM_STATE = LCM_INIT
- EOF
+{{% tab header="Sunstone" %}}
+
+In the [Admin view]({{% relref "product/control_plane_configuration/graphical_user_interface/fireedge_sunstone.md#fireedge-sunstone-admin-view" %}}), open **System -> Hooks** to create and manage hooks and inspect their execution history. The list shows each hook's trigger and its latest execution result, when available.
+
+{{< image
+  path="/images/sunstone/hooks/light/hooks-overview.jpg"
+  pathDark="/images/sunstone/hooks/dark/hooks-overview.jpg"
+  alt="The Hooks list in Sunstone showing hook triggers, latest execution results, and the Create hook button" align="center" width="90%" mb="20px"
+>}}
+
+{{% /tab %}}
+
+{{% tab header="CLI" %}}
+
+To list hooks, run:
+
+```shell
+onehook list
 ```
 
-Then, simply create the hook by running the following command:
+To inspect a hook's settings and retained execution history, use its ID:
 
-```default
-$ onehook create hook.tmpl
-  ID: 0
+```shell
+onehook show <HOOK_ID>
 ```
 
-We have just created a hook which will be triggered each time a VM switches to `PENDING` state.
+{{% /tab %}}
 
-{{< alert title="Note" type="info" >}}
-Note that just one hook can be created for each trigger event.{{< /alert >}} 
+{{< /tabpane >}}
 
-### Checking Hook Execution
+<a id="creating-hooks"></a>
 
-We can check the execution records of a hook by accessing its detailed information. For example, to get the execution history of the previous hook use `onehook show 0`:
+### Create a Hook
 
-```default
-$ onevm create --cpu 1 --memory 2 --name test
-  ID: 0
-$ onehook show 0
-  HOOK 0 INFORMATION
-  ID                : 0
-  NAME              : hook-vm
-  TYPE              : state
-  LOCK              : None
+Before you create a hook, make sure the command is available or the script exists and is executable where the hook will run. Use an absolute path or a path relative to the hook directory for that location. See the [Hook Execution Manager configuration]({{% relref "#hook-execution-manager" %}}) for the default directories.
 
-  HOOK TEMPLATE
-  ARGUMENTS="$TEMPLATE pending"
-  COMMAND="vm-pending.rb"
-  LCM_STATE="LCM_INIT"
-  REMOTE="NO"
-  RESOURCE="VM"
-  STATE="PENDING"
+{{< tabpane text=true right=false >}}
+{{% tab header="**Interfaces**:" disabled=true /%}}
 
-  EXECUTION LOG
-    ID    TIMESTAMP    EXECUTION
-    0     09/23 15:10  ERROR (255)
+{{% tab header="Sunstone" %}}
+
+1. Click **Create hook**.
+2. In **Trigger**, enter a **Name** and select a **Hook type**.
+
+   - For **API call**, select the **API method** that triggers the hook.
+
+     {{< image
+       path="/images/sunstone/hooks/create/light/api-trigger.jpg"
+       pathDark="/images/sunstone/hooks/create/dark/api-trigger.jpg"
+       alt="Trigger step with API call selected and one.vm.allocate as the API method"
+       align="center" width="90%" mb="20px"
+     >}}
+
+   - For **State change**, select a **Resource type** and the **Event** that triggers the hook. For a Virtual Machine, you can select a predefined event or choose **Custom** to set **State** and **LCM state**.
+
+     {{< image
+       path="/images/sunstone/hooks/create/light/state-trigger.jpg"
+       pathDark="/images/sunstone/hooks/create/dark/state-trigger.jpg"
+       alt="Trigger step with State change selected and Running as the virtual machine event"
+       align="center" width="90%" mb="20px"
+     >}}
+
+   Click **Next**.
+
+3. In **Execution**, enter the **Command or script path**. In the optional **Arguments** field, use [`$API`]({{% relref "#api-hooks" %}}) to pass API call details for an API hook or [`$TEMPLATE`]({{% relref "#state-hooks" %}}) to pass the resource template for a state hook. For Virtual Machine or Host state hooks, use **Execution location** to choose between the **Hook execution server** and the Host associated with the event.
+
+   To change how the script receives its arguments, open **Advanced settings**. **Command line** passes them as command arguments. **Standard input** lets the script read them from standard input. To limit how long the command can run, enter a positive whole number of seconds in **Timeout**. Leave it empty to run without a timeout. Click **Next**.
+
+   {{< image
+     path="/images/sunstone/hooks/create/light/advanced-settings.jpg"
+     pathDark="/images/sunstone/hooks/create/dark/advanced-settings-first-pass.jpg"
+     alt="Execution step showing the execution location, argument delivery options, and timeout"
+     align="center" width="90%" mb="20px"
+   >}}
+
+4. In **Review**, check the trigger and execution settings. Use **Edit trigger** or **Edit execution** to make corrections.
+
+   {{< image
+     path="/images/sunstone/hooks/create/light/review.jpg"
+     pathDark="/images/sunstone/hooks/create/dark/review.jpg"
+     alt="Review step showing the trigger and execution settings, View template, and Finish"
+     align="center" width="90%" mb="20px"
+   >}}
+
+   To inspect the configuration before submitting it, click **View template**. Use **Copy template** to copy it if needed, then click **Close** to return to **Review**.
+
+   {{< image
+     path="/images/sunstone/hooks/create/light/template-preview.jpg"
+     pathDark="/images/sunstone/hooks/create/dark/template-preview.jpg"
+     alt="Read-only Hook template dialog with Close and Copy template buttons"
+     align="center" width="90%" mb="20px"
+   >}}
+
+5. Click **Finish**. Sunstone returns to the Hooks list. The new hook can run when a matching event occurs.
+
+{{% /tab %}}
+
+{{% tab header="CLI" %}}
+
+1. Save a hook configuration to a file such as `hook.tmpl`. Use the attributes and examples in [Hook Types]({{% relref "#hook-types" %}}). For example, the following configuration runs `vm-pending.rb` each time a Virtual Machine enters the `PENDING` state with `LCM_STATE=LCM_INIT`.
+
+   ```default
+   NAME      = "hook-vm-pending"
+   TYPE      = "state"
+   RESOURCE  = "VM"
+   ON        = "CUSTOM"
+   STATE     = "PENDING"
+   LCM_STATE = "LCM_INIT"
+   COMMAND   = "vm-pending.rb"
+   ARGUMENTS = "$TEMPLATE pending"
+   ```
+
+2. Create the hook from the file. The command returns the ID of the new hook.
+
+   ```shell
+   onehook create hook.tmpl
+   ```
+
+{{% /tab %}}
+
+{{< /tabpane >}}
+
+### Manage an Existing Hook
+
+{{< tabpane text=true right=false >}}
+{{% tab header="**Interfaces**:" disabled=true /%}}
+
+{{% tab header="Sunstone" %}}
+
+In **System -> Hooks**, select a hook to open its details. Use **Info** to check its trigger and execution settings. To copy the saved configuration, open **Template** and click **Copy template**.
+
+**Edit a Hook**
+
+Click **Edit** in the details toolbar. In **Update hook**, change the event or API method in **Trigger**, or open **Execution** to change how the hook runs. The **Hook type** and, for state hooks, the **Resource type** are fixed after creation. Click **Save** to apply your changes and return to the Hooks list.
+
+{{< image
+  path="/images/sunstone/hooks/manage/light/edit.jpg"
+  pathDark="/images/sunstone/hooks/manage/dark/edit.jpg"
+  alt="Update hook form showing the editable Event field and the Save button"
+  align="center" width="90%" mb="20px"
+>}}
+
+**Rename a Hook**
+
+Click the pencil icon (**Click to rename**) next to the name in the details header. Enter the new name and press **Enter** to save it. Press **Esc** to cancel while editing. The hook keeps its ID and execution history.
+
+{{< image
+  path="/images/sunstone/hooks/manage/light/rename.jpg"
+  pathDark="/images/sunstone/hooks/manage/dark/rename.jpg"
+  alt="Hook details with the name field active next to the pencil icon"
+  align="center" width="90%" mb="20px"
+>}}
+
+**Lock or Unlock a Hook**
+
+As `oneadmin`, click **Lock** (closed padlock) in the details toolbar, then click **Lock** in the confirmation dialog. You can still inspect the hook and its execution history. Unlock the hook before editing, renaming, or deleting it.
+
+{{< image
+  path="/images/sunstone/hooks/manage/light/lock.jpg"
+  pathDark="/images/sunstone/hooks/manage/dark/lock.jpg"
+  alt="Lock confirmation dialog showing the hook to lock and the Lock button"
+  align="center" width="90%" mb="20px"
+>}}
+
+To remove the lock, click **Unlock** (open padlock) in the details toolbar, then click **Unlock** in the confirmation dialog.
+
+{{< image
+  path="/images/sunstone/hooks/manage/light/unlock.jpg"
+  pathDark="/images/sunstone/hooks/manage/dark/unlock.jpg"
+  alt="Unlock confirmation dialog showing the locked hook and the Unlock button"
+  align="center" width="90%" mb="20px"
+>}}
+
+**Delete a Hook**
+
+Click **Delete** (trash icon) in the details toolbar. Check the hook name in the confirmation dialog, then click **Delete hook**. Deletion is permanent. Future matching events stop triggering the hook. A command already running may continue.
+
+{{< image
+  path="/images/sunstone/hooks/manage/light/delete.jpg"
+  pathDark="/images/sunstone/hooks/manage/dark/delete.jpg"
+  alt="Delete hook confirmation dialog showing the hook name and the Delete hook button"
+  align="center" width="90%" mb="20px"
+>}}
+
+{{% /tab %}}
+
+{{% tab header="CLI" %}}
+
+Use `onehook list` to find the ID of the hook you want to manage. Use `onehook show <HOOK_ID>` to view its saved configuration under `HOOK TEMPLATE`.
+
+**Edit a Hook**
+
+To update the hook from a template file, run:
+
+```shell
+onehook update <HOOK_ID> hook.tmpl
 ```
 
-We can see that there is an execution which has failed with error code 255. To get more information about a specific execution use the `-e` option:
+To edit the current template in an editor, omit the file name.
 
-```default
-$ onehook show 0 -e 0
-  HOOK 0 INFORMATION
-  ID                : 0
-  NAME              : hook-vm
-  TYPE              : state
-  LOCK              : None
+**Rename a Hook**
 
-  HOOK EXECUTION RECORD
-  EXECUTION ID      : 0
-  TIMESTAMP         : 09/23 15:10:38
-  COMMAND           : /var/lib/one/remotes/hooks/vm-pending.rb PFZNPgogIDxJR...8+CjwvVk0+ pending
-  ARGUMENTS         :
-  <VM>
-  <ID>0</ID>
-  <UID>0</UID>
-  <GID>0</GID>
-  <UNAME>oneadmin</UNAME>
-  <GNAME>oneadmin</GNAME>
-  <NAME>test</NAME>
-  <PERMISSIONS>
-      <OWNER_U>1</OWNER_U>
-      <OWNER_M>1</OWNER_M>
-      <OWNER_A>0</OWNER_A>
-      <GROUP_U>0</GROUP_U>
-      <GROUP_M>0</GROUP_M>
-      <GROUP_A>0</GROUP_A>
-      <OTHER_U>0</OTHER_U>
-      <OTHER_M>0</OTHER_M>
-      <OTHER_A>0</OTHER_A>
-  </PERMISSIONS>
-  <LAST_POLL>0</LAST_POLL>
-  <STATE>1</STATE>
-  <LCM_STATE>0</LCM_STATE>
-  <PREV_STATE>1</PREV_STATE>
-  <PREV_LCM_STATE>0</PREV_LCM_STATE>
-  <RESCHED>0</RESCHED>
-  <STIME>1569244238</STIME>
-  <ETIME>0</ETIME>
-  <DEPLOY_ID/>
-  <MONITORING/>
-  <TEMPLATE>
-      <AUTOMATIC_REQUIREMENTS><![CDATA[!(PUBLIC_CLOUD = YES) & !(PIN_POLICY = PINNED)]]></AUTOMATIC_REQUIREMENTS>
-      <CPU><![CDATA[1]]></CPU>
-      <MEMORY><![CDATA[2]]></MEMORY>
-      <VMID><![CDATA[0]]></VMID>
-  </TEMPLATE>
-  <USER_TEMPLATE/>
-  <HISTORY_RECORDS/>
-  </VM> pending
-  EXIT CODE         : 255
+To change the name while keeping the hook's ID and execution history, run:
 
-  EXECUTION STDOUT
-
-
-  EXECUTION STDERR
-  ERROR MESSAGE --8<------
-  Internal error No such file or directory - /var/lib/one/remotes/hooks/vm-pending.rb
-  ERROR MESSAGE ------>8--
+```shell
+onehook rename <HOOK_ID> <new_name>
 ```
 
-The `EXECUTION STDERR` message shows the reason for the hook execution failure, in this case because the script does not exist:
+**Lock or Unlock a Hook**
 
-```default
-Internal error No such file or directory - /var/lib/one/remotes/hooks/vm-pending.rb
+As `oneadmin`, use `--all` to apply the same lock as Sunstone. You can still inspect the hook and its execution history.
+
+```shell
+onehook lock <HOOK_ID> --all
 ```
 
-{{< alert title="Important" type="info" >}}
-The hook log can be queried and filtered according to several criteria by using `onehook log`. More info about the `onehook log` command can be found by running `onehook log --help`.{{< /alert >}} 
+To remove the lock, run:
+
+```shell
+onehook unlock <HOOK_ID>
+```
+
+**Delete a Hook**
+
+To permanently delete a hook, run:
+
+```shell
+onehook delete <HOOK_ID>
+```
+
+{{% /tab %}}
+
+{{< /tabpane >}}
+
+<a id="checking-hook-execution"></a>
+
+### Inspect a Hook Execution
+
+{{< tabpane text=true right=false >}}
+{{% tab header="**Interfaces**:" disabled=true /%}}
+
+{{% tab header="Sunstone" %}}
+
+1. In **System -> Hooks**, select the hook and open **Executions**.
+2. In the **Execution history** toolbar, click **Filters**. If the history contains a failed execution, **Failed** appears under **Result**. Select it, then click **Apply Filters** to show only failed executions.
+
+   {{< image
+     path="/images/sunstone/hooks/executions/light/filtered-history.jpg"
+     pathDark="/images/sunstone/hooks/executions/dark/filtered-history.jpg"
+     alt="Execution history filtered to show a failed execution with exit code 1"
+     align="center" width="90%" mb="20px"
+   >}}
+
+3. Click a failed execution in the table to open its details. Check **Exit code** in **Details**. In **Output**, read **Standard output** for any output the command produced and **Standard error** for any errors it reported.
+
+   {{< image
+     path="/images/sunstone/hooks/executions/light/failed-execution.jpg"
+     pathDark="/images/sunstone/hooks/executions/dark/failed-execution.jpg"
+     alt="Failed execution details showing exit code 1, no standard output, and a timeout message under Standard error"
+     align="center" width="90%" mb="20px"
+   >}}
+
+4. To see the arguments passed to the command, check **Arguments (decoded)**. Click **Copy output** to copy the recorded standard output and standard error together. Click **Close** to return to the history.
+
+{{% /tab %}}
+
+{{% tab header="CLI" %}}
+
+1. To list failed executions for a hook, run the following command and find the execution ID in the `ID` column. The `RC` column shows the exit code.
+
+   ```shell
+   onehook log --hook-id <HOOK_ID> --error
+   ```
+
+2. To inspect one execution, pass its ID with `--execution`.
+
+   ```shell
+   onehook show <HOOK_ID> --execution <EXECUTION_ID>
+   ```
+
+3. Check `EXIT CODE`, `EXECUTION STDOUT`, and `EXECUTION STDERR` in the output. The `ARGUMENTS` field shows the arguments passed to the command.
+
+{{% /tab %}}
+
+{{< /tabpane >}}
+
+**No executions** in Sunstone means there are no retained records for the hook. See [Hook Log]({{% relref "#hook-log" %}}) for the retention setting.
 
 ### Retrying Hook Executions
 
-We are going to fix the previous error. Let’s first create the `vm-pending.rb` script and then retry the hook execution.
+Use the CLI to retry a retained execution, regardless of its result. If it failed, check the standard error first and address the cause before retrying.
 
-{{< alert title="Note" type="info" >}}
-Note that any hook execution can be retried regardless of its result.{{< /alert >}} 
-
-```default
-$ vim /var/lib/one/remotes/hooks/vm-pending.rb
-  #!/usr/bin/ruby
-  puts "Executed!"
-
-$ chmod 760 /var/lib/one/remotes/hooks/vm-pending.rb
-$ onehook retry 0 0
-$ onehook show 0
-  HOOK 0 INFORMATION
-  ID                : 0
-  NAME              : hook-vm
-  TYPE              : state
-  LOCK              : None
-
-  HOOK TEMPLATE
-  ARGUMENTS="$TEMPLATE pending"
-  COMMAND="vm-pending.rb"
-  LCM_STATE="LCM_INIT"
-  REMOTE="NO"
-  RESOURCE="VM"
-  STATE="PENDING"
-
-  EXECUTION LOG
-  ID       TIMESTAMP    RC    EXECUTION
-  0        09/23 15:10  255   ERROR
-  1        09/23 15:59    0   SUCCESS
+```shell
+onehook retry <HOOK_ID> <EXECUTION_ID>
 ```
 
-Note the last successful execution record!
-
-{{< alert title="Important" type="info" >}}
-When a hook execution is retried, the same execution context is used, i.e., arguments and $TEMPLATE/$API values.{{< /alert >}} 
+OpenNebula reuses the original execution context, including the arguments and any `$TEMPLATE` or `$API` values. To check the result, run `onehook show <HOOK_ID>` and look for the new record in the execution log.
 
 ## Developing Hooks
 
@@ -349,7 +491,7 @@ $LOAD_PATH << RUBY_LIB_LOCATION
 
 ### API Hook example
 
-This script prints to stdout the result of one.user.create API call and the username of new user.
+This script prints to stdout the result of `one.user.create` API call and the username of new user.
 
 ```ruby
 # Hook template
@@ -497,9 +639,9 @@ ON = CUSTOM
 
 Now you can create the hooks using these two files:
 
-```default
-$ onehook create autostart-host.tmpl
-$ onehook create autostart-vm.tmpl
+```shell
+onehook create autostart-host.tmpl
+onehook create autostart-vm.tmpl
 ```
 
 {{< alert title="Note" type="info" >}}
@@ -515,8 +657,8 @@ The Hook Manager publishes the OpenNebula events over a [ZeroMQ publisher socket
 
 The Hook Manager sends two different types of messages:
 
-> - **EVENT** messages: represent an OpenNebula event, which could potentially trigger a hook if the Hook Execution Manager is subscribed to it.
-> - **RETRY** messages: represent a retry action of a given hook execution. These event messages are specific to the Hook Execution Manager.
+- **EVENT** messages: Represent an OpenNebula event, which could potentially trigger a hook if the Hook Execution Manager is subscribed to it.
+- **RETRY** messages: Represent a retry action of a given hook execution. These event messages are specific to the Hook Execution Manager.
 
 Both messages have a **key** that can be used by the subscriber to receive messages related to a specific event class; and a **content** that contains the information related to the event **encoded in base64**.
 
@@ -524,8 +666,8 @@ Both messages have a **key** that can be used by the subscriber to receive messa
 
 There are two different types of EVENT messages, representing API and state events. The key format for both types are listed below:
 
-| EVENT            | Key format                                                                                                                                                         |
-|------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| **EVENT**      | **Key format** |
+|----------------|----------------|
 | API              | `EVENT API <API_CALL> <SUCCESS>` (e.g. `EVENT API one.vm.allocate 1` or `Key: EVENT API one.hook.info 0`)                                                          |
 | STATE (HOST)     | `EVENT STATE HOST/<STATE>/` (e.g. `EVENT STATE HOST/INIT/`)<br/><br/>`EVENT HOST <HOST_ID>/<STATE>/` (e.g. `EVENT HOST 0/INIT/`)                                   |
 | STATE (VM)       | `EVENT STATE VM/<STATE>/<LCM_STATE>` (e.g. `EVENT STATE VM/PENDING/LCM_INIT`)<br/><br/>`EVENT VM <VM_ID>/<STATE>/<LCM_STATE>` (e.g. `EVENT VM 0/PENDING/LCM_INIT`) |
