@@ -74,6 +74,7 @@ The following issues have been solved in 7.4.3:
 * Fix Automatically determine Boot Disk ID [#8366](https://github.com/OpenNebula/one/issues/8366).
 * Fix LXC container SSH login on rhel8 appliances running on Ubuntu 2404 [#8369](https://github.com/OpenNebula/one/issues/8639).
 * Fix purefa TM mv doesn't check LCM_STATE and fails when the source host is unreachable [#8350](https://github.com/OpenNebula/one/issues/8350).
+* Fix silent failures when deleting system snapshots of powered-off VMs [#8340](https://github.com/OpenNebula/one/issues/8340).
 * Fix `onehost forceupdate` so it restarts monitoring without re-enabling disabled hosts [#8357](https://github.com/OpenNebula/one/issues/8357).
 * Fix memory exhaustion during large interactive restores image uploads that could cause OOM [#8334](https://github.com/OpenNebula/one/issues/8334).
 * Fix temporary image files remaining on the Front-end after failed interactive restores [#8322](https://github.com/OpenNebula/one/issues/8322).
