@@ -78,6 +78,7 @@ To ensure a compatible integration between OpenNebula and Veeam Backup, the foll
 
 **OneBEX works with the default configuration.** OpenNebula starts OneBEX on demand on the hypervisor during a backup. OneBEX exposes the prepared VM disks directly to Veeam and stops when no transfers remain.
 
+For LVM disks, OneBEX streams the data without staging a QCOW2 copy. To move the temporary export metadata, set [`BACKUP_BASE_PATH`]({{% relref "product/cluster_configuration/storage_system/datastores.md#global-datastore-driver-configuration" %}}).
 
 By default, OneBEX listens on all network interfaces (`0.0.0.0`) on HTTP port `13014`. The Veeam Server and Workers must be able to reach this port on every hypervisor that can run VMs backed up by Veeam.
 
