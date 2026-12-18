@@ -4,7 +4,7 @@ linkTitle: "NetApp - Native (EE)"
 weight: "6"
 ---
 
-OpenNebula’s **NetApp SAN Datastore** provides production-grade, native control of NetApp ONTAP block storage, from provisioning to cleanup, directly from OpenNebula. This integration enables the full lifecycle of Volumes, LUNs, and Snapshots — including FlexClone-based cloning and SAN-snapshot incremental backups — with secure HTTPS control and robust iSCSI/multipath host orchestration. This datastore driver is part of OpenNebula Enterprise Edition (EE).
+OpenNebula’s **NetApp SAN Datastore** provides production-grade, native control of NetApp ONTAP block storage, from provisioning to cleanup, directly from OpenNebula. This integration enables the full lifecycle of Volumes, LUNs, and Snapshots — including FlexClone-based cloning and SAN-snapshot incremental backups — with secure HTTPS control and robust iSCSI or Fibre Channel (FC) multipath host orchestration. This datastore driver is part of OpenNebula Enterprise Edition (EE).
 
 ### Key Benefits
 
@@ -14,7 +14,7 @@ Using the native NetApp driver, mixed 4k/8k (70/30) workloads delivered up to ~3
 |------|----------|--------------|
 | **Automation** | Full lifecycle control | End-to-end creation, cloning, resizing, renaming, and cleanup of Volumes and LUNs directly from OpenNebula. |
 | **Efficiency** | Space-efficient FlexClone and snapshot management | Uses NetApp’s native FlexClone for instant, zero-copy clones of non-persistent images. |
-| **Performance** | Optimized host I/O path | Native multipath and iSCSI management per host for high throughput and availability. |
+| **Performance** | Optimized host I/O path | Native multipath and iSCSI or Fibre Channel management per host for high throughput and availability. |
 | **Reliability** | Job-aware REST orchestration | Each ONTAP operation is tracked via ONTAP’s job system with retries and error mapping. |
 | **Data Protection** | Incremental SAN-snapshot backups (7.0.1+) | Enables block-level incremental backups based on array snapshots—no guest agents required. |
 | **Security** | HTTPS control path | All ONTAP communication is performed securely via authenticated HTTPS REST calls. |
@@ -32,6 +32,8 @@ Using the native NetApp driver, mixed 4k/8k (70/30) workloads delivered up to ~3
 | **Volume autosize** | Yes | Automatic growth and shrink; configurable thresholds. |
 | **LUN mapping / igroup management** | Yes | Handled automatically per host; safe detach and cleanup. |
 | **Multipath I/O** | Yes | Fully orchestrated; automatic detection, resize, and removal of maps. |
+| **iSCSI** | Yes | Default protocol; the driver logs in to the SVM's iSCSI targets as needed. |
+| **Fibre Channel (FCP)** | Yes | Selected with `NETAPP_PROTOCOL="fc"`; the driver uses only the paths through the SVM's FC LIFs. |
 | **Snapshot policy management** | Yes | Driver enforces “no automatic snapshots”; OpenNebula controls all snapshots. |
 | **Data encryption (at-rest)** | Yes | Supported transparently if enabled in ONTAP; not managed by OpenNebula. |
 | **SnapMirror replication** | No (planned) | Not yet supported; may be added in future roadmap. |
@@ -41,7 +43,7 @@ Using the native NetApp driver, mixed 4k/8k (70/30) workloads delivered up to ~3
 
 ## Limitations and Unsupported Features
 
-While the NetApp integration covers the full VM disk lifecycle and most SAN-level operations, it focuses strictly on **primary datastore management** using **iSCSI block devices**.
+While the NetApp integration covers the full VM disk lifecycle and most SAN-level operations, it focuses strictly on **primary datastore management** using **iSCSI or Fibre Channel block devices**.
 Some advanced ONTAP-specific or VMware-exclusive capabilities are intentionally not part of this driver.
 
 {{< alert title="Important" type="warning" >}}
@@ -60,7 +62,7 @@ It does not expose advanced replication or NAS-protocol features available in ot
 
 ## NetApp ONTAP Setup
 
-OpenNebula runs the set of datastore and transfer manager driver to register an existing NetApp SAN appliance. This set utilizes the NetApp ONTAP API to create volumes with a single LUN, which will be treated as Virtual Machine disks using the iSCSI interface. Both the Image and System datastores should use the same NetApp SAN appliance with identical Storage VM configurations (aggregates, etc.), as volumes (disks) are either cloned or renamed depending on the image type. Persistent images are renamed to the System datastore, while non‐persistent images are cloned using FlexClone and then split.
+OpenNebula runs the set of datastore and transfer manager driver to register an existing NetApp SAN appliance. This set utilizes the NetApp ONTAP API to create volumes with a single LUN, which will be treated as Virtual Machine disks accessed over iSCSI or Fibre Channel. Both the Image and System datastores should use the same NetApp SAN appliance with identical Storage VM configurations (aggregates, etc.), as volumes (disks) are either cloned or renamed depending on the image type. Persistent images are renamed to the System datastore, while non‐persistent images are cloned using FlexClone and then split.
 
 The [NetApp ONTAP documentation](https://docs.netapp.com/us-en/ontap/) may be useful during this setup.
 
@@ -69,7 +71,7 @@ Sharing datastores between multiple OpenNebula instances is not supported and ma
 {{< /alert >}}
 
 
-The NetApp system requires specific configurations. This driver operates using a Storage VM that provides iSCSI connections, with volumes/LUNs mapped directly to each Host after creation. Configure and enable the iSCSI protocol according to your infrastructure requirements.
+The NetApp system requires specific configurations. This driver operates using a Storage VM that provides iSCSI or Fibre Channel (FCP) connections, with volumes/LUNs mapped to an initiator group after creation. Configure and enable the protocol you plan to use according to your infrastructure requirements. The driver uses iSCSI unless the datastores set `NETAPP_PROTOCOL="fc"`.
 
 1. **Define Aggregates/Local Tiers for your Storage VM:**
    - In ONTAP System Manager: **Storage > Storage VMs > Select your SVM > Edit > Limit volume creation to preferred local tiers**
@@ -87,6 +89,29 @@ The UUID of an object is often found in the URL if using the web interface, othe
 
 4. If you do not plan to use the administrator account, create a new user with all API permissions and assign it to the SVM.
 
+5. **Configure the SAN protocol and the initiator group:**
+
+{{< tabpane text=true right=false >}}
+{{% tab header="**Protocol**:" disabled=true /%}}
+{{% tab header="iSCSI" %}}
+- Enable the iSCSI protocol on the SVM and make sure it has iSCSI network interfaces (LIFs).
+- Note the SVM's iSCSI target name, which is used as `NETAPP_TARGET`.
+- Create an initiator group with the iSCSI protocol for the OpenNebula Hosts and Front-end, and note its UUID, which is used as `NETAPP_IGROUP`. Its initiators are added in the [Front-end & Node Setup](#front-end--node-setup) section.
+{{% /tab %}}
+{{% tab header="Fibre Channel" %}}
+- Enable the FC protocol on the SVM and make sure it has FC network interfaces (LIFs) on the FC target ports of the cluster nodes.
+- Note the WWPN of every FC LIF of the SVM, which are used as `NETAPP_TARGET`. They are listed by the ONTAP CLI:
+  ~~~bash
+  vserver fcp interface show -vserver <svm_name>
+  ~~~
+- Create an initiator group with the FC protocol for the OpenNebula Hosts and Front-end, and note its UUID, which is used as `NETAPP_IGROUP`. Its initiators are the WWPNs of the FC ports of every Host and the Front-end, as described in the [Front-end & Node Setup](#front-end--node-setup) section.
+{{% /tab %}}
+{{< /tabpane >}}
+
+{{< alert title="Note" type="info" >}}
+The driver maps each LUN to the initiator group given in `NETAPP_IGROUP`, but it does not add or remove initiators from it. Add the initiators of every new Host to the group before deploying VMs to it.
+{{< /alert >}}
+
 ## Front-end Only Setup
 
 The Front-end requires network access to the NetApp ONTAP API endpoint:
@@ -96,8 +121,11 @@ The Front-end requires network access to the NetApp ONTAP API endpoint:
 
 ## Front-end & Node Setup
 
-Configure both the Front-end and nodes with persistent iSCSI connections and multipath configuration as described by the [NetApp ONTAP Documentation - SAN Host Utilities Overview](https://docs.netapp.com/us-en/ontap-sanhost/hu_fcp_scsi_index.html):
+Configure both the Front-end and nodes with persistent SAN connections and multipath configuration as described by the [NetApp ONTAP Documentation - SAN Host Utilities Overview](https://docs.netapp.com/us-en/ontap-sanhost/hu_fcp_scsi_index.html). The Front-end needs the same SAN access as the nodes, since the datastore driver attaches LUNs to it to import, create and export Images.
 
+{{< tabpane text=true right=false >}}
+{{% tab header="**Protocol**:" disabled=true /%}}
+{{% tab header="iSCSI" %}}
 1. **iSCSI Initiators:**
    - Configure initiator security in NetApp Storage VM:
      - **Storage VM > Settings > iSCSI Protocol > Initiator Security**
@@ -112,8 +140,29 @@ Configure both the Front-end and nodes with persistent iSCSI connections and mul
    - Set `node.startup = automatic` in `/etc/iscsi/iscsid.conf`
    - Ensure iscsid is started with `systemctl status iscsid`
    - Enable iscsid with `systemctl enable iscsid`
+{{% /tab %}}
+{{% tab header="Fibre Channel" %}}
+There is no login or discovery step with Fibre Channel: the HBAs log in to the fabric on their own, and the driver scans for each LUN only through the SVM FC LIFs given in `NETAPP_TARGET`. See the [Fibre Channel section of the generic SAN guide]({{% relref "../lvm/generic_guide#fibre-channel" %}}) for checking the HBAs on each Host.
 
-3. **Multipath Configuration:**
+1. **Zoning:**
+   - Zone the FC ports of each node and the Front-end to the FC LIFs of the SVM on the FC switches.
+
+2. **FC Initiators:**
+   - Get the WWPNs of the FC ports of each node and the Front-end:
+     ~~~bash
+     cat /sys/class/fc_host/host*/port_name
+     ~~~
+   - Add them to the FC initiator group given in `NETAPP_IGROUP`.
+
+3. **Verify the Paths:**
+   - Check that the WWPNs of the SVM FC LIFs are listed and `Online` on each node and the Front-end:
+     ~~~bash
+     grep . /sys/class/fc_remote_ports/rport-*/{port_name,port_state}
+     ~~~
+{{% /tab %}}
+{{< /tabpane >}}
+
+**Multipath Configuration:**
    Update `/etc/multipath.conf` to something like:
    ~~~text
     defaults {
@@ -166,7 +215,7 @@ Create both datastores as NetApp (instant cloning/moving capabilities):
 | `NETAPP_SVM`          | Storage VM UUID                                 |
 | `NETAPP_AGGREGATES`   | Aggregate UUID(s)                               |
 | `NETAPP_IGROUP`       | Initiator group UUID                            |
-| `NETAPP_TARGET`       | iSCSI Target name                               |
+| `NETAPP_TARGET`       | iSCSI target name, or the WWPNs of the SVM FC LIFs with [Fibre Channel](#use-fibre-channel) |
 
 **Example template:**
 
@@ -206,7 +255,7 @@ ID: 101
 | `NETAPP_SVM`        | Storage VM UUID                                 |
 | `NETAPP_AGGREGATES` | Aggregate UUID(s)                               |
 | `NETAPP_IGROUP`     | Initiator group UUID                            |
-| `NETAPP_TARGET`     | iSCSI Target name                               |
+| `NETAPP_TARGET`     | iSCSI target name, or the WWPNs of the SVM FC LIFs with [Fibre Channel](#use-fibre-channel) |
 
 **Example template:**
 ~~~shell
@@ -228,6 +277,40 @@ $ onedatastore create netapp_image.ds
 ID: 102
 ~~~
 
+### Use Fibre Channel
+
+The datastores use iSCSI by default. To use Fibre Channel instead, add `NETAPP_PROTOCOL="fc"` to both datastores and set:
+
+- `NETAPP_TARGET` to the WWPNs of the SVM FC LIFs, separated by commas or spaces. They can be written as `20:01:00:a0:98:12:34:56`, `0x200100a098123456` or `200100a098123456`.
+- `NETAPP_IGROUP` to the UUID of the FC initiator group.
+
+**Example template:**
+~~~shell
+$ cat netapp_system_fc.ds
+NAME              = "netapp_system_fc"
+TYPE              = "SYSTEM_DS"
+DISK_TYPE         = "BLOCK"
+TM_MAD            = "netapp"
+NETAPP_HOST       = "10.1.234.56"
+NETAPP_USER       = "admin"
+NETAPP_PASS       = "password"
+NETAPP_SVM        = "c9dd74bc-8e3e-47f0-b274-61be0b2ccfe3"
+NETAPP_AGGREGATES = "280f5971-3427-4cc6-9237-76c3264543d5"
+NETAPP_IGROUP     = "5d0b1c8e-2f4a-4e6b-9c3d-7a8e9f012345"
+NETAPP_PROTOCOL   = "fc"
+NETAPP_TARGET     = "20:01:00:a0:98:12:34:56,20:02:00:a0:98:12:34:56"
+~~~
+
+The Image Datastore takes the same `NETAPP_PROTOCOL`, `NETAPP_TARGET` and `NETAPP_IGROUP` values.
+
+{{< alert title="Important" type="warning" >}}
+`NETAPP_PROTOCOL`, `NETAPP_TARGET` and `NETAPP_IGROUP` must be the same on the Image and System Datastores. Some operations read them from the Image Datastore (e.g. deploying a VM) and others from the System Datastore (e.g. migrations), so a mismatch makes part of the disk lifecycle use a different protocol or initiator group.
+{{< /alert >}}
+
+{{< alert title="Warning" type="warning" >}}
+Choose the protocol when creating the datastores. Do not change `NETAPP_PROTOCOL` while any VM has disks on these datastores: disks attached over one protocol cannot be detached, resized or migrated over the other.
+{{< /alert >}}
+
 ### Datastore Optional Attributes
 
 Since Volumes contain the LUNs and snapshots, they are by default configured to contain 10% extra space and reserve this for snapshots. You can override these settings with the following datastore attributes, which should be same for both datastores:
@@ -236,6 +319,7 @@ Since Volumes contain the LUNs and snapshots, they are by default configured to 
 
 | Attribute                 | Description                                           |
 | ------------------------- | ----------------------------------------------------- |
+| `NETAPP_PROTOCOL`         | SAN protocol, `iscsi` or `fc`. Default: `iscsi`       |
 | `NETAPP_SUFFIX`           | Volume/LUN name suffix.                               |
 | `NETAPP_GROW_THRESHOLD`   | Volume autogrow threshold in percent. Default: 90     |
 | `NETAPP_GROW_RATIO`       | Volume maximum autogrow ratio. Default: 2             |
@@ -284,7 +368,7 @@ The incremental backup feature of NetApp requires the `nbd` kernel module to be 
 
 ## System Considerations
 
-Occasionally, under network interruptions or if a volume is deleted directly from NetApp, the iSCSI connection may drop or fail. This can cause the system to hang on a `sync` command, which in turn may lead to OpenNebula operation failures on the affected Host. Although the driver is designed to manage these issues automatically, it’s important to be aware of these potential iSCSI connection challenges.
+Occasionally, under network interruptions or if a volume is deleted directly from NetApp, the iSCSI or Fibre Channel connection may drop or fail. This can cause the system to hang on a `sync` command, which in turn may lead to OpenNebula operation failures on the affected Host. Although the driver is designed to manage these issues automatically, it’s important to be aware of these potential SAN connection challenges.
 
 You may wish to contact the OpenNebula Support team to assist in this cleanup; however, here are a few advanced tips to clean these up if you are comfortable doing so:
 
@@ -299,7 +383,7 @@ You may wish to contact the OpenNebula Support team to assist in this cleanup; h
   *Be very careful to target the correct multipath device.*
 
 {{< alert title="Note" type="info" >}}
-This behavior stems from the inherent complexities of iSCSI connections and is not exclusive to OpenNebula or NetApp.
+This behavior stems from the inherent complexities of SAN connections and is not exclusive to OpenNebula or NetApp.
 {{< /alert >}}
 
 If devices persist, follow these steps:
@@ -336,4 +420,4 @@ If devices persist, follow these steps:
      dmsetup remove /dev/mapper/<device_name>
      ~~~
 
-This should resolve most I/O lockups caused by failed iSCSI operations. Please contact the OpenNebula Support team if you need assistance.
+This should resolve most I/O lockups caused by failed SAN operations. Please contact the OpenNebula Support team if you need assistance.
