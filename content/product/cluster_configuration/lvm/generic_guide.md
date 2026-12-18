@@ -267,6 +267,132 @@ size=1.0T features='1 queue_if_no_path' hwhandler='0' wp=rw
 
 The resulting Multipath device is available under `/dev/mapper/`, for example `/dev/mapper/mpatha`. Use the Multipath device for the LVM configuration instead of an individual SCSI path such as `/dev/sdb` or `/dev/sdc`.
 
+### Storage-aware Host Monitoring
+
+When using shared SAN storage, a Host may lose access to the storage
+devices while remaining reachable through the management network.
+In this situation, standard Host monitoring may not detect the
+storage failure.
+
+OpenNebula provides optional storage-aware Host monitoring for KVM
+Hosts using shared DM Multipath devices. This mechanism is disabled
+by default.
+
+If all usable paths to any of the configured Multipath devices are
+lost beyond the configured failure confirmation period, the Host
+enters the `ERROR` state, allowing the existing Host error hook
+to initiate the VM HA recovery procedure.
+
+The loss of individual storage paths does not trigger a Host failure
+as long as each configured Multipath device retains at least one
+usable path.
+
+{{< alert title="Warning" type="warning" >}}
+Before enabling storage-aware monitoring for automatic VM recovery,
+configure the Host error hook and ensure that Host fencing is
+properly configured and tested as described in
+[VM HA]({{% relref "../../control_plane_configuration/high_availability/vm_ha#host-failures" %}})
+and
+[Enabling Fencing]({{% relref "../../control_plane_configuration/high_availability/vm_ha#enabling-fencing" %}}).
+
+Storage-aware monitoring does not replace Host fencing.
+{{< /alert >}}
+
+#### Configure Storage-aware Monitoring
+
+On the Front-end, edit the configuration file
+`/var/lib/one/remotes/etc/im/kvm-probes.d/shared_storage.conf`.
+
+Enable storage-aware monitoring and specify the WWIDs of the shared
+Multipath devices required by the Hosts. The WWIDs can be obtained
+using the `multipath -ll` command on the Hosts.
+
+Example configuration:
+
+```yaml
+:enabled: true
+:wwids:
+  - "360000000000000000000000000000001"
+  - "360000000000000000000000000000002"
+:failure_seconds: 60
+:command_timeout_seconds: 5
+```
+
+| Parameter | Description | Default |
+|-----------|-------------|---------|
+| `:enabled:` | Enables storage-aware Host monitoring. | `false` |
+| `:wwids:` | List of required Multipath device WWIDs. The list must not be empty when monitoring is enabled. | `[]` |
+| `:failure_seconds:` | Time in seconds for which a storage failure must persist before it is confirmed. | `60` |
+| `:command_timeout_seconds:` | Timeout in seconds for each storage status command. | `5` |
+
+Both `:failure_seconds:` and `:command_timeout_seconds:` must be
+positive numbers.
+
+Only include shared storage devices required by the Host. Do not
+include local boot devices or unrelated storage devices.
+
+Storage-aware monitoring checks DM Multipath path states without
+performing read or write operations on the monitored storage devices.
+
+The failure confirmation period should be configured according to
+the storage infrastructure, Multipath failover behavior, and the
+desired HA responsiveness.
+
+Consider the Multipath path detection and I/O queueing settings,
+the `BEACON_HOST` monitoring interval, and the Host error hook
+delay when tuning HA responsiveness.
+
+#### Synchronize the Configuration
+
+After modifying the configuration file on the Front-end, synchronize
+the configuration to the corresponding Hosts as `oneadmin`:
+
+```shell
+onehost sync <HOST_ID> --force --ssh
+```
+
+The configuration file is distributed to the Host at
+`/var/lib/one-remotes/etc/im/kvm-probes.d/shared_storage.conf`.
+
+If different Hosts require different sets of Multipath devices,
+a Host-specific configuration can be defined in
+`/var/lib/one-remotes-db/etc/shared_storage.conf` on each Host.
+
+The Host-specific configuration takes precedence over the configuration
+distributed from the Front-end and is preserved during Host
+synchronization. The two configuration files are not merged.
+
+{{< alert title="Note" type="info" >}}
+Ensure that the configured WWIDs correspond to the shared storage
+devices required by each Host before enabling storage-aware monitoring.
+{{< /alert >}}
+
+#### Verify the Configuration
+
+On each Host, verify that the configured Multipath devices are
+available:
+
+```shell
+multipath -ll
+```
+
+Check that the synchronized configuration file contains the expected
+settings:
+
+```shell
+cat /var/lib/one-remotes/etc/im/kvm-probes.d/shared_storage.conf
+```
+
+If a Host-specific configuration is present, verify its contents
+instead.
+
+Storage-aware monitoring messages, when generated, are recorded in
+`/var/lib/one-remotes-db/shared_storage.log` on the Host.
+
+To disable storage-aware monitoring, set `:enabled:` to `false`
+in the applicable configuration file and synchronize the configuration
+if it was modified on the Front-end.
+
 <a id="frontend-configuration"></a>
 
 ## Front-end Configuration

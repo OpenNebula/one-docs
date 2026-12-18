@@ -25,6 +25,8 @@ Before performing the operations outlined in this chapter, you must configure ac
 
 In this first step, you will configure hypervisors for LVM operations over the shared SAN storage.
 
+For Hosts using shared DM Multipath devices, see [Storage-aware Host Monitoring]({{% relref "generic_guide#storage-aware-host-monitoring" %}}) for optional storage failure detection and integration with VM HA.
+
 ### Hosts LVM Configuration
 
 Prerequisites: 
