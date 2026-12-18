@@ -327,7 +327,7 @@ dialogs:
 
 ### VM Snapshot Actions
 
-The VM Snapshot tab provides separate controls for system snapshots and individual disk snapshots. To configure these controls for a view, edit `/etc/one/fireedge/sunstone/views/<view>/vm-tab.yaml` and set the relevant entries under `info-tabs.snapshot.actions` to `true` or `false`:
+The VM **Snapshots** tab provides separate controls for system snapshots and individual disk snapshots. To configure these controls for a view, edit `/etc/one/fireedge/sunstone/views/<view>/vm-tab.yaml` and set the relevant entries under `info-tabs.snapshot.actions` to `true` or `false`:
 
 ```yaml
 info-tabs:
@@ -344,7 +344,7 @@ info-tabs:
       disk-saveas: true
 ```
 
-The `snapshot-create`, `snapshot-revert`, and `snapshot-delete` entries control VM snapshot actions. The following entries control disk snapshot actions in the Snapshot tab:
+The `snapshot-create`, `snapshot-revert`, and `snapshot-delete` entries control VM snapshot actions. The following entries control disk snapshot actions in the **Snapshots** tab:
 
 | Entry | Action |
 | --- | --- |

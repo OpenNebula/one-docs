@@ -309,7 +309,7 @@ A system snapshot contains the current disk and memory state. You can create, de
 
 {{% tab header="Sunstone" %}}
 
-1. Go to **Instances → VMs**, select the VM, and open the **Snapshot** tab.
+1. Go to **Instances → VMs**, select the VM, and open the **Snapshots** tab.
 2. Select **Create snapshot**, then choose **VM — disks and memory**.
 3. Optionally enter a name and select **Create snapshot**.
 
@@ -317,7 +317,7 @@ Expand **VM — disks and memory** to list the system snapshots. Select a snapsh
 {{< image
   pathDark="/images/virtual_machines/management/dark/vm-system-snapshots.jpg"
   path="/images/virtual_machines/management/light/vm-system-snapshots.jpg"
-  alt="Sunstone Snapshot tab showing VM system snapshots"
+  alt="Sunstone Snapshots tab showing VM system snapshots"
   align="center"
   width="90%"
   mb="20px"
