@@ -128,4 +128,98 @@ do
 done
 ```
 
+### Redfish-based Fencing
+
+As an alternative to traditional fencing utilities, OpenNebula provides a Redfish-based fencing example that communicates directly with the Baseboard Management Controller (BMC) over HTTPS. This is particularly useful on operating systems where hardware-specific fencing agents or IPMI utilities are not available.
+
+The example requires `curl` and `jq` to be installed on the Front-end. It has been developed and validated using Dell iDRAC. Other Redfish implementations may require adapting the system resource path and server identity verification to match the hardware.
+
+By default, the example uses the Redfish ComputerSystem resource
+`/redfish/v1/Systems/System.Embedded.1`. Adjust the `SYSTEM_PATH` variable
+and the server identity verification in the script if required by your
+hardware.
+
+To use the Redfish-based fencing example, follow these steps:
+
+1. Update each Host using `onehost update <HOST_ID>` and configure the following attributes:
+
+   | Attribute | Description |
+   |-----------|-------------|
+   | `FENCE_IP` | Management IP address of the BMC. |
+   | `FENCE_IDRAC_NAME` | BMC hostname matching its TLS certificate. |
+   | `FENCE_SERVICE_TAG` | Expected server identity, verified against the Redfish `SKU` property. |
+
+   For example:
+
+   ```default
+   FENCE_IP = "192.0.2.10"
+   FENCE_IDRAC_NAME = "idrac-host01.example.com"
+   FENCE_SERVICE_TAG = "EXAMPLE01"
+   ```
+
+2. As `oneadmin`, create the directory for the credentials and trusted TLS certificates:
+
+   ```shell
+   mkdir -p /var/lib/one/.redfish/certs
+   chmod 700 /var/lib/one/.redfish
+   ```
+
+   Create the file `/var/lib/one/.redfish/credentials` using the curl configuration file format:
+
+   ```default
+   user = "username:password"
+   ```
+
+   Restrict access to the credentials file:
+
+   ```shell
+   chmod 600 /var/lib/one/.redfish/credentials
+   ```
+
+3. Place the trusted TLS certificate for each BMC in `/var/lib/one/.redfish/certs/`, using its `FENCE_IP` as the filename followed by `.pem`.
+
+   For example:
+
+   ```text
+   /var/lib/one/.redfish/certs/192.0.2.10.pem
+   ```
+
+   Obtain and verify the certificates through a trusted channel before using them.
+
+4. Test the configuration using the dry-run mode before activating the fencing script:
+
+   ```shell
+   onehost show <HOST_ID> -x | base64 -w 0 | \
+       FENCE_DRY_RUN=1 /var/lib/one/remotes/hooks/ft/fence_host_redfish.sh.example
+   ```
+
+   The dry-run mode verifies connectivity, TLS certificates, server identity and the current power state without performing any power control operations. It intentionally returns a non-zero exit code to prevent the Host error hook from interpreting a dry run as successful fencing.
+
+   A successful dry run produces output similar to the following:
+
+   ```text
+   Initial power state: On
+   Dry run: host identity and power state verified
+   Dry run: no power control action performed
+   ```
+
+5. Once the configuration has been verified, activate the example by copying it to `fence_host.sh`:
+
+   ```shell
+   cp -p /var/lib/one/remotes/hooks/ft/fence_host_redfish.sh.example \
+         /var/lib/one/remotes/hooks/ft/fence_host.sh
+   ```
+
+The script verifies the physical server identity before issuing a Redfish `ForceOff` request. It returns success only after confirming that the expected server is powered off. If the server is already powered off, no power control request is issued.
+
+{{< alert title="Note" type="info" >}}
+In a High Availability Front-end deployment, ensure that the configured
+fencing script, credentials and trusted TLS certificates are available
+on all Front-end nodes that may execute the Host error hook.
+{{< /alert >}}
+
+{{< alert title="Warning" type="warning" >}}
+Ensure that the fencing attributes configured in each Host template identify the correct physical server. Always validate the fencing configuration and perform a controlled fencing test before enabling automated VM recovery in a production environment.
+{{< /alert >}}
+
 Continue with [Troubleshooting]({{% relref "../../operation_references/opennebula_services_configuration/troubleshooting#ftguide-virtual-machine-failures" %}}) guide to understand how to **recover failed VMs**.
