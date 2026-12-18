@@ -179,6 +179,10 @@ The configuration file can be found at `/etc/one/ovirtapi-server.yml`. Change th
 * `endpoint_port`: Port used by the OpenNebula RPC endpoint (defaults to 2633).
 * `backup_freeze`: (Optional) Controls which filesystem freeze mode OpenNebula requests when performing backups initiated via the oVirtAPI/Veeam integration. Valid values are `NONE`, `AGENT`, and `SUSPEND`. For details on each mode see the Backup Modes section in the backup guide: [Backup Modes]({{% relref "product/virtual_machines_operation/virtual_machine_backups/operations/#backup-modes" %}}).
 
+* `active_transfers_path` (Optional) specifies the absolute path to the database file that tracks image transfers, under the `app` section. If omitted or set to `null`, oVirtAPI uses `active_transfers.pstore` inside `tmp_images_path` (by default, `/var/tmp/one_ovirt_wrapper/active_transfers.pstore`). The parent directory of a configured path must already exist and be writable by `oneadmin`. If the file exists, it must be a regular file.
+
+The contents of `tmp_images_path` are cleared when the service starts. To retain image transfer records across service restarts, configure `active_transfers_path` outside that directory.
+
 In the same configuration file, configure the OneBEX port and the port range reserved for interactive restores:
 
 * `onebex_port`: Port where OneBEX listens on the hypervisors. It must match the port configured in `onebex-server.conf`.
@@ -211,6 +215,7 @@ For HA, install and configure `opennebula-ovirtapi` on every Front-end. Complete
 
 - Set `app.public_ip` to the virtual IP address (VIP) on every Front-end and use that VIP when registering the manager in Veeam. With the default wildcard binds, Puma can start on each node before the VIP is assigned to it.
 - Mount the entire Veeam backup datastore on one shared volume at the same path on every Front-end. Use the datastore's `BASE_PATH`, which defaults to `/var/lib/one/datastores/<datastore-id>`. Ensure `oneadmin` has read and write access so every node uses the same backup metadata, including `veeam_mapping.json` and `veeam_mapping.json.lock`. See [Shared Data Between HA Nodes]({{% relref "product/control_plane_configuration/high_availability/frontend_ha.md#shared-data-between-ha-nodes" %}}).
+- Set `app.active_transfers_path` to the same file under the shared Veeam datastore BASE_PATH on every Front-end, for example `/var/lib/one/datastores/<datastore-id>/active_transfers.pstore`. Keep `app.tmp_images_path` local to each Front-end. This allows the new leader to access the image transfer records needed to finalize backups after a failover.
 - Install the same TLS certificate, private key, and any separate CA certificate on every Front-end so Veeam trusts the manager across failovers. The default certificate and key paths are `/etc/one/ovirtapi-ssl.crt` and `/etc/one/ovirtapi-ssl.key`.
 - Use the same `/var/lib/one/.one/ovirtapi-id` on every Front-end so Veeam sees the same manager identity after failover. For an existing installation, use its current file. For a new installation, start oVirtAPI on one Front-end to generate the file, then copy it to the other Front-ends before starting their services.
 {{< /alert >}}
