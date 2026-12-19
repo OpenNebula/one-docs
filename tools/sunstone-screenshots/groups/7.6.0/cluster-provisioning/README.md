@@ -75,6 +75,11 @@ frontend. The real target addresses and management interfaces are exposed as
 `LAB_NFS_HOST`, `LAB_SSH_HOST`, `LAB_RECOVERY_HOST`, their `_INTERFACE` variables,
 and `LAB_ADDRESS`. No IPs need to be copied into recipes by hand.
 
+The host autocomplete can start with an empty chip. Both recipes press Backspace
+in the empty input before adding the target address. Otherwise the submitted
+host list contains an empty string and fails the ownership check. That check
+reports the mismatched fields or host list in `guest-commands.log`.
+
 The NFS wizard submits a real deployment, captures its logs and waits up to two
 hours for RUNNING. The host reassignment dialog uses the resulting host and
 cluster and is closed without applying a change. The SSH recipe submits a

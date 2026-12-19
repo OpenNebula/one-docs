@@ -2,8 +2,6 @@
   "$schema": "../../schemas/suite.schema.json",
   "version": 1,
   "groups": [
-    "getting-started/group.json",
-    "oneks-quickstart/group.json",
     "control-plane-basics/group.json",
     "gui-views/group.json",
     "cluster-provisioning/group.json",

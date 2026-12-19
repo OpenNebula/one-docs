@@ -9,7 +9,7 @@
   "ssh_key": "/var/lib/one/.ssh/id_rsa",
   "ssh_known_hosts": "/var/lib/one/.ssh/screenshot_lab_known_hosts",
   "minione_script": "https://github.com/OpenNebula/minione/releases/download/v7.4.2/minione",
-  "opennebula_version": "7.6.0",
+  "opennebula_version": "7.5.80",
   "minione_token_env": "OPENNEBULA_EE_TOKEN",
   "minione_force": false,
   "disable_automatic_updates": true,

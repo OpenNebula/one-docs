@@ -123,6 +123,11 @@
           "selector": "[data-cy$='-oneform_onprem_hosts']:visible"
         },
         {
+          "action": "press",
+          "selector": "input[data-cy$='-oneform_onprem_hosts']",
+          "key": "Backspace"
+        },
+        {
           "action": "fill",
           "selector": "input[data-cy$='-oneform_onprem_hosts']",
           "value": "${LAB_SSH_HOST}"

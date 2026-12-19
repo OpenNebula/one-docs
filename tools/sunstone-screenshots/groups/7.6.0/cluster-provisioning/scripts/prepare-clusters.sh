@@ -200,9 +200,16 @@ def require_owned(state, identity, doc):
     tracked = state['resources'][str(identity)]
     allowed = {target['address'] for target in metadata()['targets'].values()}
     hosts = set(body(doc).get('user_inputs_values', {}).get('oneform_onprem_hosts', []))
-    if (str(doc['ID']) != str(identity) or doc['NAME'] != tracked['name']
-            or str(doc.get('UID')) != '0' or not hosts or not hosts.issubset(allowed)):
-        raise RuntimeError('Provision identity/targets changed; leaving resources for inspection.')
+    mismatches = []
+    for field, expected in (('ID', str(identity)), ('NAME', tracked['name']), ('UID', '0')):
+        actual = str(doc.get(field))
+        if actual != expected:
+            mismatches.append(f'{field}={actual!r}, expected {expected!r}')
+    if not hosts or not hosts.issubset(allowed):
+        mismatches.append(f'hosts={sorted(hosts)!r}, expected nonempty hosts within {sorted(allowed)!r}')
+    if mismatches:
+        raise RuntimeError('Provision identity/targets changed: ' + '; '.join(mismatches)
+                           + '; leaving resources for inspection.')
 
 
 def record(kind):

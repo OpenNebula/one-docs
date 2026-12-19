@@ -288,20 +288,43 @@ class ClusterProvisioningFixtureTests(unittest.TestCase):
                 self.hooks.document('1')
             self.assertIsNone(self.hooks.document('1', missing_ok=True))
 
-    def test_changed_targets_prevent_any_deletion(self):
-        with (patch.object(self.hooks, 'pool', return_value=[self.document()]),
-              patch.object(self.hooks, 'document', return_value=self.document(host='192.0.2.99')),
-              patch.object(self.hooks, 'set_exports'), patch.object(self.hooks, 'one') as one):
-            with self.assertRaisesRegex(RuntimeError, 'identity/targets changed'):
-                self.hooks.cleanup()
-        one.assert_not_called()
-        self.assertTrue(self.hooks.MARKER.exists())
+    def test_changed_identity_or_targets_prevent_any_deletion(self):
+        for field, value in (('ID', '99'), ('NAME', 'unrelated'), ('UID', '1'),
+                             ('hosts', []), ('hosts', ['', '192.0.2.10']),
+                             ('hosts', ['192.0.2.99'])):
+            with self.subTest(field=field, value=value):
+                document = self.document()
+                if field == 'hosts':
+                    document['TEMPLATE']['PROVISION_BODY']['user_inputs_values']['oneform_onprem_hosts'] = value
+                else:
+                    document[field] = value
+                with (patch.object(self.hooks, 'pool', return_value=[self.document()]),
+                      patch.object(self.hooks, 'document', return_value=document),
+                      patch.object(self.hooks, 'set_exports'), patch.object(self.hooks, 'one') as one):
+                    with self.assertRaisesRegex(RuntimeError, 'identity/targets changed') as error:
+                        self.hooks.cleanup()
+                self.assertIn(f'{field}=', str(error.exception))
+                one.assert_not_called()
+                self.assertTrue(self.hooks.MARKER.exists())
+
+    def test_record_reports_blank_default_host_and_keeps_resources_for_inspection(self):
+        self.state.update(active={}, resources={}, seen_ids=['0'])
+        self.hooks.save(self.state)
+        document = self.document(name=self.hooks.NAMES['nfs'])
+        document['TEMPLATE']['PROVISION_BODY']['user_inputs_values']['oneform_onprem_hosts'] = ['', '192.0.2.10']
+        with (patch.object(self.hooks, 'pool', return_value=[document]),
+              patch.object(self.hooks, 'document', return_value=document)):
+            with self.assertRaisesRegex(RuntimeError, 'identity/targets changed') as error:
+                self.hooks.record('nfs')
+        self.assertIn("hosts=['', '192.0.2.10']", str(error.exception))
+        self.assertEqual(self.hooks.load()['active'], {'nfs': '1'})
 
     def test_only_new_ui_allocations_are_recorded(self):
         self.state.update(active={}, resources={}, seen_ids=['0'])
         self.hooks.save(self.state)
-        with (patch.object(self.hooks, 'pool', return_value=[self.document('0'), self.document('1')]),
-              patch.object(self.hooks, 'document', return_value=self.document()),
+        name = self.hooks.NAMES['nfs']
+        with (patch.object(self.hooks, 'pool', return_value=[self.document('0', name), self.document('1', name)]),
+              patch.object(self.hooks, 'document', return_value=self.document(name=name)),
               contextlib.redirect_stdout(io.StringIO())):
             self.hooks.record('nfs')
         state = self.hooks.load()

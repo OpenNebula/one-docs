@@ -89,10 +89,10 @@
       "screenshot": {
         "selector": "body",
         "clip": {
-          "leftPercent": 20,
-          "rightPercent": 80,
-          "topPercent": 10,
-          "bottomPercent": 70
+          "leftPercent": 0,
+          "rightPercent": 100,
+          "topPercent": 0,
+          "bottomPercent": 100
         }
       }
     },
