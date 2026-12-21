@@ -140,6 +140,41 @@ apt-get update
 
 ### SUSE
 
+#### SUSE Linux Enterprise Server 15 SP7
+
+SUSE Linux Enterprise Server 15 SP7 requires the OpenNebula repository, the Desktop Applications, Public Cloud, and Web and Scripting modules, and the SUSE Package Hub extension. The Web and Scripting Module provides `nodejs24`, required by FireEdge, so make sure the SP7 maintenance updates are applied. Execute the following commands as user `root`:
+
+```shell
+arch=$(uname -m)
+
+SUSEConnect -p sle-module-desktop-applications/15.7/$arch
+SUSEConnect -p sle-module-public-cloud/15.7/$arch
+SUSEConnect -p sle-module-web-scripting/15.7/$arch
+SUSEConnect -p PackageHub/15.7/$arch
+
+rpm --import https://downloads.opennebula.io/repo/repo2.key
+
+mkdir -p /etc/zypp/credentials.d
+cat << "EOT" > /etc/zypp/credentials.d/opennebula.conf
+username=<user>
+password=<password>
+EOT
+chmod 600 /etc/zypp/credentials.d/opennebula.conf
+
+cat << "EOT" > /etc/zypp/repos.d/opennebula.repo
+[opennebula]
+name=OpenNebula Enterprise Edition
+enabled=1
+autorefresh=1
+baseurl=https://enterprise.opennebula.io/repo/{{< release >}}/SLES/15/$basearch?credentials=opennebula.conf
+gpgkey=https://downloads.opennebula.io/repo/repo2.key
+gpgcheck=1
+repo_gpgcheck=1
+EOT
+
+zypper refresh
+```
+
 #### SUSE Linux Enterprise Server 16
 
 SUSE Linux Enterprise Server 16 requires the OpenNebula repository and the SUSE Package Hub extension. Execute the following as user `root`:

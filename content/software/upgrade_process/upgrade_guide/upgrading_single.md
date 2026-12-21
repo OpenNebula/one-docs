@@ -30,14 +30,16 @@ onehost disable <host_id>
 
 ### Step 3. Stop OpenNebula
 
-Stop OpenNebula and any other related services you may have running: OneFlow, OneGate and FireEdge. To stop OpenNebula, it's preferable to use the system tools, like `systemctl` or `service` running as user `root`. For example (note that `opennebula-scheduler` is no longer used in 7.0 or newer):
+Stop OpenNebula and any other related services you may have running: OneFlow, OneGate, FireEdge, OneForm, OneKS and oVirtAPI. Use `systemctl` as user `root`. For example:
 ```bash
-systemctl stop opennebula opennebula-flow.service opennebula-gate.service opennebula-hem.service opennebula-scheduler.service opennebula-fireedge.service
+systemctl stop opennebula opennebula-flow opennebula-gate opennebula-hem opennebula-fireedge opennebula-guacd opennebula-form opennebula-ks opennebula-ovirtapi opennebula-scheduler
 ```
+
+The services available depend on the installed version and packages. For example, `opennebula-scheduler` only exists in versions prior to 7.0, and `opennebula-ovirtapi` only since 7.4.2. You can ignore the errors reported for units that are not found.
 
 Then make sure every OpenNebula process is stopped. For example:
 ```bash
-systemctl is-active opennebula opennebula-flow.service opennebula-gate.service opennebula-hem.service opennebula-scheduler.service opennebula-fireedge.service
+systemctl is-active opennebula opennebula-flow opennebula-gate opennebula-hem opennebula-fireedge opennebula-guacd opennebula-form opennebula-ks opennebula-ovirtapi opennebula-scheduler
 ```
 
 {{< alert title="Important" type="info" >}}
@@ -72,7 +74,7 @@ Ubuntu/Debian
 
 ```bash
 apt-get update
-apt-get install --only-upgrade opennebula opennebula-gate opennebula-flow opennebula-fireedge opennebula-ovirtapi opennebula-migration python3-pyone
+apt-get install --only-upgrade opennebula opennebula-gate opennebula-flow opennebula-fireedge opennebula-form opennebula-ks opennebula-ovirtapi opennebula-guacd opennebula-migration python3-pyone
 ```
 
 RHEL
@@ -81,18 +83,18 @@ RHEL
 On AlmaLinux 9 and RHEL 9 the upgrade also replaces the distribution default Ruby 3.0 with Ruby 3.3. The OpenNebula repository enables the `ruby:3.3` module stream automatically, no manual step is needed.{{< /alert >}}
 
 ```bash
-yum upgrade opennebula opennebula-gate opennebula-flow opennebula-fireedge opennebula-form opennebula-ovirtapi opennebula-guacd opennebula-migration python3-pyone
+yum upgrade opennebula opennebula-gate opennebula-flow opennebula-fireedge opennebula-form opennebula-ks opennebula-ovirtapi opennebula-guacd opennebula-migration python3-pyone
 ```
 
 SLES/openSUSE
 
 ```bash
 zypper refresh
-zypper update opennebula opennebula-gate opennebula-flow opennebula-fireedge opennebula-form opennebula-ovirtapi opennebula-guacd opennebula-migration python313-pyone
+zypper update opennebula opennebula-gate opennebula-flow opennebula-fireedge opennebula-form opennebula-ks opennebula-ovirtapi opennebula-guacd opennebula-migration python313-pyone
 ```
 
 {{< alert title="Note" type="info" >}}
-On SLES/openSUSE the Python bindings package is named after the Python version of the distribution, `python313-pyone`. {{< /alert >}}
+On SLES/openSUSE the Python bindings package is named after the Python version of the distribution: use `python313-pyone` on SLES 16 and openSUSE 16, and `python311-pyone` on SLES 15. {{< /alert >}}
 
 If oVirtAPI runs on a separate server, update the [OpenNebula Enterprise Edition package repository]({{% relref "software/installation_process/frontend_installation/opennebula_repository_configuration_ee.md" %}}) on that server and upgrade `opennebula-ovirtapi` there.
 
@@ -206,24 +208,26 @@ Total errors found: 0
 {{< alert title="Important" type="danger" >}}
 For versions prior to 7.0, now you can safely delete `/etc/one/sunstone-views.yaml`.{{< /alert >}}
 
-Start OpenNebula and any other related services: OneFlow, OneGate and FireEdge. First reload the new systemd unit files:
+Start OpenNebula and any other related services: OneFlow, OneGate, FireEdge, OneForm, OneKS and oVirtAPI. First reload the new systemd unit files:
 
 ```bash
 systemctl daemon-reload
 ```
 
-Then restart the services:
+Then start the services, adjusting the list to the ones you have installed:
 
 ```bash
-systemctl start opennebula opennebula-flow.service opennebula-gate.service opennebula-hem.service opennebula-fireedge.service
+systemctl start opennebula opennebula-flow opennebula-gate opennebula-hem opennebula-fireedge opennebula-guacd opennebula-form opennebula-ks opennebula-ovirtapi
 ```
 
 {{< alert title="Important" type="info" >}}
 If you are running FireEdge service behind Apache/Nginx, please start also the Apache/Nginx service.{{< /alert >}}
 
-### Step 11. Restore Custom Probes
+### Step 11. Review Custom Probes
 
-If you have any custom monitoring probes, follow [these instructions]({{% relref "../../../product/integration_references/infrastructure_drivers_development/devel-im#devel-im" %}}) to update them to the new monitoring system
+Custom monitoring probes placed in `/var/lib/one/remotes/im/<im_name>-probes.d` on the Front-end are kept by the package upgrade and are distributed to the Hosts again with `onehost sync` in the next step.
+
+The probes now run from `/var/lib/one-remotes` on the Hosts. If your custom probes reference the previous `/var/tmp/one` location, update them before syncing. See the [Information Manager driver guide]({{% relref "../../../product/integration_references/infrastructure_drivers_development/devel-im#devel-im" %}}) for the probe layout.
 
 ### Step 12. Update the Hypervisors
 
@@ -288,4 +292,4 @@ As a measure of caution, look for any error messages in `oned.log`, and check th
 
 ### Restoring the Previous Version
 
-If for any reason you need to restore your previous OpenNebula, simply uninstall OpenNebula {{< version >}} and reinstall your previous version. After that, update the drivers if needed, as outlined in Step 12.
+If for any reason you need to go back to your previous OpenNebula version, follow the steps in [Restoring Previous Version]({{% relref "restoring_version#restoring-version" %}}). Reinstalling the previous packages is not enough, the database backup taken before the upgrade must be restored as well.
