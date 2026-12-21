@@ -10,7 +10,7 @@ weight: "2"
 
 <a id="uspng"></a>
 
-<!--# Platform Notes 7.4 -->
+<!--# Platform Notes -->
 
 This page will show you the specific considerations when using an OpenNebula cloud, according to the different supported platforms.
 
@@ -34,7 +34,7 @@ In all supported deployment scenarios, each OpenNebula Cloud must run the same O
 | Rocky Linux              | 9, 10                                      | [Front-end Installation]({{% relref "frontend_install" %}}).<br/>Available through Red Hat packages.                 |
 | Ubuntu Server            | 24.04 (LTS), 26.04 (LTS)                   | [Front-end Installation]({{% relref "frontend_install" %}})                                                     |
 | Debian                   | 12, 13                                     | [Front-end Installation]({{% relref "frontend_install" %}})  |
-| SUSE Linux Enterprise    | 16                                         | [Front-end Installation]({{% relref "frontend_install" %}})                                                     |
+| SUSE Linux Enterprise    | 15, 16                                     | [Front-end Installation]({{% relref "frontend_install" %}})                                                     |
 | openSUSE                 | 16                                         | [Front-end Installation]({{% relref "frontend_install" %}})                                                     |
 | MariaDB or MySQL         | Version included in the Linux distribution | [MySQL Setup]({{% relref "software/installation_process/frontend_installation/database#mysql" %}})              |
 | SQLite                   | Version included in the Linux distribution | Default DB, no configuration needed                                                                             |
@@ -51,7 +51,7 @@ Support for nodes’ operating system ensures that the latest two LTS releases f
 | Rocky Linux              | 9, 10                                                                                                      | [KVM Driver]({{% relref "../../../product/operation_references/hypervisor_configuration/kvm_driver#kvmg" %}}).<br/>Available through Red Hat packages. |
 | Ubuntu Server            | 24.04 (LTS), 26.04 (LTS)                                                                                   | [KVM Driver]({{% relref "../../../product/operation_references/hypervisor_configuration/kvm_driver#kvmg" %}})                           |
 | Debian                   | 12, 13                                                                                                     | [KVM Driver]({{% relref "../../../product/operation_references/hypervisor_configuration/kvm_driver#kvmg" %}})                           |
-| SUSE Linux Enterprise    | 16                                                                                                         | [KVM Driver]({{% relref "../../../product/operation_references/hypervisor_configuration/kvm_driver#kvmg" %}})                           |
+| SUSE Linux Enterprise    | 15, 16                                                                                                     | [KVM Driver]({{% relref "../../../product/operation_references/hypervisor_configuration/kvm_driver#kvmg" %}})                           |
 | openSUSE                 | 16                                                                                                         | [KVM Driver]({{% relref "../../../product/operation_references/hypervisor_configuration/kvm_driver#kvmg" %}})                           |
 | KVM/Libvirt              | Support for version included in the Linux distribution.                                                    | [KVM Node Installation]({{% relref "kvm_node_installation#kvm-node" %}}) |
 
@@ -117,7 +117,7 @@ More information: [one-apps wiki](https://github.com/OpenNebula/one-apps/wiki)
 
 | **Component**             | **Version**                                    | **More information**                                                                                                        |
 |-----------------------|--------------------------------------------|-------------------------------------------------------------------------------------------------------------------------|
-| net-ldap ruby library | 0.19.0 or 0.20                             | [LDAP Authentication]({{% relref "../../../product/cloud_system_administration/authentication_configuration/ldap#ldap" %}})      |
+| net-ldap ruby library | 0.21.0                                     | [LDAP Authentication]({{% relref "../../../product/cloud_system_administration/authentication_configuration/ldap#ldap" %}})      |
 | openssl               | Version included in the Linux distribution | [x509 Authentication]({{% relref "../../../product/cloud_system_administration/authentication_configuration/x509#x509-auth" %}}) |
 
 ### Monitoring and Backups
@@ -129,7 +129,7 @@ More information: [one-apps wiki](https://github.com/OpenNebula/one-apps/wiki)
 | MySQL exporter (mysqld_exporter) | 0.19.0 | [Optional Exporters]({{% relref "../../../product/cloud_system_administration/prometheus/install.md#monitor-alert-extra-exporters" %}}) |
 | SMART exporter                | 0.14.0    | [Optional Exporters]({{% relref "../../../product/cloud_system_administration/prometheus/install.md#monitor-alert-extra-exporters" %}}) |
 | LVM exporter                  | 0.6.2     | [Optional Exporters]({{% relref "../../../product/cloud_system_administration/prometheus/install.md#monitor-alert-extra-exporters" %}}) |
-| Restic backup backend         | 0.18.1    | [Backup Datastore: Restic]({{% relref "../../../product/cluster_configuration/backup_system/restic.md#vm-backups-restic" %}})                                        |
+| Restic backup backend         | 0.20.0    | [Backup Datastore: Restic]({{% relref "../../../product/cluster_configuration/backup_system/restic.md#vm-backups-restic" %}})                                        |
 | Veeam B&R                     | >=13.0    | [Veeam Backup]({{% relref "../../../product/cluster_configuration/backup_system/veeam.md" %}}) |
 
 ### VMware Migration

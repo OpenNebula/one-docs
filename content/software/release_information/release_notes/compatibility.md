@@ -12,7 +12,7 @@ weight: "5"
 
 <!--# Compatibility Guide -->
 
-This guide is aimed at OpenNebula 7.4.x users and administrators who want to upgrade to the latest version. The following sections summarize the new features and usage changes that should be taken into account or could perhaps cause confusion. You can check the upgrade process in the [corresponding section]({{% relref "software/upgrade_process/" %}}). If upgrading from previous versions, please make sure you read all the intermediate versions’ Compatibility Guides for possible pitfalls.
+This guide is aimed at OpenNebula 7.4.x users and administrators who want to upgrade to the latest version. The following sections summarize the new features and usage changes that should be taken into account or could perhaps cause confusion. You can check the upgrade process in the [corresponding section]({{% relref "software/upgrade_process/" %}}). If upgrading from previous versions, please make sure you read all the intermediate versions’ Compatibility Guides for possible pitfalls. If you are upgrading from 7.4.0 or 7.4.1, also read the [7.4 Compatibility Guide](https://docs.opennebula.io/7.4/software/release_information/release_notes/compatibility/), which covers the changes introduced in the 7.4 maintenance releases.
 
 ## Authentication Driver and Password Changes
 
@@ -40,6 +40,18 @@ The KVM monitoring probes no longer run `virsh` to query the guest agent; the co
 ```
 
 The JSON must be enclosed in single quotes. Other `virsh qemu-agent-command` options or shell constructs are not supported. If you have defined custom commands, review them after the upgrade.
+
+## Remote Scripts Directory on the Hosts
+
+The drivers and probes are now copied to the fixed directory `/var/lib/one-remotes` on the Hosts, instead of `/var/tmp/one`, and execute helper commands from `/usr/libexec/one`. Both locations are created by the `opennebula-node` packages. Take into account the following:
+
+* The `SCRIPTS_REMOTE_DIR` option is gone from `/etc/one/oned.conf`, and a custom value is ignored after the upgrade.
+* Upgrade the `opennebula-node` packages on the Hosts before running `onehost sync`, as described in the [upgrade guide]({{% relref "upgrading_single#step-12-update-the-hypervisors" %}}).
+* The monitoring metrics database is migrated automatically from `/var/tmp/one_db` to `/var/lib/one-remotes-db` when Host monitoring starts.
+* The legacy `/var/tmp/one` directory is left behind on the Hosts. Remove it once all Virtual Machines using virtioFS filesystems have been powered off/on or migrated, so their domains reference the new location.
+* Remote hooks now run from the new directory. The upgrade removes the default `:remote_hook_base_path: /var/tmp/one/hooks` from `/etc/one/onehem-server.conf`, a custom path is kept.
+* Review custom probes, hooks, and scripts that reference `/var/tmp/one`.
+
 ## Ruby 3.3 on AlmaLinux 9 and RHEL 9
 
 The OpenNebula packages for AlmaLinux 9 and RHEL 9 are now built for Ruby 3.3 instead of the distribution default Ruby 3.0. Ruby 3.3 comes from the `ruby:3.3` module stream of the AppStream repository. The OpenNebula repository enables the stream automatically during the installation or upgrade of the Front-end and the hypervisor Nodes, no manual step is needed.
@@ -74,3 +86,13 @@ Otherwise, refresh the VM’s context disk in three steps.
 3. Run `onevm resume <VM_ID>`. OpenNebula rebuilds the context disk when the VM resumes.
 
 Verify that the active VM has the floating IPv6 address and the expected routes.
+
+## Other Changes
+
+The configuration and data changes below are applied automatically by the upgrade:
+
+* **LVM datastore migration**: `DS_MIGRATE` is set to `NO` for the `lvm` transfer driver in `/etc/one/oned.conf`, migrating VMs between LVM System Datastores is not supported.
+* **Restricted attributes**: a restricted attribute without a subattribute, such as `VM_RESTRICTED_ATTR = "PCI"`, now protects the [complete vector attribute]({{% relref "oned#oned-conf-restricted-attributes-configuration" %}}). The upgrade removes the default `PCI` entry from `/etc/one/oned.conf`. Review any similar entries you have added, as they are now enforced.
+* **`onevm list` output**: the IP and VCPU columns are now listed by default. Review scripts that parse the output.
+* **OneForm**: `host` and `port` in `/etc/one/oneform-server.conf` are moved to `bind` and `port` under `server`, and the state of the existing Provisions is converted to the new format.
+* **Sunstone configuration**: the tab manifest is split into one file per tab in `/etc/one/fireedge/sunstone/tabs/`, and the snapshot actions in the views are moved to the Snapshot tab. Review your customized views after the upgrade.

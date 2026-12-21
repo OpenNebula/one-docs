@@ -26,7 +26,7 @@ OpenNebula 7.0 or newer is distributed with `onecfg` as part of the main server 
 ```default
 $ onecfg upgrade
 FATAL : FAILED - Configuration can't be processed as it looks outdated!
-You must have missed to run 'onecfg update' after previous OpenNebula upgrade.
+You must have missed to run 'onecfg upgrade' after previous OpenNebula upgrade.
 
 $ onecfg status
 ...

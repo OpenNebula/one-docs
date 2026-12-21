@@ -30,7 +30,7 @@ If you are upgrading from version 6.2+ use `onezone disable <zone_id>` to make s
 
 You need to stop all the nodes in the cluster to upgrade them at the same time. Start with the followers and leave the leader until the end.
 
-Stop OpenNebula and any other related services you may have running: OneFlow, OneGate & FireEdge. It’s preferable to use the system tools, like `systemctl` or `service` as `root` in order to stop the services.
+Stop OpenNebula and any other related services you may have running, as described in [Step 3 of Upgrading Single Front-end]({{% relref "upgrading_single#step-3-stop-opennebula" %}}).
 
 {{< alert title="Important" type="info" >}}
 If you are running FireEdge service behind Apache/Nginx, please also stop the Apache/Nginx service.{{< /alert >}} 
@@ -84,7 +84,7 @@ $ chown -R oneadmin:oneadmin /var/lib/one/remotes/etc
 
 ## Step 7. Start OpenNebula in the Leader and Followers
 
-Start OpenNebula and any other related services: OneFlow, OneGate & FireEdge. It’s preferable to use the system tools, like `systemctl` or `service` as `root` in order to stop the services.
+Start OpenNebula and any other related services, as described in [Step 10 of Upgrading Single Front-end]({{% relref "upgrading_single#step-10-start-opennebula" %}}).
 
 {{< alert title="Important" type="info" >}}
 If you are running FireEdge service behind Apache/Nginx, please also start the Apache/Nginx service.{{< /alert >}} 
