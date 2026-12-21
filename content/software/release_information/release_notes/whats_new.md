@@ -79,6 +79,10 @@ Thank you to our community and partners for your continued support in building t
 
 * Improved control of Provision lifecycle actions. OneForm now tracks Terraform and Ansible executions across service restarts, enables recovery of interrupted operations, and allows users to [cancel an active Provision operation]({{% relref "product/cluster_provisioning/cluster_operations/provision_operations.md#cancelling-an-active-operation" %}}).
 
+## Storage & Backups
+
+- Add Fibre Channel support to the native [NetApp]({{% relref "product/cluster_configuration/san_storage/netapp#use-fibre-channel" %}}) and [Everpure]({{% relref "product/cluster_configuration/san_storage/everpure#use-fibre-channel" %}}) SAN Datastores. Setting `NETAPP_PROTOCOL` or `PUREFA_PROTOCOL` to `fc` attaches the LUNs through the array's FC ports, listed by WWPN in the datastore target, instead of iSCSI. The Everpure driver also creates the FlashArray Hosts from the WWPNs of each Host [#8106](https://github.com/OpenNebula/one/issues/8106).
+
 ## Integrations
 
 - Add a [configurable temporary directory for interactive restores]({{% relref "product/integration_references/infrastructure_drivers_development/interactive_backup.md#temporary-restore-files" %}}) through `ONEBEX_TMP_DIR` in `datastore.conf` [#8345](https://github.com/OpenNebula/one/issues/8345).
