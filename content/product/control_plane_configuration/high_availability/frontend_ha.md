@@ -337,6 +337,8 @@ During maintenance you may use `onezone disable zone_id`. Disabled zone can stil
 
 ## Shared Data Between HA Nodes
 
+Raft replicates the [Zone certificate authority]({{% relref "product/operation_references/opennebula_services_configuration/service_certificates.md" %}}) in the database. Service keys, certificates, and renewal records in `/var/lib/one/pki/` are local to each Front-end. Configure renewal on each node and include the shared service name or virtual IP address in each certificate.
+
 HA deployment requires the filesystem view of most datastores (by default in `/var/lib/one/datastores/`) to be the same on all frontends. It is necessary to set up a shared filesystem over the datastore directories. This document doesn’t cover configuration and deployment of the shared filesystem; it is left completely up to the cloud administrator.
 
 OpenNebula stores virtual machine logs inside `/var/log/one/` as files named `${VMID}.log`. It is not recommended to share the whole log directory between the Front-ends as there are also other OpenNebula logs which would be randomly overwritten. It is up to the cloud administrator to periodically back-up the virtual machine logs on the cluster *leader*, and in case of fail-over to restore from the backup of a new *leader* (e.g. as part of the raft hook). You can use the `USE_VMS_LOCATION` option in `oned.conf` to generate the log files in `/var/lib/one/vms/${VMID}/vm.log`, this could simplify the synchronization process across servers.

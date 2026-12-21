@@ -1,13 +1,13 @@
 ---
-title: "Veeam Backup (EE)"
-linkTitle: "Veeam (EE)"
+title: "Veeam Backup"
+linkTitle: "Veeam"
 weight: "4"
 ---
 
 <a id="vm-backups-veeam"></a>
 
 
-The OpenNebula-Veeam&reg; Backup Integration exposes an **oVirt-compatible REST API** through the oVirtAPI server component, allowing Veeam to connect to OpenNebula as if it were an oVirt/RHV hypervisor. Veeam discovers OpenNebula resources through oVirtAPI and pulls backup data from hypervisors through the OpenNebula Backup Exporter (OneBEX). This integration enables image-level backups — incremental backups based on Changed Block Tracking (CBT) — and granular restores such as full VM and file-level restores from the Veeam console. This integration is exclusive to the OpenNebula Enterprise Edition (EE).
+The OpenNebula-Veeam&reg; Backup Integration exposes an **oVirt-compatible REST API** through the oVirtAPI server component, allowing Veeam to connect to OpenNebula as if it were an oVirt/RHV hypervisor. Veeam discovers OpenNebula resources through oVirtAPI and pulls backup data from hypervisors through the OpenNebula Backup Exporter (OneBEX). This integration enables image-level backups — incremental backups based on Changed Block Tracking (CBT) — and granular restores such as full VM and file-level restores from the Veeam console.
 
 ## Features
 
@@ -76,14 +76,16 @@ To ensure a compatible integration between OpenNebula and Veeam Backup, the foll
 
 ### 1. Configure OneBEX
 
-**OneBEX works with the default configuration.** OpenNebula starts OneBEX on demand on the hypervisor during a backup. OneBEX exposes the prepared VM disks directly to Veeam and stops when no transfers remain.
+OpenNebula starts OneBEX on demand on each hypervisor and stops it when no transfers remain. It serves the backup downloads over TLS with a Host certificate that the Front-end manages by default. See [Configure TLS on the Hosts](#41-configure-tls-on-the-hosts).
 
 For LVM disks, OneBEX streams the data without staging a QCOW2 copy. To move the temporary export metadata, set [`BACKUP_BASE_PATH`]({{% relref "product/cluster_configuration/storage_system/datastores.md#global-datastore-driver-configuration" %}}).
 
-By default, OneBEX listens on all network interfaces (`0.0.0.0`) on HTTP port `13014`. The Veeam Server and Workers must be able to reach this port on every hypervisor that can run VMs backed up by Veeam.
+<a id="firewall-configuration"></a>
 
-{{< alert title="Network Security Risk" type="warning" >}}
-OneBEX uses unauthenticated HTTP by default, exposing VM disk data to interception. We recommend [enabling TLS on the Hosts](#41-configure-tls-on-the-hosts) and restricting OneBEX ports to the Front-end and Veeam Server and Workers. Restore transfers also require restricted network access. See [Restoring Interactive Backups]({{% relref "product/integration_references/infrastructure_drivers_development/interactive_backup.md#restoring-interactive-backups" %}}).
+**Network access.** Allow the Veeam Workers and oVirtAPI server to reach the OneBEX HTTPS port (TCP `13015`) on every Host. The oVirtAPI server also uses the OneBEX HTTP port (`13014`) for control requests.
+
+{{< alert title="Restrict access to OneBEX" type="warning" >}}
+OneBEX also listens on `0.0.0.0:13014` by default and serves unauthenticated HTTP there. Restrict access to that port to the systems that need the control API. The Host certificate does not protect HTTP traffic on this port. See [Restoring Interactive Backups]({{% relref "product/integration_references/infrastructure_drivers_development/interactive_backup.md#restoring-interactive-backups" %}}) for restore network requirements.
 {{< /alert >}}
 
 To increase OneBEX performance during parallel Veeam backups, configure these settings in `onebex-server.conf`:
@@ -177,13 +179,14 @@ To install the oVirtAPI module, configure the OpenNebula repository on the serve
 The configuration file can be found at `/etc/one/ovirtapi-server.yml`. Change the following variables before starting the service:
 
 * `public_ip`: (Required) Address oVirtAPI advertises to Veeam Workers in HTTPS restore upload URLs. Use an address of the OpenNebula Front-end or the separate oVirtAPI server that Workers can reach on TCP port 443. If restore uploads use a dedicated backup network, set `public_ip` to the oVirtAPI address on that network. The service requires this setting at startup. To route backup downloads over a dedicated network, see [Route Backup Downloads over a Dedicated Network](#42-route-backup-downloads-over-a-dedicated-network).
+* `one_xmlrpc` specifies the host running `oned`. The default is `localhost`. On a separate oVirtAPI server, use the Front-end address.
 * `endpoint_port`: Port used by the OpenNebula RPC endpoint (defaults to 2633).
 * `backup_freeze`: (Optional) Controls which filesystem freeze mode OpenNebula requests when performing backups initiated via the oVirtAPI/Veeam integration. Valid values are `NONE`, `AGENT`, and `SUSPEND`. For details on each mode see the Backup Modes section in the backup guide: [Backup Modes]({{% relref "product/virtual_machines_operation/virtual_machine_backups/operations/#backup-modes" %}}).
 
 In the same configuration file, configure the OneBEX port and the port range reserved for interactive restores:
 
 * `onebex_port`: Port where OneBEX listens on the hypervisors. It must match the port configured in `onebex-server.conf`.
-* `onebex_port_ssl`: HTTPS port that oVirtAPI advertises to Veeam for downloads. The default is `13015`. To use this port, [configure TLS on the Hosts](#41-configure-tls-on-the-hosts). Set it to `null` to advertise HTTP for OneBEX downloads.
+* `onebex_port_ssl`: HTTPS port that oVirtAPI advertises to Veeam for downloads. The default is `13015`. It must match `:port_ssl:` in `onebex-server.conf`. See [Configure TLS on the Hosts](#41-configure-tls-on-the-hosts). Setting it to `null` advertises HTTP for downloads. This does not disable Host certificate management.
 * `port_min` and `port_max`: Range of available ports reserved for interactive restores.
 * `ports_path`: File where the oVirtAPI Server tracks ports used for interactive restores.
 * `max_writers`: Number of parallel write tasks used to restore the image. This value should match `ONE_BEX_WRITER_MAX_THREADS` on the Front-end. See [Parallel Restore Writes]({{% relref "product/integration_references/infrastructure_drivers_development/interactive_backup#parallel-restore-writes" %}}).
@@ -194,16 +197,43 @@ To override backup and restore defaults, see [Tune oVirtAPI Timeouts and Retries
 
 ```ruby
 bind 'tcp://192.0.2.10:80'
-bind 'ssl://192.0.2.10:443?key=/etc/one/ovirtapi-ssl.key&cert=/etc/one/ovirtapi-ssl.crt'
+bind "ssl://192.0.2.10:443?key=#{ssl_key}&cert=#{ssl_cert}"
 ```
 
 The HTTP listener serves the certificate download endpoint and redirects other requests to HTTPS. Puma takes its listening address from the `bind` directives. Veeam Workers must also be able to reach the HTTPS listener at `app.public_ip` for restore uploads.
 
 The default `threads 4, 16` setting configures a minimum of four and a maximum of 16 request threads. The default `workers 0` runs Puma in a single process.
 
-**Certificates.** Use the generated self-signed certificate (`/etc/one/ovirtapi-ssl.crt`) as the CA for OneBEX Host certificates. Leave `app.cert_path` in `/etc/one/ovirtapi-server.yml` pointing to that certificate so oVirtAPI can publish it for Veeam at `/ovirt-engine/services/pki-resource`.
+<a id="ovirtapi-certificates"></a>
 
-If you use a custom certificate, it must cover both the address registered in Veeam and the restore address in `app.public_ip`. Set `cert` and `key` in Puma's HTTPS `bind` directive to the server certificate chain and its matching key. Set `app.cert_path` to the public CA certificate and use that CA to issue the Host certificates. Give the `oneadmin` system user read access to the files oVirtAPI uses. If the manager is already registered, verify the replacement certificate in Veeam after restarting oVirtAPI. See [Editing oVirt KVM Manager Properties](https://helpcenter.veeam.com/docs/vbr/userguide/ovirt_edit_rhv_manager.html).
+**Managed certificates.** At startup, `opennebula-ovirtapi` runs `onecert issue ovirtapi`. Puma reads the resulting certificate and key. The API publishes the public Zone CA at `/ovirt-engine/services/pki-resource`. Clients can use this CA to verify both the manager and the OneBEX endpoints.
+
+In `/etc/one/ovirtapi-server.yml`, configure the top-level `pki` section. The following example adds the name registered in Veeam. Replace it with your manager name or leave `hostname` empty if the local hostname and `app.public_ip` cover all client connections.
+
+```yaml
+pki:
+  managed: true
+  hostname: "manager.example.com"
+  cert: "/var/lib/one/pki/ovirtapi.crt"
+  key: "/var/lib/one/pki/ovirtapi.key"
+  ca: ""
+```
+
+Keep the default certificate and key paths and leave `ca` empty for managed issuance. The certificate automatically includes `app.public_ip` for restore uploads. The daily `opennebula-pki.timer` checks for renewal. After renewal, the hook restarts Puma in place.
+
+**Verify the renewal endpoint.** The timer runs `onecert renew` as `oneadmin` and does not read `ovirtapi-server.yml`. On every oVirtAPI server, make sure the default endpoint for `oneadmin` reaches the same Zone as `app.one_xmlrpc` and `app.endpoint_port`.
+
+1. On a separate server, configure the `oneadmin` credentials in `/var/lib/one/.one/one_auth` and put the full XML-RPC URL in `/var/lib/one/.one/one_endpoint`. Check any `ONE_XMLRPC` overrides in the startup and renewal services.
+2. As `oneadmin`, compare the CA fingerprints. Replace the first URL with the configured oVirtAPI endpoint. Run the second command with the default endpoint used by the renewal service.
+
+   ```shell
+   onecert ca --endpoint http://frontend.example.com:2633/RPC2 | openssl x509 -noout -fingerprint -sha256
+   onecert ca | openssl x509 -noout -fingerprint -sha256
+   ```
+
+3. Both commands must succeed and print the same fingerprint. Resolve any mismatch before starting oVirtAPI. Otherwise, renewal can fail or install a certificate signed by a different Zone.
+
+**Use your own CA.** Set `pki.managed` to `false`, set `pki.cert` and `pki.key` to the server certificate chain and matching private key, and set `pki.ca` to the public CA certificate. Give `oneadmin` read access to these files. Cover both the registered manager address and `app.public_ip`. Use the same CA for the Host certificates and disable [OneBEX certificate management](#41-configure-tls-on-the-hosts). Restarting oVirtAPI removes its local renewal record and leaves the certificate and key in place. You are responsible for renewals.
 
 {{< alert title="High Availability" type="info" >}}
 In a single-Front-end deployment, the Veeam backup datastore can use local storage, and oVirtAPI uses its local TLS files and `ovirtapi-id`.
@@ -212,7 +242,7 @@ For HA, install and configure `opennebula-ovirtapi` on every Front-end. Complete
 
 - Set `app.public_ip` to the virtual IP address (VIP) on every Front-end and use that VIP when registering the manager in Veeam. With the default wildcard binds, Puma can start on each node before the VIP is assigned to it.
 - Mount the entire Veeam backup datastore on one shared volume at the same path on every Front-end. Use the datastore's `BASE_PATH`, which defaults to `/var/lib/one/datastores/<datastore-id>`. Ensure `oneadmin` has read and write access so every node uses the same backup metadata, including `veeam_mapping.json` and `veeam_mapping.json.lock`. See [Shared Data Between HA Nodes]({{% relref "product/control_plane_configuration/high_availability/frontend_ha.md#shared-data-between-ha-nodes" %}}).
-- Install the same TLS certificate, private key, and any separate CA certificate on every Front-end so Veeam trusts the manager across failovers. The default certificate and key paths are `/etc/one/ovirtapi-ssl.crt` and `/etc/one/ovirtapi-ssl.key`.
+- For managed certificates, configure the same Zone and manager name on each Front-end. Each node obtains its own certificate and key. For custom certificates, install the certificate chain, key, and CA file on every node.
 - Use the same `/var/lib/one/.one/ovirtapi-id` on every Front-end so Veeam sees the same manager identity after failover. For an existing installation, use its current file. For a new installation, start oVirtAPI on one Front-end to generate the file, then copy it to the other Front-ends before starting their services.
 {{< /alert >}}
 
@@ -224,7 +254,13 @@ systemctl enable --now opennebula-ovirtapi
 
 After changing `/etc/one/ovirtapi-server.yml` or `/etc/one/ovirtapi-puma.rb`, restart the service with `systemctl restart opennebula-ovirtapi`.
 
+For managed certificates, run `onecert check ovirtapi` as `oneadmin` and verify that `systemctl is-active opennebula-pki.timer` returns `active`. See [Manage Service Certificates]({{% relref "product/operation_references/opennebula_services_configuration/service_certificates.md" %}}) for renewal and CA replacement.
+
 <a id="upgrading-ovirtapi"></a>
+
+{{< alert title="Upgrading from 7.4" type="warning" >}}
+The TLS setup of oVirtAPI and the Hosts changes in this release. Follow [Upgrade the TLS Setup from OpenNebula 7.4](#upgrade-the-tls-setup-from-opennebula-74) before running the first backup.
+{{< /alert >}}
 
 {{< alert title="Upgrading from 7.4.1 or earlier" type="warning" >}}
 Up to OpenNebula 7.4.1, oVirtAPI ran inside Apache with Passenger. Starting with 7.4.2 it runs as the dedicated `opennebula-ovirtapi` service and no longer needs Apache or the Passenger packages.
@@ -244,54 +280,28 @@ If Apache also serves other sites on this server, free ports 80 and 443 on the o
 
 #### 4.1 Configure TLS on the Hosts
 
-NGINX terminates TLS for OneBEX downloads. Set up the proxy on every Host that can run protected VMs before enabling HTTPS transfers in oVirtAPI.
+OneBEX serves the backup downloads over TLS on port `13015` (`:port_ssl:` in `onebex-server.conf`). It reads `/var/lib/one/pki/onebex.crt` and `/var/lib/one/pki/onebex.key` on the Host each time it starts. You do not need a TLS proxy such as NGINX on the Hosts.
 
-1. Download [`generate_certificate.sh` from the OpenNebula repository](https://github.com/OpenNebula/one/blob/master/src/ovirtapi/scripts/generate_certificate.sh) to the server running oVirtAPI. In the downloaded copy, remove the example `IP.1 = 10.0.1.37` entry and the `nginx -t && systemctl reload nginx` line. The script adds the FQDN passed to `-n` to the certificate. Run it from the directory where you saved it, once for each Host, using an account that can read the CA signing key. The example uses the generated self-signed certificate and key. For a custom CA, supply its certificate and signing key. Replace `kvm01.example.com` with the Host's FQDN or its [backup-network FQDN](#42-route-backup-downloads-over-a-dedicated-network) if configured.
+1. Choose how to manage Host certificates in `/var/lib/one/remotes/etc/onebex/onebex-server.conf` on the Front-end. This setting is independent of `pki.managed` on the oVirtAPI server. After changing it, run `onehost sync -f`.
+
+   - **Zone CA (default)**. Keep `:managed_cert: true`. No Host setup is needed.
+   - **Your own CA**. Set `:managed_cert: false`. Install the certificate chain as `/var/lib/one/pki/onebex.crt` and the matching private key as `/var/lib/one/pki/onebex.key` on each Host. Both files must be readable by `oneadmin`. Set the key mode to `0600`. Include the management hostname and any [backup-network FQDN](#42-route-backup-downloads-over-a-dedicated-network) in the certificate. Use the CA configured in `pki.ca`.
+
+2. For managed certificates, you can issue the first certificate in advance to check the names it covers. Run the following commands as `oneadmin` on the Front-end. Replace the Host name with the name registered in OpenNebula. Add `--host kvm01.backup.example.com` if you use that backup-network name.
 
    ```shell
-   bash generate_certificate.sh -n kvm01.example.com \
-       -c /etc/one/ovirtapi-ssl.crt -k /etc/one/ovirtapi-ssl.key \
-       -C ./kvm01.example.com.crt -K ./kvm01.example.com.key
+   onecert issue onebex --target kvm01.example.com
+   onecert ca > zone-ca.pem
+   ssh kvm01.example.com cat /var/lib/one/pki/onebex.crt | openssl verify -CAfile zone-ca.pem
    ```
 
-2. Copy the generated certificate and key to the corresponding Host as `/etc/one/onebex.crt` and `/etc/one/onebex.key`. Set the Host key's permissions to `0600` and keep the CA signing key on the server where you generated the Host certificates.
-3. Install NGINX with `apt install nginx` on Ubuntu or Debian, or `dnf install nginx` on RHEL or AlmaLinux. Save the example configuration as `/etc/nginx/sites-enabled/one-ssl.conf` on Ubuntu or Debian, or `/etc/nginx/conf.d/one-ssl.conf` on RHEL or AlmaLinux. Set the `listen` ports to the planned `app.onebex_port_ssl` and `proxy_pass` to the local OneBEX HTTP address and port.
+   A successful check reports `stdin: OK`.
 
-   ```conf
-   server {
-       listen 13015 ssl;
-       listen [::]:13015 ssl;
-       server_name _;
+Before each interactive backup, the Front-end checks the managed certificate over SSH and replaces it when needed. If that fails, backup preparation fails and the next attempt retries it. The daily timer does not renew Host certificates.
 
-       ssl_certificate /etc/one/onebex.crt;
-       ssl_certificate_key /etc/one/onebex.key;
-       ssl_protocols TLSv1.2 TLSv1.3;
-       ssl_ciphers HIGH:!aNULL:!MD5;
+OneBEX runs only while a backup is in progress, so port `13015` is closed between backups. A running OneBEX keeps the certificate it started with. After a replacement, an idle OneBEX stops and the next backup starts it with the new certificate. If other backups are running on the Host, they finish with the previous certificate.
 
-       # Stream disk data and allow time for large transfers.
-       client_max_body_size 0;
-       proxy_request_buffering off;
-       proxy_buffering off;
-       proxy_read_timeout 3600s;
-       proxy_send_timeout 3600s;
-       client_body_timeout 3600s;
-
-       location / {
-           proxy_pass http://127.0.0.1:13014;
-
-           proxy_set_header Host $host;
-           proxy_set_header X-Real-IP $remote_addr;
-           proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-           proxy_set_header X-Forwarded-Proto https;
-
-           proxy_http_version 1.1;
-           proxy_set_header Connection "";
-       }
-   }
-   ```
-
-4. Run `nginx -t` on each Host. Start NGINX with `systemctl enable --now nginx`, or run `systemctl reload nginx` if it is already running.
-5. Once all Host proxies are ready, set `app.onebex_port_ssl` in `/etc/one/ovirtapi-server.yml` to the HTTPS port and restart `opennebula-ovirtapi`. In HA, apply the setting on every Front-end.
+To serve the downloads over HTTP only, comment out `:port_ssl:` in `onebex-server.conf`, set `:managed_cert: false`, run `onehost sync -f`, and set `app.onebex_port_ssl` to `null` in `ovirtapi-server.yml`.
 
 #### 4.2 Route Backup Downloads over a Dedicated Network
 
@@ -301,7 +311,7 @@ If you use a separate backup network, run `onehost update <HOST_ID>` for each Ho
 VEEAM_FQDN="kvm01.backup.example.com"
 ```
 
-Ensure that the Veeam Workers can resolve this name to the Host's backup-network address and reach the configured OneBEX transfer port. If you use HTTPS, include this name as a DNS subject alternative name in the Host's TLS certificate for OneBEX.
+Ensure that the Veeam Workers can resolve this name to the Host's backup-network address and reach the configured OneBEX transfer port. With managed certificates, the Front-end adds `VEEAM_FQDN` as a DNS subject alternative name before the next interactive backup. For custom certificates, include this name yourself.
 
 oVirtAPI uses `VEEAM_FQDN` in the transfer and proxy URLs for backup downloads. If the attribute is unset, invalid, or unavailable, oVirtAPI uses the Host name recorded in the Virtual Machine's history. OneBEX control requests use the management address, and restore uploads use `public_ip`.
 
@@ -315,7 +325,7 @@ First you need to add OpenNebula as an oVirt platform. To do so, follow the [Add
 
 - Enter the oVirtAPI DNS name or IP address that the Veeam Server and Workers can reach for management requests. If management requests and restore uploads share an endpoint, use the same address for Veeam registration and `public_ip`.
 - On the **Credentials** tab, enter the username and password of an OpenNebula account. Use `oneadmin` or grant a dedicated account the permissions below.
-- If Veeam prompts you to trust the manager certificate, verify it against the certificate configured in Puma before accepting it.
+- Verify the manager certificate against the certificate served by Puma before accepting it. For managed certificates, compare the CA published at `/ovirt-engine/services/pki-resource` with the verified output of `onecert ca`. If you replace the CA, update the trusted certificate in Veeam. See [Editing oVirt KVM Manager Properties](https://helpcenter.veeam.com/docs/vbr/userguide/ovirt_edit_rhv_manager.html).
 
 **Permissions for a dedicated Veeam account.** oVirtAPI calls OpenNebula using the account you configure in Veeam. Grant the following rights through resource permissions or [ACLs]({{% relref "product/cloud_system_administration/multitenancy/chmod.md#chmod" %}}), scoped to the resources Veeam manages. The table assumes the [default VM operation permissions]({{% relref "product/operation_references/opennebula_services_configuration/oned.md#oned-conf-vm-operations" %}}).
 
@@ -342,6 +352,74 @@ Next you need to deploy at least one KVM Worker. To do so, follow the [Adding Wo
 For backups to work, the HOSTNAME attribute inside each OpenNebula Host must be a FQDN, not a shortname, and the DNS used by the workers and frontend must be able to resolve that FQDN.
 
 {{< /alert >}}
+
+## Upgrade the TLS Setup from OpenNebula 7.4
+
+In OpenNebula 7.4, oVirtAPI used a self-signed certificate created by the package, and each Host ran NGINX with a certificate you created with `generate_certificate.sh`. From this release, the [Zone CA]({{% relref "product/operation_references/opennebula_services_configuration/service_certificates.md" %}}) issues both certificates and OneBEX serves TLS itself. Complete these steps after the [package and configuration upgrade]({{% relref "software/upgrade_process/upgrade_guide/upgrading_single.md" %}}) and before the first backup.
+
+{{< alert title="Backups fail until NGINX releases the port" type="warning" >}}
+The NGINX site from 7.4 and OneBEX both listen on port `13015`. While the site is enabled, OneBEX cannot start and interactive backups fail. `/var/log/one/onebex.log` on the Host reports `Address already in use`.
+{{< /alert >}}
+
+### 1. Check What the Configuration Upgrade Selected
+
+The configuration upgrade (`onecfg upgrade`) inspects the certificate oVirtAPI was using and selects one of two modes. Run it on every server that runs oVirtAPI.
+
+| **7.4 certificate** | **Result** |
+|---|---|
+| The self-signed certificate created by the package, on the default paths `/etc/one/ovirtapi-ssl.crt` and `/etc/one/ovirtapi-ssl.key` | Zone CA: `pki.managed: true` in `ovirtapi-server.yml` and `:managed_cert: true` in `onebex-server.conf`. |
+| Any other certificate, a custom path in `ovirtapi-puma.rb`, or a custom `app.cert_path` | Your certificates are kept: `pki.managed: false` with your paths in `pki.cert`, `pki.key`, and `pki.ca`. `:managed_cert:` is set to `false` when oVirtAPI runs on the Front-end. |
+
+Verify the result in `/etc/one/ovirtapi-server.yml` on the oVirtAPI server and in `/var/lib/one/remotes/etc/onebex/onebex-server.conf` on the Front-end. If oVirtAPI runs on a separate server and you keep your own certificates, set `:managed_cert: false` on the Front-end yourself. The upgrade there cannot see the oVirtAPI configuration. Run `onehost sync -f` after any change to `onebex-server.conf`.
+
+To switch modes, edit both settings as described in [Managed certificates](#ovirtapi-certificates) and [Configure TLS on the Hosts](#41-configure-tls-on-the-hosts).
+
+### 2. Move to the Zone CA
+
+Follow these steps if the upgrade selected the Zone CA.
+
+1. On a separate oVirtAPI server, configure the `oneadmin` credentials and endpoint as described in [Verify the renewal endpoint](#ovirtapi-certificates). Without them, the service fails to start and its journal reports `ONE_AUTH file not present`.
+2. Restart oVirtAPI on every server that runs it and check its certificate as `oneadmin`.
+
+   ```shell
+   systemctl restart opennebula-ovirtapi
+   onecert check ovirtapi
+   ```
+
+3. On every Host, remove the NGINX site created for 7.4. If NGINX serves nothing else on the Host, stop and disable it.
+
+   ```shell
+   rm /etc/nginx/sites-enabled/one-ssl.conf    # Ubuntu/Debian
+   rm /etc/nginx/conf.d/one-ssl.conf           # RHEL/Alma
+   systemctl reload nginx                      # or: systemctl disable --now nginx
+   ```
+
+   The old Host certificate and key, `/etc/one/onebex.crt` and `/etc/one/onebex.key`, are no longer used. You can delete them.
+4. Update the trusted certificate in Veeam. oVirtAPI now presents a certificate signed by the Zone CA, so Veeam no longer recognizes the manager. Export the CA with `onecert ca`, verify its fingerprint, and accept the new certificate in the manager properties. See [Add the New Virtualization Manager](#51-add-the-new-virtualization-manager).
+5. Run a backup job for one VM on each Host. The Front-end installs the Host certificate before the backup starts.
+
+The files `/etc/one/ovirtapi-ssl.crt` and `/etc/one/ovirtapi-ssl.key` are no longer used.
+
+### 3. Keep Your Own Certificates
+
+Follow these steps if the upgrade kept your certificates, or if you set `pki.managed` and `:managed_cert:` to `false`. Veeam keeps trusting the same CA.
+
+1. Check `pki.cert`, `pki.key`, and `pki.ca` in `/etc/one/ovirtapi-server.yml` and restart `opennebula-ovirtapi`. `pki.ca` replaces `app.cert_path`.
+2. Choose how each Host serves TLS.
+
+   - **OneBEX serves TLS (recommended)**. Copy the Host certificate and key to the paths OneBEX reads, then remove the NGINX site as in the previous section.
+
+     ```shell
+     install -d -o oneadmin -g oneadmin -m 750 /var/lib/one/pki
+     install -o oneadmin -g oneadmin -m 644 /etc/one/onebex.crt /var/lib/one/pki/onebex.crt
+     install -o oneadmin -g oneadmin -m 600 /etc/one/onebex.key /var/lib/one/pki/onebex.key
+     ```
+
+   - **Keep the NGINX proxy**. Comment out `:port_ssl:` in `/var/lib/one/remotes/etc/onebex/onebex-server.conf` on the Front-end and run `onehost sync -f`. OneBEX then serves only HTTP on port `13014` and NGINX keeps serving port `13015` with its current certificate.
+
+3. Run a backup job for one VM on each Host.
+
+In HA, repeat the oVirtAPI steps on every Front-end.
 
 ## Restore Staging Space
 

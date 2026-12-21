@@ -112,11 +112,11 @@ Make sure that:
 - The standard OpenNebula Front-end to Host connectivity is working.
 
 {{< alert title="Network Security Risk" type="warning" >}}
-OneBEX uses unauthenticated HTTP by default and transfers VM disk data during backups. Unencrypted traffic can be intercepted, and reachable endpoints can be queried during active exports.
+OneBEX requests are unauthenticated and transfer VM disk data during backups. On the HTTP port, unencrypted traffic can be intercepted, and reachable endpoints can be queried during active exports.
 
-Enable TLS using the integration's supported proxy or equivalent on each hypervisor; OneBEX does not terminate TLS. For an example with Veeam, see [Configuring SSL in the Hosts]({{% relref "product/cluster_configuration/backup_system/veeam.md#41-configuring-ssl-in-the-hosts" %}}).
+OneBEX also serves the same API over TLS on `:port_ssl:`. Use that port for disk transfers. For the certificate setup, see [Configure TLS on the Hosts]({{% relref "product/cluster_configuration/backup_system/veeam.md#41-configure-tls-on-the-hosts" %}}).
 
-Restrict access to OneBEX and proxy ports to the Front-end and required backup components on every eligible hypervisor. If TLS terminates at a local proxy, keep its HTTP connection to OneBEX local to the Host.
+Restrict access to both OneBEX ports to the Front-end and required backup components on every eligible hypervisor.
 {{< /alert >}}
 
 ## Configuring OneBEX
@@ -137,6 +137,8 @@ $ onehost sync -f
 OneBEX logs are written on each hypervisor to `/var/log/one/onebex.log`.
 {{< /alert >}}
 
+By default, the Front-end installs a Host certificate from the Zone CA before each interactive backup, and OneBEX serves TLS with it. If your integration connects to OneBEX over HTTP only, comment out `:port_ssl:` and disable `:managed_cert:` before the first backup, and restrict access to the backup network.
+
 The configuration file defines the OneBEX listen address, logging settings, per-disk read concurrency, and Puma web server concurrency limits.
 
 ### Server Configuration
@@ -145,6 +147,8 @@ The configuration file defines the OneBEX listen address, logging settings, per-
 |-----------|---------------|-------------|
 | `:host:` | `0.0.0.0` | Address where OneBEX listens for HTTP requests. By default, it listens on all available interfaces. |
 | `:port:` | `13014` | TCP port where OneBEX listens for HTTP requests. |
+| `:port_ssl:` | `13015` | TCP port where OneBEX listens for HTTPS requests. It serves `/var/lib/one/pki/onebex.crt` with the key in `/var/lib/one/pki/onebex.key`, read when OneBEX starts. Comment it out to disable TLS. |
+| `:managed_cert:` | `true` | Before an interactive backup, the Front-end uses `onecert` over SSH to install or renew the certificate on the Host. Set this to `false` if you install the Host certificates yourself. |
 
 ### Log Configuration
 
