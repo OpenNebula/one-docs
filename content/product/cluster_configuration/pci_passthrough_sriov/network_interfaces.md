@@ -88,6 +88,8 @@ Consider a host with two switchdev PFs and the following VF mapping. PCI address
 | `81:00.2` | `pf0` | `eth8` | `pf0br` |
 | `81:02.1` | `pf1` | `eth7` | `pf1br` |
 
+The kernel-assigned names `eth8` and `eth7` can change after a reboot. See [Troubleshooting](#troubleshooting) for how to keep representor names stable.
+
 Create a Virtual Network with the following template. Adjust the address range and VLANs to match your network:
 
 ```text
@@ -390,6 +392,14 @@ ip link
 ```
 
 The interface should appear as a native PCI network adapter and be configured automatically through contextualization.
+
+## Troubleshooting
+
+### Switchdev representor names change after a reboot
+
+Linux assigns `ethX` names in interface registration order, which can vary across reboots. Open vSwitch retains bridge membership by interface name, so a name reassigned to another VF can leave its representor on the wrong bridge and cause VM deployment or NIC attachment to fail.
+
+Use udev rules or systemd `.link` files to give each representor a stable name based on the parent PF and VF index, such as `pf1rep0` for VF 0 on `pf1`.
 
 ## Best Practices
 
