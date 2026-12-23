@@ -170,6 +170,7 @@ OpenNebula 7.6 also includes the fixes delivered in the OpenNebula 7.4 maintenan
 * Fix `oneprovision` log output behavior in the CLI [#7558](https://github.com/OpenNebula/one/issues/7558).
 * Fix non-admin users having limited CPU model visibility when creating VM Templates in Sunstone [#7723](https://github.com/OpenNebula/one/issues/7723).
 * Fix pagination in the Sunstone VM list view [#8046](https://github.com/OpenNebula/one/issues/8046).
+* Fix missing network validation in Sunstone when creating, editing, or instantiating OneFlow service templates [#8124](https://github.com/OpenNebula/one/issues/8124).
 * Fix a scheduler driver pipe deadlock when many VMs are pending [#8083](https://github.com/OpenNebula/one/issues/8083).
 * Fix LVM datastores ignoring `STAGING_DIR` when importing Images [#8114](https://github.com/OpenNebula/one/issues/8114).
 * Fix Group Admin users being unable to edit their own group in Sunstone [#8162](https://github.com/OpenNebula/one/issues/8162).
