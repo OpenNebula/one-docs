@@ -87,6 +87,7 @@ The following issues have been solved in 7.4.3:
 * Fix the oVirt API retrying permanent NIC attachment failures and hiding the underlying error [#8380](https://github.com/OpenNebula/one/issues/8380).
 * Fix Ceph RBD incremental backups failing with `Too many open files` when processing a large number of changed extents [#8392](https://github.com/OpenNebula/one/issues/8392).
 * Fix Virtual Router VMs using static floating IPv6 addresses as their own addresses and failing to release individual network leases [#2330](https://github.com/OpenNebula/one/issues/2330).
+* Fix Sunstone Card views going blank when an image, file, backup, datastore, or virtual machine has a missing or unrecognized state [#8405](https://github.com/OpenNebula/one/issues/8405).
 
 #### Virtual Routers with Floating IPv6 Addresses
 
