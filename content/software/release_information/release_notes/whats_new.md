@@ -188,6 +188,7 @@ OpenNebula 7.6 also includes the fixes delivered in the OpenNebula 7.4 maintenan
 * Fix OneBEX transfer manager client connectivity issues [#8298](https://github.com/OpenNebula/one/issues/8298).
 * Fix stale entries in Veeam mapping files [#8303](https://github.com/OpenNebula/one/issues/8303).
 * Fix Images remaining indefinitely in `DELETE` after concurrent deletion operations [#8312](https://github.com/OpenNebula/one/issues/8312).
+* Fix missing Group Admin views in Sunstone after promoting a user to administrator of the default `users` group [#8320](https://github.com/OpenNebula/one/issues/8320).
 * Clean up temporary Image files after failed interactive restores [#8322](https://github.com/OpenNebula/one/issues/8322).
 * Report OpenNebula Zones, rather than Clusters, as datacenters to Veeam [#8323](https://github.com/OpenNebula/one/issues/8323).
 * Fix a disk-detach race condition [#8325](https://github.com/OpenNebula/one/issues/8325).
