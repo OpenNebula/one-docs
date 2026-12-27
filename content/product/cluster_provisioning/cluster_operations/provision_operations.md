@@ -227,10 +227,6 @@ Cancellation safely stops resource provisioning while preserving the Provision c
 {{< tabpane text=true right=false >}}
 {{% tab header="**Interfaces**:" disabled=true /%}}
 
-{{% tab header="Sunstone"%}}
-Still in development
-{{% /tab %}}
-
 {{% tab header="CLI"%}}
 
 To request cancellation of the active lifecycle operation of a Provision, run:
