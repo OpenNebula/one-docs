@@ -194,6 +194,7 @@ OpenNebula 7.6 also includes the fixes delivered in the OpenNebula 7.4 maintenan
 * Stream Veeam restore uploads to disk so the OneBEX writer does not retain complete uploads in memory [#8334](https://github.com/OpenNebula/one/issues/8334).
 * Disable system snapshot operations for powered-off VMs [#8340](https://github.com/OpenNebula/one/issues/8340).
 * Fix OneForm Cluster creation after editing the network size [#8344](https://github.com/OpenNebula/one/issues/8344).
+* Fix scheduled actions missing from newly created Backup Jobs in Sunstone until manually refreshed [#8354](https://github.com/OpenNebula/one/issues/8354).
 * Fix `onedb fsck` changing the size and leased IPs of shared IPv4 Address Ranges [#8355](https://github.com/OpenNebula/one/issues/8355).
 * Fix `onehost forceupdate` unexpectedly enabling disabled Hosts [#8357](https://github.com/OpenNebula/one/issues/8357).
 * Fix SSH login in Enterprise Linux 8 and 9 Marketplace containers running on Ubuntu 24.04 LXC Hosts [#8369](https://github.com/OpenNebula/one/issues/8369).
